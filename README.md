@@ -1,8 +1,8 @@
-# Korndy & Mr. Porky: The Harsher Harvest
+# Korndy & Mr. Porky *(Game Title TBD)*
 
 A Game Boy Color (`.gbc`) open-world comedy adventure RPG built with **GBDK-2020 (C)**, targeting both emulators and real GBC hardware (MBC5 banking, SRAM battery saves).
 
-Explore **The Coblands** and its bleak Dark World counterpart **The Harsher World** as **Korndy** (part human, part corn, fueled by loud heavy-metal music, blinding corniness, and explosive **POPPED MODE** meltdowns) and **Mr. Porky** (an absurdly jacked, completely silent, unkillable pig armed with cardiac-arrest **Porkers**) — no monster-catching or turn-based battles, just sprawling exploration, ability-driven puzzles, dark/grotesque comedy, and wild plot twists.
+Explore **Quilvane** and its sterile corporate Dark World flip **Baseline™** as **Korndy** (part human, part corn, fueled by loud heavy-metal music, blinding corniness, and **POPPED MODE** utility launches) and **Mr. Porky** (an absurdly jacked, completely silent, unkillable pig armed with cardiac-arrest **Porkers**) — no monster-catching or turn-based battles, just sprawling exploration, ability-driven puzzles, dark/grotesque comedy, and wild plot twists.
 
 ## Documentation
 
