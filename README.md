@@ -13,7 +13,7 @@ Explore **Quilvane** and its sterile corporate Dark World flip **Baseline™** a
 
 ```text
 assets/
-  concept-art/       # Character concept art sheets & turnarounds
+  concept-art/       # Character concept art sheets, turnarounds & box/cartridge art
 docs/
   story-bible.md     # Working Story Bible, cast, mechanics & GBC technical notes
   world-and-plot.md  # Modular 8-region open-world blueprint & 4-Act progression
