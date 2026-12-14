@@ -46,47 +46,121 @@
 
 ---
 
+## Final Boss & Villain
+
+### Pasterick — *"Paste Makes Life Better! ♥"*
+
+![Pasterick Concept Art](../assets/concept-art/pasterick.png)
+
+- **Public Persona:** Outwardly a cute, goofy *"Professional Paste Enthusiast"* rocking a hedgehog mullet, questionable dental hygiene, and relentlessly wholesome slogans (*"Paste Makes Life Better! ♥"*, *"Same Great Paste! Brighter Days! ♥"*). Acts like an eager, friendly sponsor early in the adventure.
+- **True Nature:** An **evil corporate sellout** CEO behind **PASTE™**, systematically grinding both worlds' music, soul, and dimensional reality-rifts into PASTE™ for maximum profit.
+
+---
+
+## Boss Concepts *(Loose Ideas — Subject to Iteration)*
+
+### Bharat — *"High on Life"*
+
+![Bharat Concept Art](../assets/concept-art/bharat.png)
+
+- **Vibe:** Smokes, scary, mean — subtly wooden skin texture, glowing red eyes, sharp Victorian/mobster suit and bow tie, always clutching a lit cigar (*"Life tastes better in smoke."*).
+- **Quirk:** Despite his intimidating aura, has a weird soft spot for offering hedgehogs cigars.
+
+### Bharat Twins — *"Creepy. Grumpy. Together."*
+
+![Bharat Twins Concept Art](../assets/concept-art/bharat-twins.png)
+
+- **Older Twin (Olive Suit):** Strange, quiet, and deeply unsettling.
+- **Younger Twin (Ornate Burgundy Vest):** Grumpy, suspicious, and constantly judging everyone.
+- **Companion:** Accompanied by an unwilling hedgehog companion.
+
+---
+
+## Supporting Cast *(Friends or Foes — Modular)*
+
+> *Roles, allegiances, and questlines are intentionally modular so characters can enter as allies, rivals, comic-relief detours, or mini-bosses.*
+
+### Rob — *"Tight lines!" / "Life is better on the water"*
+
+![Rob Concept Art](../assets/concept-art/rob.png)
+
+- **Appearance & Vibe:** Wears an emerald velvet tuxedo and bow tie while hauling a huge bass. Loves fish, fancy outfits, hedgehogs, and good times.
+
+### Alexander & Brad — *"Same Chaos Different Hair"*
+
+![Alexander & Brad Concept Art](../assets/concept-art/alexander-and-brad.png)
+
+- **The Duo:** Chaotic *"Hedgehog Crew"* pair.
+- **Alexander:** Tall, big curly hair, silly outdoor guy who plays acoustic guitar (*"Same Weird Face Always"*).
+- **Brad:** Round glasses, iconic deadpan face, laid-back legend (*"Always This Face lol"*).
+
+### Holy Macaroni & Evil Macaroni — *"Different Pasta. A Brighter World."*
+
+![Holy Macaroni & Evil Macaroni Concept Art](../assets/concept-art/macaroni-duo.png)
+
+- **Holy Macaroni:** Elbow macaroni with an angel halo — kind, optimistic, and huggable.
+- **Evil Macaroni:** Elbow macaroni with devil horns and a tail — mischievous, scheming, *"all that is dark and unseemly in the world of pasta"* (and somehow still cute).
+
+### Llamas in Sunglasses — *"Good Vibes / High Places / Better Friends"*
+
+![Llamas in Sunglasses Concept Art](../assets/concept-art/llamas-in-sunglasses.png)
+
+- **The Trio:** A brown llama in pink shades and a cream llama in blue shades, decked out in rainbow tassels, rolling alongside a sunglasses-wearing hedgehog.
+
+### Pillowhead — *"A Softer Kind of Guy"*
+
+![Pillowhead Concept Art](../assets/concept-art/pillowhead.png)
+
+- **Appearance & Vibe:** Orange triangular pillow head, oversized blue sweater, and one arm (*"One arm. More than enough."*).
+- **Lifestyle:** Loves walks, coffee, and cozy TV time with his pink pillow girlfriend and their hedgehog.
+
+---
+
 ## 4-Act Story Blueprint
 
 ### Act 1 — Good Vibes Gone Rot
 
-Korndy's bright, bizarre homeland (**The Coblands**) begins glitching as **Husk Corp** drains music and vibes from the land. Dimensional rifts from a bleak, ruined reality (**The Harsher World**) warp towns and unleash grotesque enemies across the map. Korndy teams up with silent drifter **Mr. Porky** to track down **6–8 Rift Anchors / Lost Amps** spread across distinct open-world regions.
+Korndy's bright, bizarre homeland (**The Coblands**) begins glitching as **PASTE™** drains music and vibes from the land while cheerful sponsor **Pasterick** plasters wholesome paste ads everywhere. Dimensional rifts from a bleak, ruined reality (**The Harsher World**) warp towns and unleash grotesque enemies across the map. Korndy teams up with silent drifter **Mr. Porky** to track down **6–8 Rift Anchors / Lost Amps** spread across distinct open-world regions.
 
 ### Act 2 — The Corn Spiral *(Twist #1)*
 
-Infiltrating a Husk Corp facility, Korndy uncovers his true origin: he was bio-engineered as an *"endless good-vibes mascot"* — explaining both his part-corn physiology and his extreme mood swings. Worse, the dimensional rifts are not industrial accidents: someone is deliberately merging both worlds.
+Infiltrating a **PASTE™** facility, Korndy uncovers his true origin: he was bio-engineered as an *"endless good-vibes mascot"* — explaining both his part-corn physiology and his extreme mood swings. Worse, the dimensional rifts are not industrial accidents: **Pasterick** is deliberately harvesting and merging both worlds to grind their music, soul, and reality-rifts into **PASTE™** for profit.
 
 ### Act 3 — The Harsher World *(Twists #2 & #3)*
 
-Sealing the rifts begins healing The Coblands, but **Mr. Porky** starts fading and glitching out — revealing he natively belongs to **The Harsher World**. Before Korndy can react, the true mastermind — a burned-out, twisted prototype / alternate Korndy — flips the entire open-world map into **The Harsher World**, a brutal, darkly hilarious Dark World version of every region. Donning his tattered hooded coat, Mr. Porky leads the survival push through the ruined overworld.
+Sealing the rifts begins healing The Coblands, but **Mr. Porky** starts fading and glitching out — revealing he natively belongs to **The Harsher World**. Before Korndy can react, **Pasterick** — dropping the goofy paste-lover act to reveal the ruthless corporate sellout underneath — flips the entire open-world map into **The Harsher World**, a brutal, darkly hilarious Dark World version of every region. Donning his tattered hooded coat, Mr. Porky leads the survival push through the ruined overworld.
 
 ### Act 4 — The Hedgehog Conspiracy & Finale
 
-Amid the chaos, Korndy and Mr. Porky notice that the omnipresent **hedgehogs** are the only creatures completely unchanged across both realities. Following the hedgehogs' hidden clues scattered across the map unlocks a way to fuse the best of both worlds — saving Mr. Porky without losing The Coblands — before crashing the villain's fortress for an absurd finale.
+Amid the chaos, Korndy and Mr. Porky notice that the omnipresent **hedgehogs** are the only creatures completely unchanged across both realities. Following the hedgehogs' hidden clues scattered across the map unlocks a way to fuse the best of both worlds — saving Mr. Porky without losing The Coblands — before crashing **PASTE™ Corp HQ** for an absurd final showdown with **Pasterick**.
 
 ---
 
-## World Regions & Map Progression
+## World Regions & Map Progression *(Draft / Modular)*
 
-> *Placeholder — ready to expand with region names, biomes, Coblands vs. Harsher World counterparts, town hubs, Rift Anchor / Lost Amp locations, and backtracking gates.*
+> *Region arcs are intentionally modular so we can swap order, expand side quests, and weave in lore and homages from the creators' image-generator tool. Each region also gets a warped **Harsher World** counterpart in Act 3.*
 
-- **Region 1:** *(TBD — Starting Town & Opening Route)*
-- **Region 2:** *(TBD)*
-- **Region 3:** *(TBD)*
-- **Region 4:** *(TBD)*
-- **Region 5:** *(TBD)*
-- **Region 6:** *(TBD)*
-- **Region 7–8 (Optional / Endgame):** *(TBD — Husk Corp Facility & Villain Fortress)*
+1. **Cozy Hub Town** — Anchored by **Pillowhead** (coffee spots, cozy homes, walks, and early onboarding quests).
+2. **Lake & Docklands** — Anchored by **Rob** (waterfront boardwalks, fishing oddities, formalwear dockside antics).
+3. **Forest Campgrounds** — Anchored by **Alexander & Brad** (chaotic outdoor trails, campfire acoustic jams, Hedgehog Crew hideouts).
+4. **Pasta Shrine & District** — Anchored by **Holy Macaroni & Evil Macaroni** (dueling pasta sanctuaries, wholesome vs. unseemly side quests and puzzles).
+5. **Desert Canyon & High Pass** — Anchored by **Llamas in Sunglasses** (sun-baked mesas, cliffside shortcuts, high-altitude chill zones).
+6. **Smoky Gothic Estate** — Anchored by **Bharat & the Bharat Twins** (cigar-hazed manor, unsettling corridors, major mid/late-game boss encounters).
+7. **PASTE™ Corp HQ *(Endgame)*** — Anchored by **Pasterick** (shiny corporate facade hiding the grotesque reality-grinding paste factory and final boss fortress).
 
 ---
 
 ## Enemies & Boss Roster
 
-> *Placeholder — ready to expand with grotesque overworld hazards, Husk Corp enforcers, Harsher World variants, and set-piece boss encounters.*
+> *Draft roster — ready to expand with grotesque overworld hazards, PASTE™ enforcers, Harsher World variants, and additional Rift Guardians.*
 
-- **Husk Corp Personnel & Constructs:** *(TBD)*
+- **PASTE™ Corporate Enforcers & Constructs:** *(TBD — mascots, paste-bots, PR goons)*
 - **Harsher World Creatures:** *(TBD)*
-- **Set-Piece Bosses (6–8 Rift Guardians + Endgame):** *(TBD)*
+- **Planned / Loose Boss Encounters:**
+  - **Bharat** (*Smoky Gothic Estate*)
+  - **Bharat Twins** (*Smoky Gothic Estate*)
+  - **Modular Rivals / Mini-Bosses:** Any supporting cast member can optionally double as a comedic set-piece encounter depending on regional quest flow.
+  - **Pasterick (Final Boss)** (*PASTE™ Corp HQ*)
 
 ---
 
@@ -105,6 +179,6 @@ Amid the chaos, Korndy and Mr. Porky notice that the omnipresent **hedgehogs** a
 - **Display Resolution:** `160 × 144` pixels (20 × 18 tiles at 8×8 px per tile)
 - **Character Sprites:** `16 × 16` pixel metasprites (composed of 8×8 or 8×16 hardware OAM sprites)
 - **Color Palettes:** GBC 4-color palettes (3 visible colors + transparency for sprites; 4 colors for background tiles)
-- **Existing Concept Art & Turnarounds:** Front, side, and back turnaround concept art is already available for both **Korndy** (`../assets/concept-art/korndy.png`) and **Mr. Porky** (`../assets/concept-art/mr-porky.png`)
+- **Existing Concept Art & Turnarounds:** Character concept art sheets are available in `../assets/concept-art/` for **Korndy**, **Mr. Porky**, **Pasterick**, **Bharat**, **Bharat Twins**, **Rob**, **Alexander & Brad**, **Holy Macaroni & Evil Macaroni**, **Llamas in Sunglasses**, and **Pillowhead**.
 - **Cartridge Architecture:** MBC5 ROM banking for large open-world maps/dialogue/music, plus battery-backed SRAM for save files
 - **Audio / Music Notes:** *(TBD — GBC 4-channel chiptune arrangement for KoЯn-inspired riffs & Coblands/Harsher World themes)*
