@@ -26,10 +26,12 @@
 
 ![Korndy Concept Art](../assets/concept-art/korndy.png)
 
-- **Appearance:** Part human, part corn. Blonde spiky hair topped with a corn cob and silk, yellow corn-kernel body/suit, white sneakers. Carries a black KoЯn Explorer-style guitar and wears KoЯn headphones.
-- **Personality:** Loves KoЯn and music (*"Music Makes Life Korny"*), constantly jumping around, spreads good vibes, flamboyant, and somewhat bipolar — swinging sharply between euphoric chill vibes and unhinged **Korn Mode**.
-- **Role in Gameplay:** Drives social/musical interactions, sound-based puzzles, and mood-switched field abilities.
-- **Backstory:** *(To be expanded — see Act 2 for core origin twist.)*
+- **Appearance:** Bright yellow, part-human, part-corn. Blonde spiky hair topped with a corn cob and silk, yellow corn-kernel body/suit, white sneakers. Carries a black Explorer-style electric guitar and oversized headphones.
+- **Personality:** Flamboyant, bouncy, aggressively cheerful, and obsessed with loud music and heavy metal (*"Music Makes Life Korny"*). Swings wildly between blindingly sunny good vibes and an unhinged heavy-metal meltdown — then snaps right back to cheerful like nothing happened.
+- **Powers & Mechanics:**
+  - **Sunny Side *(Weaponized Corniness)*:** Blinding positivity, terrible corn puns, corn-silk/husk tricks (grappling, pulling switches), and charming weird NPCs & hedgehogs.
+  - **Dark Side — *POPPED MODE*:** When stressed, hyped, or pissed, his internal kernels overheat and he violently **POPS** into a screeching, headbanging heavy-metal maniac — unleashing explosive popcorn blasts and guttural thrash-metal shockwaves that shatter **PASTE™** barriers and terrify foes — before snapping straight back to sunny vibes.
+- **Backstory:** *(See Act 2 — bio-engineered as a discontinued "endless good-vibes mascot.")*
 
 ### Mr. Porky — *"BUFF. STOIC. SURVIVES."*
 
@@ -37,7 +39,10 @@
 
 - **Appearance:** Absurdly jacked humanoid pig wearing dark olive cargo joggers (and a tattered hooded coat in **The Harsher World**).
 - **Personality:** Completely stoic — never shows any emotion and never speaks (`...`). Eats meat/ribs, deadlifts heavy barbells, gently pets hedgehogs, and survives literally anything.
-- **Role in Gameplay:** Silent powerhouse for heavy lifting, obstacle smashing, environmental survival, and deadpan physical comedy.
+- **Powers & Mechanics:**
+  - **Signature Attack — *Porkers*:** Silently hurls absurdly high-calorie **bacon sandwiches ("Porkers")** at enemies, giving them **cardiac arrest** (peak dark/grotesque comedy).
+  - **Deadlift & Survival:** Silent powerhouse for lifting/throwing boulders, wrecked cars, and rude NPCs, plus surviving brutal environmental hazards.
+  - **Major Plot Payoff — *Porker Grease vs. PASTE™*:** Pasterick's **PASTE™** glues reality, people, and machinery into lifeless corporate conformity. Porker grease is so ungodly slick that **PASTE™** cannot adhere to it — used throughout overworld puzzles to grease stuck mechanisms and dissolve paste seals, and ultimately saves the day in the finale.
 
 ### Hedgehogs
 
@@ -136,17 +141,18 @@ Amid the chaos, Korndy and Mr. Porky notice that the omnipresent **hedgehogs** a
 
 ---
 
-## World Regions & Map Progression *(Draft / Modular)*
+## World Regions & Map Progression *(Summary — See Full Blueprint)*
 
-> *Region arcs are intentionally modular so we can swap order, expand side quests, and weave in lore and homages from the creators' image-generator tool. Each region also gets a warped **Harsher World** counterpart in Act 3.*
+> *For the full 8-region open-world blueprint, field ability unlocks, and Act-by-Act progression, see [World & Plot Blueprint](world-and-plot.md).*
 
-1. **Cozy Hub Town** — Anchored by **Pillowhead** (coffee spots, cozy homes, walks, and early onboarding quests).
-2. **Lake & Docklands** — Anchored by **Rob** (waterfront boardwalks, fishing oddities, formalwear dockside antics).
-3. **Forest Campgrounds** — Anchored by **Alexander & Brad** (chaotic outdoor trails, campfire acoustic jams, Hedgehog Crew hideouts).
-4. **Pasta Shrine & District** — Anchored by **Holy Macaroni & Evil Macaroni** (dueling pasta sanctuaries, wholesome vs. unseemly side quests and puzzles).
-5. **Desert Canyon & High Pass** — Anchored by **Llamas in Sunglasses** (sun-baked mesas, cliffside shortcuts, high-altitude chill zones).
-6. **Smoky Gothic Estate** — Anchored by **Bharat & the Bharat Twins** (cigar-hazed manor, unsettling corridors, major mid/late-game boss encounters).
-7. **PASTE™ Corp HQ *(Endgame)*** — Anchored by **Pasterick** (shiny corporate facade hiding the grotesque reality-grinding paste factory and final boss fortress).
+1. **Kernel Creek** — Starter hub anchored by **Pillowhead** & his pink pillow girlfriend.
+2. **Pinecone Camp** — Forest campgrounds anchored by **Alexander & Brad** (*Hedgehog Crew*).
+3. **Bass Bay & Emerald Docks** — Lake & coastal docks anchored by **Rob**.
+4. **Al Dente Hollow** — Pasta district anchored by **Holy Macaroni & Evil Macaroni**.
+5. **Sunshade Canyon** — Desert mesas & buried Bio-Lab anchored by **Llamas in Sunglasses**.
+6. **Smokewood Manor** — Smoky gothic estate anchored by **Bharat & the Bharat Twins**.
+7. **The Harsher World Flip *(Act 3)*** — Entire open-world map warped into Mr. Porky's ruined reality.
+8. **PASTE™ Corporate Spire *(Act 4)*** — Endgame corporate dungeon & multi-phase **Pasterick** showdown.
 
 ---
 
@@ -154,23 +160,23 @@ Amid the chaos, Korndy and Mr. Porky notice that the omnipresent **hedgehogs** a
 
 > *Draft roster — ready to expand with grotesque overworld hazards, PASTE™ enforcers, Harsher World variants, and additional Rift Guardians.*
 
-- **PASTE™ Corporate Enforcers & Constructs:** *(TBD — mascots, paste-bots, PR goons)*
+- **PASTE™ Corporate Enforcers & Constructs:** *(TBD — mascots, paste-bots, PR goons, PASTE™ mutants)*
 - **Harsher World Creatures:** *(TBD)*
 - **Planned / Loose Boss Encounters:**
-  - **Bharat** (*Smoky Gothic Estate*)
-  - **Bharat Twins** (*Smoky Gothic Estate*)
+  - **Bharat** (*Smokewood Manor*)
+  - **Bharat Twins** (*Smokewood Manor*)
   - **Modular Rivals / Mini-Bosses:** Any supporting cast member can optionally double as a comedic set-piece encounter depending on regional quest flow.
-  - **Pasterick (Final Boss)** (*PASTE™ Corp HQ*)
+  - **Pasterick (Final Boss)** (*PASTE™ Corporate Spire*)
 
 ---
 
 ## Field Abilities & Key Items
 
-> *Placeholder — ready to expand with progression unlocks, puzzle mechanics, and backtracking keys.*
+> *Detailed progression and backtracking gates live in [World & Plot Blueprint](world-and-plot.md).*
 
-- **Korndy Abilities (Music & Moods):** *(TBD — e.g., Chill Vibes, Korn Mode, Guitar Riffs, Lost Amps)*
-- **Mr. Porky Abilities (Silent Strength & Survival):** *(TBD — e.g., Barbell/Boulder Lift, Smash, Harsher World Endurance)*
-- **Key Items & Collectibles:** *(TBD — Rift Anchors, Lost Amps, Hedgehog Clues)*
+- **Korndy Abilities:** **POPPED MODE** (explosive popcorn & heavy-metal shockwaves), **Corn-Silk Grapple / Weaponized Corniness** (pull switches, charm weirdos & hedgehogs), **Vibe Tuning**.
+- **Mr. Porky Abilities:** **Porker Toss / Grease Slick** (cardiac-arrest bacon sandwiches + anti-PASTE™ grease), **Deadlift** (boulders, wrecked cars, rude NPCs).
+- **Traversal Unlocks & Key Items:** **Rob's Fancy Skiff**, **Llama Strut**, Rift Anchors, Lost Amps, Hedgehog Network clues.
 
 ---
 
@@ -181,4 +187,4 @@ Amid the chaos, Korndy and Mr. Porky notice that the omnipresent **hedgehogs** a
 - **Color Palettes:** GBC 4-color palettes (3 visible colors + transparency for sprites; 4 colors for background tiles)
 - **Existing Concept Art & Turnarounds:** Character concept art sheets are available in `../assets/concept-art/` for **Korndy**, **Mr. Porky**, **Pasterick**, **Bharat**, **Bharat Twins**, **Rob**, **Alexander & Brad**, **Holy Macaroni & Evil Macaroni**, **Llamas in Sunglasses**, and **Pillowhead**.
 - **Cartridge Architecture:** MBC5 ROM banking for large open-world maps/dialogue/music, plus battery-backed SRAM for save files
-- **Audio / Music Notes:** *(TBD — GBC 4-channel chiptune arrangement for KoЯn-inspired riffs & Coblands/Harsher World themes)*
+- **Audio / Music Notes:** *(TBD — GBC 4-channel chiptune arrangement for original heavy-metal riffs & Coblands/Harsher World themes)*
