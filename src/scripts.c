@@ -195,8 +195,8 @@ const DialoguePage dlg_paste_mailbox[1] = {
     { "MAILBOX", PORTRAIT_NONE, "FRESHLY COATED IN PASTE. ODDLY SMOOTH." },
 };
 
-const DialoguePage dlg_stall_butter[1] = {
-    { "BUTTER STAND", PORTRAIT_NONE, "MELTED BUTTER & BOILING POTS! KORNDY BACKS AWAY." },
+const DialoguePage dlg_stall_bread[1] = {
+    { "BREAD STAND", PORTRAIT_NONE, "SOURDOUGH! THE STARTER IS OLDER THAN THE MAYOR." },
 };
 
 const DialoguePage dlg_stall_knits[1] = {
@@ -204,7 +204,7 @@ const DialoguePage dlg_stall_knits[1] = {
 };
 
 const DialoguePage dlg_stall_jam[1] = {
-    { "JAM STAND", PORTRAIT_NONE, "BERRY, PEACH, AND GARLIC JAMS! ALL ARE JUST PASTE." },
+    { "JAM STAND", PORTRAIT_NONE, "BERRY & PEACH JAM! 'NO GUITARS. NOT THAT KIND OF JAM.'" },
 };
 
 const DialoguePage dlg_stall_corn[1] = {

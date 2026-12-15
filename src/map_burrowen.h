@@ -37,10 +37,10 @@
 #define INTERACT_MARKET_SIGN    21
 #define INTERACT_PASTE_SIGN     22
 #define INTERACT_MAILBOX        23
-#define INTERACT_STALL_BUTTER   24
-#define INTERACT_STALL_KNITS    25
-#define INTERACT_STALL_JAM      26
-#define INTERACT_STALL_CORN     27
+#define INTERACT_STALL_BREAD 24
+#define INTERACT_STALL_KNITS 25
+#define INTERACT_STALL_JAM   26
+#define INTERACT_STALL_CORN  27
 
 /* Fixed NPC world coordinates (top-left of sprite) */
 #define PILLOWHEAD_X         172

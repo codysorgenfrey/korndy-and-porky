@@ -50,7 +50,7 @@ extern const DialoguePage dlg_townie3[2];
 extern const DialoguePage dlg_market_sign[2];
 extern const DialoguePage dlg_paste_sign[1];
 extern const DialoguePage dlg_paste_mailbox[1];
-extern const DialoguePage dlg_stall_butter[1];
+extern const DialoguePage dlg_stall_bread[1];
 extern const DialoguePage dlg_stall_knits[1];
 extern const DialoguePage dlg_stall_jam[1];
 extern const DialoguePage dlg_stall_corn[1];
