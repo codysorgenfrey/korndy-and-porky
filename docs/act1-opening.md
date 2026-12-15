@@ -1,4 +1,4 @@
-# Act 1 — Backstory & Burrowen Opening Script Blueprint
+# Act 1 — Backstory & Burrowen Opening Script Blueprint *(Korndy & Mr. Porky: Stick Together)*
 
 > **Goal:** Make the first 20–30 minutes of the game immediately funny, weird, and playable — establishing **Quilvane's** normalized absurdity, Korndy's flamboyant/bipolar charm, Mr. Porky's silent devotion to hedgehogs, and a personal, low-stakes inciting incident that naturally pulls the duo down the **PASTE™** supply chain.
 

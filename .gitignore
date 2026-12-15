@@ -1,0 +1,13 @@
+build/
+*.o
+*.asm
+*.lst
+*.sym
+*.map
+*.ihx
+*.noi
+*.rel
+*.rst
+*.cdb
+*.lk
+.DS_Store

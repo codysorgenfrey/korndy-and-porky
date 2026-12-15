@@ -1,4 +1,4 @@
-# World & Plot Blueprint — *(Game Title TBD)*
+# World & Plot Blueprint — Korndy & Mr. Porky: Stick Together
 
 > **Scope:** Modular 8-region open-world adventure (~12–15 hour blind playthrough). Inspired by *Pokémon Sapphire*'s interconnected overworld, ability-gated backtracking, and secrets — **with no monster-catching or turn-based battling**.
 >

@@ -1,10 +1,10 @@
-# *(Game Title TBD)* — Korndy & Mr. Porky
+# Korndy & Mr. Porky: Stick Together
 
-> **Status:** Story Bible & Game Design Foundation *(Game Title TBD)*
+> **Status:** Story Bible & Game Design Foundation
 
 ## Overview
 
-- **Game Title:** *(TBD)*
+- **Game Title:** **Korndy & Mr. Porky: Stick Together**
 - **World Name:** **Quilvane** *(flipped into **Baseline™** in Act 3)*
 - **Platform:** Game Boy Color (`.gbc`)
 - **Toolchain:** GBDK-2020 (C)
