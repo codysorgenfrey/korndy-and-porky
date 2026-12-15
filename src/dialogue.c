@@ -168,6 +168,14 @@ static void draw_page(const DialoguePage *page) {
     VBK_REG = VBK_TILES;
 }
 
+static void dialogue_stat_isr(void) {
+    HIDE_SPRITES;
+}
+
+static void dialogue_vbl_isr(void) {
+    SHOW_SPRITES;
+}
+
 static void run_dialogue(const DialoguePage *pages, uint8_t count) {
     uint8_t idx, prev_keys, keys;
     uint8_t blink = 0;
@@ -178,7 +186,15 @@ static void run_dialogue(const DialoguePage *pages, uint8_t count) {
         vsync();
     }
 
+    vsync();
     move_win(7, 88);
+    CRITICAL {
+        LYC_REG = 87;
+        STAT_REG |= STATF_LYC;
+        add_LCD(dialogue_stat_isr);
+        add_VBL(dialogue_vbl_isr);
+        set_interrupts(VBL_IFLAG | LCD_IFLAG);
+    }
     SHOW_WIN;
 
     for (idx = 0; idx < count; idx++) {
@@ -208,7 +224,15 @@ static void run_dialogue(const DialoguePage *pages, uint8_t count) {
     while (joypad() & (J_A | J_B)) {
         vsync();
     }
+    vsync();
     HIDE_WIN;
+    CRITICAL {
+        STAT_REG &= (uint8_t)~STATF_LYC;
+        set_interrupts(VBL_IFLAG);
+        remove_LCD(dialogue_stat_isr);
+        remove_VBL(dialogue_vbl_isr);
+        SHOW_SPRITES;
+    }
 }
 
 void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char) {
