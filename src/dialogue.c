@@ -1,4 +1,5 @@
 #include "dialogue.h"
+#include "conv_view.h"
 #include "map_burrowen.h"
 #include "tiles.h"
 #include "sound.h"
@@ -77,19 +78,8 @@ static const DialoguePage dlg_bed[] = {
 static uint8_t win_buf[WIN_W * WIN_H];
 static uint8_t win_attr[WIN_W * WIN_H];
 
-static uint8_t portrait_palette(uint8_t pid) {
-    switch (pid) {
-        case PORTRAIT_KORNDY:     return PAL_WOOD;
-        case PORTRAIT_PORKY:      return PAL_TV;
-        case PORTRAIT_PILLOWHEAD: return PAL_HOUSE;
-        case PORTRAIT_TV:         return PAL_TV;
-        case PORTRAIT_HEDGEHOG:   return PAL_WOOD;
-        default:                  return PAL_UI;
-    }
-}
-
 static void draw_page(const DialoguePage *page) {
-    uint8_t x, y, i, line_idx, col, text_start_col;
+    uint8_t x, y, i, line_idx, col;
     static const uint8_t text_rows[3] = { 2, 3, 4 };
     const char *p;
 
@@ -123,31 +113,12 @@ static void draw_page(const DialoguePage *page) {
         win_buf[col] = TILE_SPACE;
     }
 
-    /* Optional 32x32 Close-Up Portrait (VRAM Bank 1) + vertical divider */
-    if (page->portrait_id != PORTRAIT_NONE) {
-        uint8_t pbase = (uint8_t)(page->portrait_id * 16);
-        uint8_t pattr = (uint8_t)(BKGF_BANK1 | portrait_palette(page->portrait_id));
-        for (y = 0; y < 4; y++) {
-            for (x = 0; x < 4; x++) {
-                uint8_t idx = (uint8_t)((y + 1) * WIN_W + (x + 1));
-                win_buf[idx]  = (uint8_t)(pbase + y * 4 + x);
-                win_attr[idx] = pattr;
-            }
-        }
-        for (y = 1; y < WIN_H - 1; y++) {
-            win_buf[y * WIN_W + 5] = TILE_BOX_DIV;
-        }
-        text_start_col = 6;
-    } else {
-        text_start_col = 1;
-    }
-
-    /* Word-wrap body across 3 consecutive lines (rows 2, 3, 4; row 1 top margin, row 5 bottom margin) */
+    /* Clean full-width word-wrap across rows 2, 3, 4 (row 1 top margin, row 5 bottom margin) */
     line_idx = 0;
-    col = text_start_col;
+    col = 1;
     p = page->text;
     while (*p && line_idx < 3) {
-        if (col == text_start_col) {
+        if (col == 1) {
             while (*p == ' ') p++;
         }
         if (!*p) break;
@@ -155,9 +126,9 @@ static void draw_page(const DialoguePage *page) {
         uint8_t wlen = 0;
         while (p[wlen] && p[wlen] != ' ') wlen++;
 
-        if (col > text_start_col && col + wlen > WIN_W - 1) {
+        if (col > 1 && col + wlen > WIN_W - 1) {
             line_idx++;
-            col = text_start_col;
+            col = 1;
             if (line_idx >= 3) break;
         }
 
@@ -254,27 +225,41 @@ void dialogue_show_pages(const DialoguePage *pages, uint8_t count) {
     run_dialogue(pages, count);
 }
 
-void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char, uint8_t megaphone_heard) {
+void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
+                               uint8_t megaphone_heard,
+                               int16_t cam_x, int16_t cam_y) {
     switch (interact_id) {
+        /* Character conversations -> Zoomed-in Pokemon Crystal perspective view */
         case INTERACT_PILLOWHEAD:
             if (lead_char == CHAR_PORKY) {
-                run_dialogue(dlg_pillowhead_porky, 3);
+                conv_view_run(lead_char, CONV_NPC_PILLOWHEAD,
+                              dlg_pillowhead_porky, 3, cam_x, cam_y);
             }
             break;
         case INTERACT_TV:
             if (lead_char == CHAR_KORNDY) {
-                run_dialogue(dlg_tv_korndy, 2);
+                conv_view_run(lead_char, CONV_NPC_TV,
+                              dlg_tv_korndy, 2, cam_x, cam_y);
             } else {
-                run_dialogue(dlg_tv_porky, 2);
+                conv_view_run(lead_char, CONV_NPC_TV,
+                              dlg_tv_porky, 2, cam_x, cam_y);
             }
             break;
         case INTERACT_HEDGEHOG:
             if (lead_char == CHAR_KORNDY) {
-                run_dialogue(dlg_hedgehog_korndy, 2);
+                conv_view_run(lead_char, CONV_NPC_HEDGEHOG,
+                              dlg_hedgehog_korndy, 2, cam_x, cam_y);
             } else {
-                run_dialogue(dlg_hedgehog_porky, 2);
+                conv_view_run(lead_char, CONV_NPC_HEDGEHOG,
+                              dlg_hedgehog_porky, 2, cam_x, cam_y);
             }
             break;
+        case INTERACT_TABLE_HEDGEHOG:
+            conv_view_run(lead_char, CONV_NPC_HEDGEHOG,
+                          dlg_table_hedgehog, 3, cam_x, cam_y);
+            break;
+
+        /* Object / sign inspections -> Snappy full-width overworld text box */
         case INTERACT_SIGNPOST:
             run_dialogue(dlg_signpost, 2);
             break;
@@ -293,9 +278,6 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char, uint8_t m
             break;
         case INTERACT_PHOTO:
             run_dialogue(dlg_photo, 2);
-            break;
-        case INTERACT_TABLE_HEDGEHOG:
-            run_dialogue(dlg_table_hedgehog, 3);
             break;
         case INTERACT_BED:
             run_dialogue(dlg_bed, 1);

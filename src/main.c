@@ -4,6 +4,7 @@
 #include "tiles.h"
 #include "map_burrowen.h"
 #include "dialogue.h"
+#include "conv_view.h"
 #include "sound.h"
 
 #define DIR_DOWN   0
@@ -602,7 +603,8 @@ static void run_overworld(void) {
             /* North Farmers Market Exit */
             if (lead_y < 14 && lead_x >= 104 && lead_x <= 144) {
                 sfx_bump();
-                dialogue_show_interaction(INTERACT_NORTH_EXIT, lead_char, megaphone_heard);
+                dialogue_show_interaction(INTERACT_NORTH_EXIT, lead_char,
+                                          megaphone_heard, cam_x, cam_y);
                 lead_y = 18;
                 keys = joypad();
             }
@@ -628,11 +630,13 @@ static void run_overworld(void) {
                 dialogue_show_pages(dlg_microwave_post, 1);
                 keys = joypad();
             } else if (target == INTERACT_PILLOWHEAD && lead_char == CHAR_KORNDY) {
-                /* Scene 2, Errand #1: Coffee with Pillowhead + Couch-Snuggle Save */
+                /* Scene 2, Errand #1: Zoomed-in Coffee Chat with Pillowhead */
                 if (!had_coffee) {
-                    dialogue_show_pages(dlg_pillowhead_first, 2);
+                    conv_view_run(lead_char, CONV_NPC_PILLOWHEAD,
+                                  dlg_pillowhead_first, 2, cam_x, cam_y);
                 } else {
-                    dialogue_show_pages(dlg_pillowhead_repeat, 1);
+                    conv_view_run(lead_char, CONV_NPC_PILLOWHEAD,
+                                  dlg_pillowhead_repeat, 1, cam_x, cam_y);
                 }
 
                 /* Hop onto couch cushion beside Pillowhead for cozy snuggle */
@@ -671,7 +675,8 @@ static void run_overworld(void) {
                 }
                 keys = joypad();
             } else if (target != INTERACT_NONE) {
-                dialogue_show_interaction(target, lead_char, megaphone_heard);
+                dialogue_show_interaction(target, lead_char, megaphone_heard,
+                                          cam_x, cam_y);
                 keys = joypad();
             }
         }
