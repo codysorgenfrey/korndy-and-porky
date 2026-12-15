@@ -72,7 +72,7 @@ static const DialoguePage dlg_table_hedgehog[] = {
 };
 
 static const DialoguePage dlg_bed[] = {
-    { "KORNDY'S BED", PORTRAIT_NONE, "UNMADE & RADIATING POSITIVE VIBES." },
+    { "KORNDY'S BED", PORTRAIT_NONE, "NO TIME FOR NAPS! QUILVANE NEEDS ME AT FULL VOLUME!" },
 };
 
 static uint8_t win_buf[WIN_W * WIN_H];
