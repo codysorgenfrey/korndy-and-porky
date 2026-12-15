@@ -306,8 +306,8 @@ static const DialoguePage dlg_microwave_post[] = {
 };
 
 static const DialoguePage dlg_toestub[] = {
-    { "KORNDY", PORTRAIT_KORNDY, "HAHA! TOTALLY FINE!" },
-    { "KORNDY", PORTRAIT_KORNDY, "LOVE THAT DOORFRAME!" },
+    { "KORNDY", PORTRAIT_KORNDY, "BONK! OW!! STUBBED MY TOE ON THE DOORFRAME!!" },
+    { "KORNDY", PORTRAIT_KORNDY, "HAHA! TOTALLY FINE! LOVE THAT DOORFRAME!" },
 };
 
 static const DialoguePage dlg_pillowhead_first[] = {
@@ -483,10 +483,13 @@ static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
 }
 
 static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
-                       uint8_t spawn_dir, int16_t *lead_x, int16_t *lead_y,
-                       uint8_t *lead_dir) {
+                       uint8_t spawn_dir, uint8_t lead_char, uint8_t npc_ticks,
+                       uint8_t porky_joined, int16_t *lead_x, int16_t *lead_y,
+                       uint8_t *lead_dir, int16_t *cam_x, int16_t *cam_y) {
     sfx_door();
-    DISPLAY_OFF;
+    screen_fade_out_black(bg_palettes, 8, spr_palettes, 7);
+
+    /* Load next map & reposition camera/sprites while LCD stays ON and palettes are black */
     HIDE_WIN;
     hide_sprites_from(0);
     map_load(next_map);
@@ -494,9 +497,12 @@ static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
     *lead_y = spawn_y;
     *lead_dir = spawn_dir;
     init_trail(spawn_x, spawn_y);
+    render_scene(*lead_x, *lead_y, *lead_dir, lead_char, 0, 0,
+                 npc_ticks, porky_joined, cam_x, cam_y);
     SHOW_BKG;
     SHOW_SPRITES;
-    DISPLAY_ON;
+
+    screen_fade_in_black(bg_palettes, 8, spr_palettes, 7);
 }
 
 static void run_overworld(void) {
@@ -578,25 +584,29 @@ static void run_overworld(void) {
 
         /* 3. Door Transitions & Map Triggers */
         if (map_current() == MAP_BUNGALOW) {
-            /* Stepping onto front exit doormat -> Burrowen porch */
+            /* Stepping onto front exit doormat -> Toe-stub gag inside doorway, then exit */
             if (lead_y >= 106 && lead_x >= 66 && lead_x <= 82) {
-                switch_map(MAP_BURROWEN, 52, 72, DIR_DOWN, &lead_x, &lead_y, &lead_dir);
-                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                             npc_ticks, porky_joined, &cam_x, &cam_y);
                 if (!stubbed_toe) {
-                    /* Doorframe Toe-Stub Gag: 0.5s black-and-red heavy-metal rage! */
+                    /* BONK! Nudge Korndy back 3px from the doorframe */
+                    lead_y -= 3;
+                    render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                                 npc_ticks, porky_joined, &cam_x, &cam_y);
+                    /* 0.5s black-and-red heavy-metal rage flash + screen shake */
                     sfx_rage();
                     fx_flash_shake(pal_metal_rage, 28, cam_x, cam_y);
                     dialogue_show_pages(dlg_toestub, 2);
                     stubbed_toe = 1;
                 }
+                switch_map(MAP_BURROWEN, 52, 72, DIR_DOWN, lead_char, npc_ticks,
+                           porky_joined, &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
                 prev_keys = joypad();
                 continue;
             }
         } else {
             /* Re-enter Korndy's Bungalow by walking up into the front door */
             if ((keys & J_UP) && lead_y <= 68 && lead_x >= 46 && lead_x <= 60) {
-                switch_map(MAP_BUNGALOW, 72, 92, DIR_UP, &lead_x, &lead_y, &lead_dir);
+                switch_map(MAP_BUNGALOW, 72, 92, DIR_UP, lead_char, npc_ticks,
+                           porky_joined, &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
                 prev_keys = joypad();
                 continue;
             }

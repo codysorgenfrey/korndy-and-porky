@@ -70,7 +70,7 @@ static void apply_faded_palettes(const palette_color_t *bg_src, uint8_t bg_count
     }
 }
 
-static void fade_out_black(const palette_color_t *bg_src, uint8_t bg_count,
+void screen_fade_out_black(const palette_color_t *bg_src, uint8_t bg_count,
                            const palette_color_t *spr_src, uint8_t spr_count) {
     uint8_t s;
     for (s = 1; s <= 5; s++) {
@@ -79,7 +79,7 @@ static void fade_out_black(const palette_color_t *bg_src, uint8_t bg_count,
     }
 }
 
-static void fade_in_black(const palette_color_t *bg_src, uint8_t bg_count,
+void screen_fade_in_black(const palette_color_t *bg_src, uint8_t bg_count,
                           const palette_color_t *spr_src, uint8_t spr_count) {
     int8_t s;
     for (s = 4; s >= 0; s--) {
@@ -227,7 +227,7 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
     }
 
     /* 1. Smooth fade-to-black out of overworld (LCD stays ON — zero white flash!) */
-    fade_out_black(bg_palettes, 8, spr_palettes, 7);
+    screen_fade_out_black(bg_palettes, 8, spr_palettes, 7);
 
     HIDE_WIN;
     HIDE_SPRITES;
@@ -276,7 +276,7 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
     SHOW_BKG;
 
     /* 5. Smooth fade-in from black + subtle settle bounce */
-    fade_in_black(conv_pals, 8, NULL, 0);
+    screen_fade_in_black(conv_pals, 8, NULL, 0);
     for (i = 0; i < 6; i++) {
         vsync();
         move_bkg(0, (uint8_t)bounce_y[i]);
@@ -313,7 +313,7 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
     }
 
     /* 7. Smooth fade-to-black & restore overworld VRAM, map, scroll & sprites with LCD ON */
-    fade_out_black(conv_pals, 8, NULL, 0);
+    screen_fade_out_black(conv_pals, 8, NULL, 0);
 
     HIDE_WIN;
     tiles_load_vram_data();
@@ -323,5 +323,5 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
     SHOW_SPRITES;
 
     /* Smooth fade back into overworld from black */
-    fade_in_black(bg_palettes, 8, spr_palettes, 7);
+    screen_fade_in_black(bg_palettes, 8, spr_palettes, 7);
 }
