@@ -571,6 +571,9 @@ static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
                     OPAL_PILLOWHEAD, actors[i].sx, actors[i].sy);
                 break;
             case ACTOR_HEDGEHOG:
+            case ACTOR_TOWNIE1:
+            case ACTOR_TOWNIE2:
+            case ACTOR_TOWNIE3:
                 oam = draw_16x16_npc(oam,
                     (uint8_t)(SPR_HEDGEHOG_BASE + actors[i].frame * 4),
                     OPAL_HEDGEHOG, actors[i].sx, actors[i].sy);
@@ -580,21 +583,6 @@ static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
                 break;
             case ACTOR_PASTERICK:
                 oam = draw_pasterick(oam, actors[i].sx, actors[i].sy, actors[i].frame);
-                break;
-            case ACTOR_TOWNIE1:
-                oam = draw_16x16_npc(oam,
-                    (uint8_t)(SPR1_TOWNIE1_BASE + actors[i].frame * 4),
-                    (uint8_t)(OAM_BANK1 | OPAL_PILLOWHEAD), actors[i].sx, actors[i].sy);
-                break;
-            case ACTOR_TOWNIE2:
-                oam = draw_16x16_npc(oam,
-                    (uint8_t)(SPR1_TOWNIE2_BASE + actors[i].frame * 4),
-                    (uint8_t)(OAM_BANK1 | OPAL_PORKY_SKIN), actors[i].sx, actors[i].sy);
-                break;
-            case ACTOR_TOWNIE3:
-                oam = draw_16x16_npc(oam,
-                    (uint8_t)(SPR1_TOWNIE3_BASE + actors[i].frame * 4),
-                    (uint8_t)(OAM_BANK1 | OPAL_KORNDY_SHOES), actors[i].sx, actors[i].sy);
                 break;
         }
     }
