@@ -2,16 +2,19 @@
 #define SOUND_H
 
 #include <stdint.h>
+#include <gb/gb.h>
 
-void sound_init(void);
-void sfx_start(void);
-void sfx_swap(uint8_t to_porky);
-void sfx_talk(void);
-void sfx_bump(void);
-void sfx_pop(void);
-void sfx_rage(void);
-void sfx_heal(void);
-void sfx_megaphone(void);
-void sfx_door(void);
+void sound_init(void) BANKED;
+void sfx_start(void) BANKED;
+void sfx_swap(uint8_t to_porky) BANKED;
+void sfx_talk(void) BANKED;
+void sfx_bump(void) BANKED;
+void sfx_pop(void) BANKED;
+void sfx_rage(void) BANKED;
+void sfx_heal(void) BANKED;
+void sfx_megaphone(void) BANKED;
+void sfx_door(void) BANKED;
+void sfx_equip(void) BANKED;
+void sfx_rumble(void) BANKED;
 
 #endif

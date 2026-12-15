@@ -1,0 +1,534 @@
+#pragma bank 3
+
+#include <gb/gb.h>
+#include <stdint.h>
+#include "map_burrowen.h"
+#include "tiles.h"
+
+static void set_t(uint8_t *buf, uint8_t x, uint8_t y, uint8_t t) {
+    if (x < MAP_W && y < MAP_H) {
+        buf[(uint16_t)y * MAP_W + x] = t;
+    }
+}
+
+static void fill_r(uint8_t *buf, uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint8_t t) {
+    uint8_t ix, iy;
+    for (iy = y; iy < y + h; iy++) {
+        for (ix = x; ix < x + w; ix++) {
+            set_t(buf, ix, iy, t);
+        }
+    }
+}
+
+static void place_tree_b3(uint8_t *buf, uint8_t x, uint8_t y) {
+    set_t(buf, x,     y,     TILE_TREE_TL);
+    set_t(buf, x + 1, y,     TILE_TREE_TR);
+    set_t(buf, x,     y + 1, TILE_TREE_BL);
+    set_t(buf, x + 1, y + 1, TILE_TREE_BR);
+}
+
+static void place_stall_b3(uint8_t *buf, uint8_t x, uint8_t y) {
+    set_t(buf, x,     y,     TILE_STALL_AWN_L);
+    set_t(buf, x + 1, y,     TILE_STALL_AWN_M);
+    set_t(buf, x + 2, y,     TILE_STALL_AWN_R);
+    set_t(buf, x,     y + 1, TILE_STALL_CTR_L);
+    set_t(buf, x + 1, y + 1, TILE_STALL_CTR_M);
+    set_t(buf, x + 2, y + 1, TILE_STALL_CTR_R);
+}
+
+static uint8_t tile_palette_b3(uint8_t t) {
+    if (t >= TILE_GRASS && t <= TILE_FLOWERS) return PAL_GRASS;
+    if (t >= TILE_TREE_TL && t <= TILE_HEDGE) return PAL_GRASS;
+    if ((t >= TILE_PATH && t <= TILE_COBBLE) ||
+        t == TILE_FENCE_H || t == TILE_FENCE_POST ||
+        t == TILE_DOOR_TOP || t == TILE_DOOR_BOT ||
+        t == TILE_PORCH || t == TILE_COFFEE ||
+        t == TILE_SIGN || t == TILE_ARCH_L || t == TILE_ARCH_R ||
+        t == TILE_INT_FLOOR || t == TILE_NIGHTSTAND ||
+        t == TILE_TABLE_L || t == TILE_TABLE_R ||
+        t == TILE_PASTE_CRATE ||
+        (t >= TILE_STALL_CTR_L && t <= TILE_STALL_CTR_R)) {
+        return PAL_WOOD;
+    }
+    if ((t >= TILE_ROOF_L && t <= TILE_WALL_R) ||
+        t == TILE_MAILBOX || t == TILE_CHIMNEY ||
+        t == TILE_INT_WALL || t == TILE_COUNTER || t == TILE_DOORMAT ||
+        (t >= TILE_STALL_AWN_L && t <= TILE_STALL_AWN_R)) {
+        return PAL_HOUSE;
+    }
+    if (t == TILE_WINDOW || (t >= TILE_WATER && t <= TILE_LILYPAD)) {
+        return PAL_WATER;
+    }
+    if ((t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) ||
+        (t >= TILE_BED_TL && t <= TILE_BED_BR)) {
+        return PAL_COUCH;
+    }
+    if (t == TILE_CORN_PHOTO) return PAL_GRASS;
+    if ((t >= TILE_TV_TL && t <= TILE_TV_BR) ||
+        t == TILE_MICROWAVE || t == TILE_SCORCH_WALL ||
+        t == TILE_PASTE_MAILBOX) {
+        return PAL_TV;
+    }
+    if (t == TILE_RUG || t == TILE_POSTER_L || t == TILE_POSTER_R || t == TILE_BLACK) {
+        return PAL_TITLE;
+    }
+    if (t >= TILE_PASTE_TOP_L && t <= TILE_PASTE_CTR_R) {
+        return PAL_UI;
+    }
+    return PAL_UI;
+}
+
+static void build_bungalow_b3(uint8_t *buf) {
+    /* 1. Outer black void (entire 32x32 map) */
+    fill_r(buf, 0, 0, MAP_W, MAP_H, TILE_BLACK);
+
+    /* 2. Cozy 16x14 room walls & warm wood plank floor (x=2..17, y=2..15) */
+    fill_r(buf, 2, 2, 16, 14, TILE_INT_WALL_TOP);
+    fill_r(buf, 3, 3, 14, 2,  TILE_INT_WALL);
+    fill_r(buf, 3, 5, 14, 10, TILE_INT_FLOOR);
+
+    /* 3. Back wall decor: Framed Cornfield Photo + Heavy Metal Poster + Window + Scorch Stain */
+    set_t(buf, 5,  4, TILE_CORN_PHOTO);
+    set_t(buf, 6,  4, TILE_POSTER_L);
+    set_t(buf, 7,  4, TILE_POSTER_R);
+    set_t(buf, 9,  3, TILE_WINDOW);
+    set_t(buf, 10, 3, TILE_WINDOW);
+    set_t(buf, 14, 4, TILE_SCORCH_WALL);
+
+    /* 4. Korndy's Bed (x=3..4, y=5..6) & Nightstand beneath Cornfield Photo (x=5, y=5) */
+    set_t(buf, 3, 5, TILE_BED_TL);
+    set_t(buf, 4, 5, TILE_BED_TR);
+    set_t(buf, 3, 6, TILE_BED_BL);
+    set_t(buf, 4, 6, TILE_BED_BR);
+    set_t(buf, 5, 5, TILE_NIGHTSTAND);
+
+    /* 5. Kitchen Counter (x=12..16, y=5) with Scorched Microwave (x=14, y=5) */
+    fill_r(buf, 12, 5, 5, 1, TILE_COUNTER);
+    set_t(buf, 14, 5, TILE_MICROWAVE);
+
+    /* 6. Loud Bright Yellow Rug (x=7..12, y=8..11) */
+    fill_r(buf, 7, 8, 6, 4, TILE_RUG);
+
+    /* 7. Kitchen Table (x=13..14, y=10) - Tiny Hedgehog sprite sits on top! */
+    set_t(buf, 13, 10, TILE_TABLE_L);
+    set_t(buf, 14, 10, TILE_TABLE_R);
+
+    /* 8. Front Door Exit Mat (x=9..10, y=14..15) */
+    set_t(buf, 9,  14, TILE_DOORMAT);
+    set_t(buf, 10, 14, TILE_DOORMAT);
+    set_t(buf, 9,  15, TILE_DOORMAT);
+    set_t(buf, 10, 15, TILE_DOORMAT);
+}
+
+static void build_burrowen_b3(uint8_t *buf) {
+    uint8_t x, y;
+
+    /* 1. Base sunny grass with subtle natural clover/tuft variation */
+    for (y = 0; y < MAP_H; y++) {
+        for (x = 0; x < MAP_W; x++) {
+            if (((x * 7 + y * 13) & 7) == 0) {
+                set_t(buf, x, y, TILE_GRASS_TUFT);
+            } else {
+                set_t(buf, x, y, TILE_GRASS);
+            }
+        }
+    }
+
+    /* 2. Perimeter trees (2x2), leaving North Exit open at x=14..17 */
+    for (x = 0; x < MAP_W; x += 2) {
+        if (x < 14 || x >= 18) {
+            place_tree_b3(buf, x, 0);
+        }
+        place_tree_b3(buf, x, MAP_H - 2);
+    }
+    for (y = 2; y < MAP_H - 2; y += 2) {
+        place_tree_b3(buf, 0, y);
+        place_tree_b3(buf, MAP_W - 2, y);
+    }
+
+    /* 3. Bordered Walking Paths */
+    fill_r(buf, 14, 0, 1, 24, TILE_PATH_W);
+    fill_r(buf, 15, 0, 2, 24, TILE_PATH);
+    fill_r(buf, 17, 0, 1, 24, TILE_PATH_E);
+
+    fill_r(buf, 6, 13, 20, 1, TILE_PATH_N);
+    fill_r(buf, 6, 14, 20, 1, TILE_PATH);
+    fill_r(buf, 6, 15, 20, 1, TILE_PATH_S);
+    set_t(buf, 6, 14, TILE_PATH_W);
+    set_t(buf, 25, 14, TILE_PATH_E);
+
+    fill_r(buf, 13, 13, 6, 4, TILE_COBBLE);
+
+    fill_r(buf, 7, 10, 1, 3, TILE_PATH_W);
+    fill_r(buf, 8, 10, 1, 3, TILE_PATH_E);
+    set_t(buf, 7, 13, TILE_PATH);
+    set_t(buf, 8, 13, TILE_PATH);
+
+    set_t(buf, 21, 12, TILE_PATH_W);
+    set_t(buf, 22, 12, TILE_PATH);
+    set_t(buf, 23, 12, TILE_PATH);
+    set_t(buf, 24, 12, TILE_PATH_E);
+    fill_r(buf, 21, 13, 4, 1, TILE_PATH);
+
+    fill_r(buf, 14, 23, 12, 1, TILE_PATH_N);
+    fill_r(buf, 14, 24, 12, 1, TILE_PATH_S);
+    fill_r(buf, 24, 15, 1, 9, TILE_PATH_W);
+    fill_r(buf, 25, 15, 1, 9, TILE_PATH_E);
+    set_t(buf, 24, 23, TILE_PATH);
+    set_t(buf, 15, 23, TILE_PATH);
+    set_t(buf, 16, 23, TILE_PATH);
+
+    /* 4. North Exit Archway (Fluffy's Gate to Farmers Market) */
+    set_t(buf, 13, 2, TILE_ARCH_L);
+    set_t(buf, 18, 2, TILE_ARCH_R);
+    set_t(buf, 12, 2, TILE_HEDGE);
+    set_t(buf, 19, 2, TILE_HEDGE);
+
+    /* 5. Korndy's Cozy Bungalow (x=4..10, y=3..9) */
+    set_t(buf, 9, 3, TILE_CHIMNEY);
+    set_t(buf, 4, 4, TILE_ROOF_L);
+    fill_r(buf, 5, 4, 5, 1, TILE_ROOF_M);
+    set_t(buf, 10, 4, TILE_ROOF_R);
+    set_t(buf, 4, 5, TILE_ROOF_L);
+    fill_r(buf, 5, 5, 5, 1, TILE_ROOF_M);
+    set_t(buf, 10, 5, TILE_ROOF_R);
+
+    fill_r(buf, 4, 6, 1, 3, TILE_WALL);
+    fill_r(buf, 5, 6, 5, 3, TILE_WALL_M);
+    fill_r(buf, 10, 6, 1, 3, TILE_WALL_R);
+    set_t(buf, 5, 7, TILE_WINDOW);
+    set_t(buf, 9, 7, TILE_WINDOW);
+    set_t(buf, 7, 7, TILE_DOOR_TOP);
+    set_t(buf, 7, 8, TILE_DOOR_BOT);
+
+    fill_r(buf, 5, 9, 5, 1, TILE_PORCH);
+    set_t(buf, 10, 9, TILE_MAILBOX);
+    set_t(buf, 3, 8, TILE_HEDGE);
+    set_t(buf, 3, 9, TILE_HEDGE);
+
+    /* 6. Pillowhead's Outdoor Couch Hangout (x=20..26, y=7..11) */
+    fill_r(buf, 20, 7, 7, 1, TILE_HEDGE);
+    fill_r(buf, 20, 11, 6, 1, TILE_PORCH);
+    set_t(buf, 20, 10, TILE_COFFEE);
+    set_t(buf, 21, 9, TILE_COUCH_TL);
+    set_t(buf, 22, 9, TILE_COUCH_TM);
+    set_t(buf, 23, 9, TILE_COUCH_TR);
+    set_t(buf, 21, 10, TILE_COUCH_BL);
+    set_t(buf, 22, 10, TILE_COUCH_BM);
+    set_t(buf, 23, 10, TILE_COUCH_BR);
+    set_t(buf, 24, 9, TILE_TV_TL);
+    set_t(buf, 25, 9, TILE_TV_TR);
+    set_t(buf, 24, 10, TILE_TV_BL);
+    set_t(buf, 25, 10, TILE_TV_BR);
+
+    /* 7. Wooden Signpost at Central Crossroads */
+    set_t(buf, 13, 12, TILE_SIGN);
+
+    /* 8. Sparkling Burrowen Pond (SW: x=5..10, y=20..25) */
+    fill_r(buf, 5, 20, 6, 1, TILE_WATER_N);
+    fill_r(buf, 5, 21, 6, 5, TILE_WATER);
+    set_t(buf, 6, 22, TILE_LILYPAD);
+    set_t(buf, 9, 23, TILE_LILYPAD);
+    set_t(buf, 7, 24, TILE_LILYPAD);
+    set_t(buf, 4, 19, TILE_FENCE_POST);
+    fill_r(buf, 5, 19, 6, 1, TILE_FENCE_H);
+    set_t(buf, 11, 19, TILE_FENCE_POST);
+
+    /* 9. Decorative Trees, Hedges & Sunny Flower Patches */
+    place_tree_b3(buf, 26, 3);
+    place_tree_b3(buf, 27, 18);
+    place_tree_b3(buf, 4, 27);
+    place_tree_b3(buf, 19, 26);
+
+    set_t(buf, 11, 5, TILE_FLOWERS);
+    set_t(buf, 12, 6, TILE_FLOWERS);
+    set_t(buf, 5, 11, TILE_FLOWERS);
+    set_t(buf, 6, 11, TILE_FLOWERS);
+    set_t(buf, 18, 17, TILE_FLOWERS);
+    set_t(buf, 20, 17, TILE_FLOWERS);
+    set_t(buf, 21, 16, TILE_FLOWERS);
+    set_t(buf, 19, 19, TILE_FLOWERS);
+    set_t(buf, 20, 19, TILE_FLOWERS);
+    set_t(buf, 12, 21, TILE_FLOWERS);
+    set_t(buf, 12, 22, TILE_FLOWERS);
+    set_t(buf, 8, 27, TILE_FLOWERS);
+    set_t(buf, 9, 27, TILE_FLOWERS);
+    set_t(buf, 22, 20, TILE_HEDGE);
+    set_t(buf, 22, 21, TILE_HEDGE);
+    set_t(buf, 17, 20, TILE_HEDGE);
+}
+
+static void build_market_b3(uint8_t *buf) {
+    uint8_t x, y;
+
+    /* 1. Sunny Farmers Market lawn base */
+    for (y = 0; y < MAP_H; y++) {
+        for (x = 0; x < MAP_W; x++) {
+            if (((x * 5 + y * 11) & 7) == 0) {
+                set_t(buf, x, y, TILE_GRASS_TUFT);
+            } else {
+                set_t(buf, x, y, TILE_GRASS);
+            }
+        }
+    }
+
+    /* 2. Perimeter trees (2x2), leaving South Exit open at x=14..17 */
+    for (x = 0; x < MAP_W; x += 2) {
+        place_tree_b3(buf, x, 0);
+        if (x < 14 || x >= 18) {
+            place_tree_b3(buf, x, MAP_H - 2);
+        }
+    }
+    for (y = 2; y < MAP_H - 2; y += 2) {
+        place_tree_b3(buf, 0, y);
+        place_tree_b3(buf, MAP_W - 2, y);
+    }
+
+    /* 3. Bustling Market Promenade & Cross-Boulevards */
+    fill_r(buf, 13, 7, 1, 25, TILE_PATH_W);
+    fill_r(buf, 14, 7, 4, 25, TILE_PATH);
+    fill_r(buf, 18, 7, 1, 25, TILE_PATH_E);
+
+    fill_r(buf, 4, 14, 24, 1, TILE_PATH_N);
+    fill_r(buf, 4, 15, 24, 2, TILE_PATH);
+    fill_r(buf, 4, 17, 24, 1, TILE_PATH_S);
+
+    fill_r(buf, 4, 23, 24, 1, TILE_PATH_N);
+    fill_r(buf, 4, 24, 24, 2, TILE_PATH);
+    fill_r(buf, 4, 26, 24, 1, TILE_PATH_S);
+
+    /* Central Market Cobblestone Plaza */
+    fill_r(buf, 12, 13, 8, 6, TILE_COBBLE);
+    fill_r(buf, 12, 8,  8, 3, TILE_COBBLE);
+
+    /* South Gate Archway returning to Burrowen */
+    set_t(buf, 13, 29, TILE_ARCH_L);
+    set_t(buf, 18, 29, TILE_ARCH_R);
+    set_t(buf, 12, 29, TILE_HEDGE);
+    set_t(buf, 19, 29, TILE_HEDGE);
+
+    /* 4. Pasterick's Gleaming White PASTE(TM) Demo Booth (x=13..18, y=5..6) */
+    set_t(buf, 13, 5, TILE_PASTE_TOP_L);
+    set_t(buf, 14, 5, TILE_PASTE_TOP_M);
+    set_t(buf, 15, 5, TILE_PASTE_TOP_M);
+    set_t(buf, 16, 5, TILE_PASTE_TOP_M);
+    set_t(buf, 17, 5, TILE_PASTE_TOP_M);
+    set_t(buf, 18, 5, TILE_PASTE_TOP_R);
+    set_t(buf, 13, 6, TILE_PASTE_CTR_L);
+    set_t(buf, 14, 6, TILE_PASTE_CTR_M);
+    set_t(buf, 15, 6, TILE_PASTE_CTR_M);
+    set_t(buf, 16, 6, TILE_PASTE_CTR_M);
+    set_t(buf, 17, 6, TILE_PASTE_CTR_M);
+    set_t(buf, 18, 6, TILE_PASTE_CTR_R);
+    set_t(buf, 12, 6, TILE_PASTE_CRATE);
+    set_t(buf, 19, 6, TILE_PASTE_CRATE);
+    set_t(buf, 11, 7, TILE_SIGN);
+
+    /* 5. Instant Pillowhead Couch-Teleport Gag (West Plaza right inside entrance, x=5..10, y=19..22) */
+    fill_r(buf, 5, 22, 6, 1, TILE_PORCH);
+    set_t(buf, 5, 21, TILE_COFFEE);
+    set_t(buf, 6, 20, TILE_COUCH_TL);
+    set_t(buf, 7, 20, TILE_COUCH_TM);
+    set_t(buf, 8, 20, TILE_COUCH_TR);
+    set_t(buf, 6, 21, TILE_COUCH_BL);
+    set_t(buf, 7, 21, TILE_COUCH_BM);
+    set_t(buf, 8, 21, TILE_COUCH_BR);
+    set_t(buf, 9,  20, TILE_TV_TL);
+    set_t(buf, 10, 20, TILE_TV_TR);
+    set_t(buf, 9,  21, TILE_TV_BL);
+    set_t(buf, 10, 21, TILE_TV_BR);
+
+    /* 6. Colorful Farmers Market Stalls — flush alongside the boulevards & plaza! */
+    place_stall_b3(buf, 6,  12);  /* West Upper: Butter & Boiling Pots Stand */
+    place_stall_b3(buf, 21, 12);  /* East Upper: Quill Knits Hedgehog Ponchos */
+    place_stall_b3(buf, 21, 21);  /* East Lower: Suspiciously Identical Jam Stand */
+    place_stall_b3(buf, 9,  9);   /* West Promenade: Live Corn Shucking Demo */
+
+    /* 7. Freshly PASTE(TM)-Painted Mailbox & Crates flush along the paths */
+    set_t(buf, 25, 13, TILE_PASTE_MAILBOX);
+    set_t(buf, 9,  13, TILE_PASTE_CRATE);
+    set_t(buf, 20, 13, TILE_PASTE_CRATE);
+
+    /* 8. Market Welcome Sign, Fences, Flowers & Bushes */
+    set_t(buf, 12, 27, TILE_SIGN);
+    set_t(buf, 4,  28, TILE_FENCE_POST);
+    fill_r(buf, 5, 28, 6, 1, TILE_FENCE_H);
+    set_t(buf, 11, 28, TILE_FENCE_POST);
+    set_t(buf, 20, 28, TILE_FENCE_POST);
+    fill_r(buf, 21, 28, 6, 1, TILE_FENCE_H);
+    set_t(buf, 27, 28, TILE_FENCE_POST);
+
+    set_t(buf, 5,  6,  TILE_FLOWERS);
+    set_t(buf, 6,  7,  TILE_FLOWERS);
+    set_t(buf, 25, 6,  TILE_FLOWERS);
+    set_t(buf, 26, 7,  TILE_FLOWERS);
+    set_t(buf, 11, 20, TILE_FLOWERS);
+    set_t(buf, 20, 22, TILE_FLOWERS);
+    set_t(buf, 4,  5,  TILE_HEDGE);
+    set_t(buf, 27, 5,  TILE_HEDGE);
+}
+
+void map_build_banked(uint8_t map_id, uint8_t *buf) BANKED {
+    if (map_id == MAP_BUNGALOW) {
+        build_bungalow_b3(buf);
+    } else if (map_id == MAP_MARKET) {
+        build_market_b3(buf);
+    } else {
+        build_burrowen_b3(buf);
+    }
+}
+
+void map_fill_attrs_banked(const uint8_t *buf, uint8_t *attr_row, uint8_t y) BANKED {
+    uint8_t x;
+    uint16_t row_off = (uint16_t)y * MAP_W;
+    for (x = 0; x < MAP_W; x++) {
+        attr_row[x] = tile_palette_b3(buf[row_off + x]);
+    }
+}
+
+uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
+                               uint8_t megaphone_heard, uint8_t fluffy_cleared,
+                               int16_t px, int16_t py) BANKED {
+    uint8_t tx, ty, t;
+    if (px < 0 || py < 0 || px >= MAP_W * 8 || py >= MAP_H * 8) return 1;
+
+    if (map_id == MAP_BURROWEN) {
+        if (px >= HEDGEHOG_X + 2 && px < HEDGEHOG_X + 14 &&
+            py >= HEDGEHOG_Y + 7 && py < HEDGEHOG_Y + 14) {
+            return 1;
+        }
+        if (megaphone_heard) {
+            if (!fluffy_cleared) {
+                if (px >= 112 && px < 144 && py < 32) return 1;
+            } else {
+                if (px >= FLUFFY_ASIDE_X + 2 && px < FLUFFY_ASIDE_X + 22 &&
+                    py >= FLUFFY_ASIDE_Y + 8 && py < FLUFFY_ASIDE_Y + 24) {
+                    return 1;
+                }
+            }
+        }
+    } else if (map_id == MAP_MARKET) {
+        if (px >= TOWNIE1_X + 2 && px < TOWNIE1_X + 14 &&
+            py >= TOWNIE1_Y + 6 && py < TOWNIE1_Y + 15) return 1;
+        if (px >= TOWNIE2_X + 2 && px < TOWNIE2_X + 14 &&
+            py >= TOWNIE2_Y + 6 && py < TOWNIE2_Y + 15) return 1;
+        if (px >= TOWNIE3_X + 2 && px < TOWNIE3_X + 14 &&
+            py >= TOWNIE3_Y + 6 && py < TOWNIE3_Y + 15) return 1;
+    }
+
+    tx = (uint8_t)(px >> 3);
+    ty = (uint8_t)(py >> 3);
+    t = buf[(uint16_t)ty * MAP_W + tx];
+    if ((t >= TILE_GRASS && t <= TILE_COBBLE) ||
+        t == TILE_PORCH || t == TILE_INT_FLOOR ||
+        t == TILE_RUG || t == TILE_DOORMAT) {
+        return 0;
+    }
+    return 1;
+}
+
+uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
+                                  uint8_t megaphone_heard, uint8_t fluffy_met,
+                                  uint8_t fluffy_cleared, uint8_t active_disguise,
+                                  int16_t px, int16_t py) BANKED {
+    uint8_t tx, ty, t;
+    if (px < 0 || py < 0 || px >= MAP_W * 8 || py >= MAP_H * 8) {
+        return INTERACT_NONE;
+    }
+
+    tx = (uint8_t)(px >> 3);
+    ty = (uint8_t)(py >> 3);
+    t = buf[(uint16_t)ty * MAP_W + tx];
+
+    if (map_id == MAP_BUNGALOW) {
+        if ((tx == 6 || tx == 7) && (ty == 3 || ty == 4)) return INTERACT_POSTER;
+        if (t == TILE_POSTER_L || t == TILE_POSTER_R) return INTERACT_POSTER;
+        if (t == TILE_NIGHTSTAND || t == TILE_CORN_PHOTO ||
+            (tx == 5 && (ty == 4 || ty == 5))) {
+            return INTERACT_PHOTO;
+        }
+        if (t == TILE_MICROWAVE || t == TILE_SCORCH_WALL ||
+            (tx == 14 && (ty == 4 || ty == 5))) {
+            return INTERACT_MICROWAVE;
+        }
+        if (t == TILE_TABLE_L || t == TILE_TABLE_R ||
+            (px >= HEDGEHOG_INT_X - 4 && px <= HEDGEHOG_INT_X + 20 &&
+             py >= HEDGEHOG_INT_Y - 2 && py <= HEDGEHOG_INT_Y + 20)) {
+            return INTERACT_TABLE_HEDGEHOG;
+        }
+        if (t >= TILE_BED_TL && t <= TILE_BED_BR) return INTERACT_BED;
+        return INTERACT_NONE;
+    }
+
+    if (map_id == MAP_MARKET) {
+        if ((t >= TILE_PASTE_TOP_L && t <= TILE_PASTE_CTR_R) ||
+            (px >= PASTERICK_X - 8 && px <= PASTERICK_X + 24 &&
+             py >= PASTERICK_Y && py <= PASTERICK_Y + 32)) {
+            return INTERACT_PASTERICK;
+        }
+        if (px >= TOWNIE1_X - 4 && px <= TOWNIE1_X + 20 &&
+            py >= TOWNIE1_Y - 2 && py <= TOWNIE1_Y + 18) return INTERACT_TOWNIE1;
+        if (px >= TOWNIE2_X - 4 && px <= TOWNIE2_X + 20 &&
+            py >= TOWNIE2_Y - 2 && py <= TOWNIE2_Y + 18) return INTERACT_TOWNIE2;
+        if (px >= TOWNIE3_X - 4 && px <= TOWNIE3_X + 20 &&
+            py >= TOWNIE3_Y - 2 && py <= TOWNIE3_Y + 18) return INTERACT_TOWNIE3;
+        if (t == TILE_PASTE_MAILBOX) return INTERACT_MAILBOX;
+        if (t >= TILE_STALL_AWN_L && t <= TILE_STALL_CTR_R) {
+            if (ty <= 10) return INTERACT_STALL_CORN;
+            if (ty >= 20) return INTERACT_STALL_JAM;
+            return (tx < 16) ? INTERACT_STALL_BREW : INTERACT_STALL_KNITS;
+        }
+        if ((t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) || t == TILE_COFFEE) {
+            return INTERACT_PILLOWHEAD;
+        }
+        if (t >= TILE_TV_TL && t <= TILE_TV_BR) return INTERACT_TV;
+        if (t == TILE_SIGN) {
+            return (ty < 15) ? INTERACT_PASTE_SIGN : INTERACT_MARKET_SIGN;
+        }
+        return INTERACT_NONE;
+    }
+
+    /* MAP_BURROWEN */
+    if (megaphone_heard) {
+        int16_t fx = fluffy_cleared ? FLUFFY_ASIDE_X : FLUFFY_GUARD_X;
+        int16_t fy = fluffy_cleared ? FLUFFY_ASIDE_Y : FLUFFY_GUARD_Y;
+        if (px >= fx - 6 && px <= fx + 30 && py >= fy - 4 && py <= fy + 28) {
+            return INTERACT_FLUFFY;
+        }
+        if (!fluffy_cleared && ty <= 3 && tx >= 14 && tx <= 17) {
+            return INTERACT_FLUFFY;
+        }
+    }
+
+    if (fluffy_met) {
+        if (active_disguise != DISGUISE_TAXI &&
+            px >= PROP_TAXI_X - 4 && px <= PROP_TAXI_X + 12 &&
+            py >= PROP_TAXI_Y - 4 && py <= PROP_TAXI_Y + 12) return INTERACT_DISG_TAXI;
+        if (active_disguise != DISGUISE_DUCK &&
+            px >= PROP_DUCK_X - 4 && px <= PROP_DUCK_X + 12 &&
+            py >= PROP_DUCK_Y - 4 && py <= PROP_DUCK_Y + 12) return INTERACT_DISG_DUCK;
+        if (active_disguise != DISGUISE_PENCIL &&
+            px >= PROP_PENCIL_X - 4 && px <= PROP_PENCIL_X + 12 &&
+            py >= PROP_PENCIL_Y - 4 && py <= PROP_PENCIL_Y + 12) return INTERACT_DISG_PENCIL;
+        if (active_disguise != DISGUISE_BANANA &&
+            px >= PROP_BANANA_X - 4 && px <= PROP_BANANA_X + 12 &&
+            py >= PROP_BANANA_Y - 4 && py <= PROP_BANANA_Y + 12) return INTERACT_DISG_BANANA;
+    }
+
+    if (px >= HEDGEHOG_X - 4 && px <= HEDGEHOG_X + 20 &&
+        py >= HEDGEHOG_Y - 2 && py <= HEDGEHOG_Y + 18) {
+        return INTERACT_HEDGEHOG;
+    }
+
+    if (t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) return INTERACT_PILLOWHEAD;
+    if (t == TILE_COFFEE) return INTERACT_PILLOWHEAD;
+    if (t >= TILE_TV_TL && t <= TILE_TV_BR) return INTERACT_TV;
+    if (t == TILE_SIGN) return INTERACT_SIGNPOST;
+    if (t == TILE_DOOR_TOP || t == TILE_DOOR_BOT || t == TILE_MAILBOX) {
+        return INTERACT_HOUSE;
+    }
+    if (t == TILE_ARCH_L || t == TILE_ARCH_R || (ty <= 1 && tx >= 14 && tx <= 17)) {
+        return INTERACT_NORTH_EXIT;
+    }
+    return INTERACT_NONE;
+}

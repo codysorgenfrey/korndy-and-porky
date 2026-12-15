@@ -1,6 +1,7 @@
 #ifndef MAP_BURROWEN_H
 #define MAP_BURROWEN_H
 
+#include <gb/gb.h>
 #include <stdint.h>
 
 #define MAP_W 32
@@ -9,6 +10,7 @@
 /* Active map IDs */
 #define MAP_BUNGALOW 0
 #define MAP_BURROWEN 1
+#define MAP_MARKET   2
 
 /* Interactive target IDs */
 #define INTERACT_NONE           0
@@ -23,14 +25,75 @@
 #define INTERACT_MICROWAVE      9
 #define INTERACT_TABLE_HEDGEHOG 10
 #define INTERACT_BED            11
+#define INTERACT_FLUFFY         12
+#define INTERACT_DISG_TAXI      13
+#define INTERACT_DISG_DUCK      14
+#define INTERACT_DISG_PENCIL    15
+#define INTERACT_DISG_BANANA    16
+#define INTERACT_PASTERICK      17
+#define INTERACT_TOWNIE1        18
+#define INTERACT_TOWNIE2        19
+#define INTERACT_TOWNIE3        20
+#define INTERACT_MARKET_SIGN    21
+#define INTERACT_PASTE_SIGN     22
+#define INTERACT_MAILBOX        23
+#define INTERACT_STALL_BREW  24
+#define INTERACT_STALL_KNITS 25
+#define INTERACT_STALL_JAM   26
+#define INTERACT_STALL_CORN  27
 
-/* Fixed NPC world coordinates (top-left of 16x16 sprite) */
-#define PILLOWHEAD_X     172
-#define PILLOWHEAD_Y      70
-#define HEDGEHOG_X       152
-#define HEDGEHOG_Y       128
-#define HEDGEHOG_INT_X   104
-#define HEDGEHOG_INT_Y    70
+/* Fixed NPC world coordinates (top-left of sprite) */
+#define PILLOWHEAD_X         172
+#define PILLOWHEAD_Y          70
+#define HEDGEHOG_X           152
+#define HEDGEHOG_Y           128
+#define HEDGEHOG_INT_X       104
+#define HEDGEHOG_INT_Y        70
+
+/* Fluffy (24x24) at Burrowen North Gate */
+#define FLUFFY_GUARD_X       116
+#define FLUFFY_GUARD_Y         8
+#define FLUFFY_ASIDE_X       148
+#define FLUFFY_ASIDE_Y        24
+
+/* 4 Disguise Props on Burrowen ground (8x8 OAM world px) */
+/* Decoy Banana Peel is obvious right on Fluffy's road; 3 real disguises are tucked in far corners */
+#define PROP_TAXI_X          224
+#define PROP_TAXI_Y           24
+#define PROP_DUCK_X           24
+#define PROP_DUCK_Y          224
+#define PROP_PENCIL_X        224
+#define PROP_PENCIL_Y        224
+#define PROP_BANANA_X        128
+#define PROP_BANANA_Y         48
+
+/* Burrowen Farmers Market (MAP_MARKET) NPCs */
+#define MARKET_PILLOWHEAD_X   52
+#define MARKET_PILLOWHEAD_Y  158
+#define PASTERICK_X          116
+#define PASTERICK_Y           24
+#define TOWNIE1_X             76
+#define TOWNIE1_Y            112
+#define TOWNIE2_X            160
+#define TOWNIE2_Y            184
+#define TOWNIE3_X            192
+#define TOWNIE3_Y            112
+
+/* Dynamic state setters for collision & interactables */
+void map_set_gate_state(uint8_t megaphone_heard, uint8_t fluffy_met,
+                        uint8_t fluffy_cleared, uint8_t active_disguise);
+uint8_t map_disguises_unlocked(void);
+
+/* Bank 3 builders & queries */
+void map_build_banked(uint8_t map_id, uint8_t *buf) BANKED;
+void map_fill_attrs_banked(const uint8_t *buf, uint8_t *attr_row, uint8_t y) BANKED;
+uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
+                               uint8_t megaphone_heard, uint8_t fluffy_cleared,
+                               int16_t px, int16_t py) BANKED;
+uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
+                                  uint8_t megaphone_heard, uint8_t fluffy_met,
+                                  uint8_t fluffy_cleared, uint8_t active_disguise,
+                                  int16_t px, int16_t py) BANKED;
 
 void map_load(uint8_t map_id);
 uint8_t map_current(void);

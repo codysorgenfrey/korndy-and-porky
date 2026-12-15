@@ -86,17 +86,42 @@
 #define TILE_TABLE_R      121
 #define TILE_DOORMAT      122
 #define TILE_BLACK        123
-#define TILE_CORN_PHOTO   124
-#define TILE_SCORCH_WALL  125
+#define TILE_CORN_PHOTO     124
+#define TILE_SCORCH_WALL    125
 
-#define BG_TILE_COUNT  126
+/* Burrowen Farmers Market Tile Indices (VRAM Bank 0: 126..139) */
+#define TILE_STALL_AWN_L    126
+#define TILE_STALL_AWN_M    127
+#define TILE_STALL_AWN_R    128
+#define TILE_STALL_CTR_L    129
+#define TILE_STALL_CTR_M    130
+#define TILE_STALL_CTR_R    131
+#define TILE_PASTE_TOP_L    132
+#define TILE_PASTE_TOP_M    133
+#define TILE_PASTE_TOP_R    134
+#define TILE_PASTE_CTR_L    135
+#define TILE_PASTE_CTR_M    136
+#define TILE_PASTE_CTR_R    137
+#define TILE_PASTE_CRATE    138
+#define TILE_PASTE_MAILBOX  139
 
-/* Sprite VRAM Layout (VRAM Bank 0: 0..109 = 110 tiles) */
+#define BG_TILE_COUNT       140
+
+/* Sprite VRAM Bank 0 Layout (0..109 = 110 tiles) */
 #define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */
 #define SPR_KORNDY_SHOES    36   /* 36=stand, 37=step, 38=side */
 #define SPR_PORKY_BASE      40   /* 54 tiles: 6 frames x 9 tiles (24x24) */
 #define SPR_PILLOWHEAD_BASE 94   /*  8 tiles: 2 frames x 4 tiles (16x16) */
 #define SPR_HEDGEHOG_BASE  102   /*  8 tiles: 2 frames x 4 tiles (16x16) */
+
+/* Sprite VRAM Bank 1 Layout (0..58 = 59 tiles, selected via OAMF_BANK1 / 0x08) */
+#define SPR1_FLUFFY_BASE     0   /* 18 tiles: 2 frames x 9 tiles (24x24) */
+#define SPR1_PASTERICK_BASE 18   /* 18 tiles: 2 frames x 9 tiles (24x24) */
+#define SPR1_DISG_TAXI      54   /*  1 tile: 8x8 Checkered TAXI roof sign */
+#define SPR1_DISG_DUCK_F    55   /*  1 tile: 8x8 Orange Duck Beak (front) */
+#define SPR1_DISG_DUCK_S    56   /*  1 tile: 8x8 Orange Duck Beak (side) */
+#define SPR1_DISG_PENCIL    57   /*  1 tile: 8x8 Giant Pink Pencil Eraser */
+#define SPR1_DISG_BANANA    58   /*  1 tile: 8x8 Banana Peel + Sticker */
 
 /* Portrait VRAM Layout (VRAM Bank 1: 0..79 = 5 x 16 tiles) */
 #define PORTRAIT_TILE_COUNT 80
@@ -117,7 +142,10 @@
 #define PAL_WATER       6
 #define PAL_TITLE       7
 
-/* Sprite (OBJ) CGB Palette Indices (0..6) */
+/* CGB OAM attribute bit 3 selects VRAM Bank 1 */
+#define OAM_BANK1          0x08U
+
+/* Sprite (OBJ) CGB Palette Indices (0..7) */
 #define OPAL_KORNDY_HEAD   0
 #define OPAL_KORNDY_BODY   1
 #define OPAL_KORNDY_SHOES  2
@@ -125,9 +153,17 @@
 #define OPAL_PORKY_PANTS   4
 #define OPAL_PILLOWHEAD    5
 #define OPAL_HEDGEHOG      6
+#define OPAL_EXTRA         7  /* Tiger Orange + Crisp White + Black (Fluffy & Duck Beak) */
+
+/* Terrible Yellow Disguise IDs (Milestone 2) */
+#define DISGUISE_NONE    0
+#define DISGUISE_TAXI    1  /* Checkered TAXI Roof Sign (Valid) */
+#define DISGUISE_DUCK    2  /* Orange Rubber Duck Beak (Valid) */
+#define DISGUISE_PENCIL  3  /* Giant Pink Pencil Eraser (Valid) */
+#define DISGUISE_BANANA  4  /* Banana Sticker / Peel (Decoy Gag) */
 
 extern const palette_color_t bg_palettes[8 * 4];
-extern const palette_color_t spr_palettes[7 * 4];
+extern const palette_color_t spr_palettes[8 * 4];
 
 void tiles_load_vram_data(void);
 void tiles_load_all_vram(void);

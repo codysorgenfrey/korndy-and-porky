@@ -1,0 +1,222 @@
+#pragma bank 4
+
+#include "scripts.h"
+#include "tiles.h"
+
+/* --- Scene 1 & Scene 2 Part 1 (Milestone 1) --- */
+
+const DialoguePage dlg_wakeup[2] = {
+    { "KORNDY", PORTRAIT_KORNDY, "MORNIN', QUILVANE! TIME TO..." },
+    { "KORNDY", PORTRAIT_KORNDY, "RADIATE HIGH-FRUCTOSE CHARISMA!" },
+};
+
+const DialoguePage dlg_microwave_pre[2] = {
+    { "MICROWAVE", PORTRAIT_NONE, "A SCORCHED MICROWAVE." },
+    { "MICROWAVE", PORTRAIT_NONE, "THE 'POPCORN' BUTTON IS TAPED OVER: NEVER AGAIN." },
+};
+
+const DialoguePage dlg_microwave_post[1] = {
+    { "KORNDY", PORTRAIT_KORNDY, "WHEW! STILL SMELLS LIKE '04 IN HERE!" },
+};
+
+const DialoguePage dlg_toestub[2] = {
+    { "KORNDY", PORTRAIT_KORNDY, "BONK! OW!! STUBBED MY TOE ON THE DOORFRAME!!" },
+    { "KORNDY", PORTRAIT_KORNDY, "HAHA! TOTALLY FINE! LOVE THAT DOORFRAME!" },
+};
+
+const DialoguePage dlg_pillowhead_first[2] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "WHOA, HEARD THAT DOORFRAME!" },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "PULL UP A CUSHION, MAN." },
+};
+
+const DialoguePage dlg_pillowhead_repeat[1] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "PULL UP A CUSHION ANYTIME, MAN." },
+};
+
+const DialoguePage dlg_pillowhead_porky[3] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "OH. COOL. SO YOU TWO ARE A 'DUO' NOW." },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "NEAT. I'VE BEEN HIS PAL SINCE '98." },
+    { "MR. PORKY",  PORTRAIT_PORKY,      "..." },
+};
+
+const DialoguePage dlg_couch_save_first[1] = {
+    { "REST & SAVE", PORTRAIT_NONE, "TOES UN-STUBBED! HP RESTORED & GAME SAVED." },
+};
+
+const DialoguePage dlg_couch_save_repeat[1] = {
+    { "REST & SAVE", PORTRAIT_NONE, "HP RESTORED & GAME SAVED." },
+};
+
+const DialoguePage dlg_megaphone[5] = {
+    { "MEGAPHONE",  PORTRAIT_NONE,       "FREE SAMPLES! COME GET YOUR FREE SAMPLES..." },
+    { "MEGAPHONE",  PORTRAIT_NONE,       "AT THE BURROWEN FARMERS MARKET!" },
+    { "KORNDY",     PORTRAIT_KORNDY,     "FREE SAMPLES! SAY LESS, BESTIE!" },
+    { "KORNDY",     PORTRAIT_KORNDY,     "HEADING NORTH!" },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "HAVE FUN, MAN! DON'T GET BOILED." },
+};
+
+const DialoguePage dlg_tv_korndy[2] = {
+    { "PINK PILLOW", PORTRAIT_TV, "HI KORNDY! * DON'T LET HIM FORGET..." },
+    { "PINK PILLOW", PORTRAIT_TV, "TO UNPLUG ME IF IT RAINS!" },
+};
+
+const DialoguePage dlg_tv_porky[2] = {
+    { "PINK PILLOW", PORTRAIT_TV,    "OH! HELLO BIG GUY! * VERY STOIC." },
+    { "MR. PORKY",   PORTRAIT_PORKY, "..." },
+};
+
+const DialoguePage dlg_hedgehog_korndy[2] = {
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "SNIFF SNIFF. TOTALLY UNBOTHERED." },
+    { "KORNDY",   PORTRAIT_KORNDY,   "NOT A QUILL OUT OF PLACE, KING!" },
+};
+
+const DialoguePage dlg_hedgehog_porky[2] = {
+    { "HEDGEHOG",  PORTRAIT_HEDGEHOG, "CALM HEDGEHOG NOISES! *" },
+    { "MR. PORKY", PORTRAIT_PORKY,    "..." },
+};
+
+const DialoguePage dlg_signpost[2] = {
+    { "BURROWEN SIGN", PORTRAIT_NONE, "BURROWEN - QUILVANE'S COZIEST STARTER HUB!" },
+    { "BURROWEN SIGN", PORTRAIT_NONE, "NORTH: FARMERS MARKET & FLUFFY'S GATE." },
+};
+
+const DialoguePage dlg_mailbox[1] = {
+    { "MAILBOX", PORTRAIT_NONE, "KORNDY'S BUNGALOW. FULL OF METAL ZINES." },
+};
+
+const DialoguePage dlg_north_before_coffee[1] = {
+    { "KORNDY", PORTRAIT_KORNDY, "SHOULD GRAB COFFEE WITH PILLOWHEAD FIRST!" },
+};
+
+const DialoguePage dlg_poster[2] = {
+    { "METAL POSTER", PORTRAIT_NONE, "CRUSHING SKULLS TOUR '99!" },
+    { "METAL POSTER", PORTRAIT_NONE, "YOUR FAVORITE ALBUM." },
+};
+
+const DialoguePage dlg_photo[2] = {
+    { "CORNFIELD PHOTO", PORTRAIT_NONE, "A FRAMED PHOTO OF A CORNFIELD." },
+    { "CORNFIELD PHOTO", PORTRAIT_NONE, "THE WHOLE FAMILY?" },
+};
+
+const DialoguePage dlg_table_hedgehog[3] = {
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "..." },
+    { "KORNDY",   PORTRAIT_KORNDY,   "MORNING, LITTLE KING!" },
+    { "KORNDY",   PORTRAIT_KORNDY,   "LOOKING SHARP!" },
+};
+
+const DialoguePage dlg_bed[1] = {
+    { "KORNDY'S BED", PORTRAIT_NONE, "NO TIME FOR NAPS! QUILVANE NEEDS ME!" },
+};
+
+/* --- Scene 2 Part 2: Fluffy's Gate & Terrible Yellow Disguises --- */
+
+const DialoguePage dlg_fluffy_no_disguise[2] = {
+    { "FLUFFY", PORTRAIT_NONE, "NO WAY, BUDDY. SOMEBODY IN THERE..." },
+    { "FLUFFY", PORTRAIT_NONE, "WILL BOIL YOU WITH BUTTER." },
+};
+
+const DialoguePage dlg_fluffy_taxi[2] = {
+    { "FLUFFY", PORTRAIT_NONE, "WHOA, PARDON ME CABBIE! DIDN'T SEE..." },
+    { "FLUFFY", PORTRAIT_NONE, "YOUR METER RUNNING. HEAD RIGHT IN!" },
+};
+
+const DialoguePage dlg_fluffy_duck[2] = {
+    { "FLUFFY", PORTRAIT_NONE, "A GIANT BATH TOY? DEFINITELY NOT..." },
+    { "FLUFFY", PORTRAIT_NONE, "PRODUCE. WELCOME!" },
+};
+
+const DialoguePage dlg_fluffy_pencil[2] = {
+    { "FLUFFY", PORTRAIT_NONE, "AH, JUST AN ORDINARY HUMAN PENCIL." },
+    { "FLUFFY", PORTRAIT_NONE, "CARRY ON, CITIZEN." },
+};
+
+const DialoguePage dlg_fluffy_banana[2] = {
+    { "FLUFFY", PORTRAIT_NONE, "NICE TRY, BUDDY - THAT'S STILL PRODUCE!" },
+    { "FLUFFY", PORTRAIT_NONE, "YOU'D BE A SMOOTHIE IN TEN SECONDS!" },
+};
+
+const DialoguePage dlg_fluffy_cleared[1] = {
+    { "FLUFFY", PORTRAIT_NONE, "HEAD RIGHT IN, CITIZEN. STAY SAFE!" },
+};
+
+const DialoguePage dlg_equip_taxi[1] = {
+    { "DISGUISE", PORTRAIT_NONE, "EQUIPPED CHECKERED TAXI ROOF SIGN!" },
+};
+
+const DialoguePage dlg_equip_duck[1] = {
+    { "DISGUISE", PORTRAIT_NONE, "EQUIPPED ORANGE RUBBER DUCK BEAK!" },
+};
+
+const DialoguePage dlg_equip_pencil[1] = {
+    { "DISGUISE", PORTRAIT_NONE, "EQUIPPED GIANT PINK PENCIL ERASER!" },
+};
+
+const DialoguePage dlg_equip_banana[1] = {
+    { "DISGUISE", PORTRAIT_NONE, "EQUIPPED BANANA PEEL & STICKER!" },
+};
+
+/* --- Scene 3: Burrowen Farmers Market & Meet Pasterick --- */
+
+const DialoguePage dlg_market_pillowhead[2] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "HEY MAN, FIGURED WE'D GRAB SOME..." },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "FREE SAMPLES TOO. PULL UP A CUSHION!" },
+};
+
+const DialoguePage dlg_market_tv[2] = {
+    { "PINK PILLOW", PORTRAIT_TV, "BZZT! GREAT RECEPTION OUT HERE! *" },
+    { "PINK PILLOW", PORTRAIT_TV, "LOVE THE... TOTALLY NORMAL HAT!" },
+};
+
+const DialoguePage dlg_townie1[2] = {
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "BEST BREAKFAST I'VE HAD ALL WEEK!" },
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "SO GLOSSY! REALLY COATS THE RIBS!" },
+};
+
+const DialoguePage dlg_townie2[2] = {
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "CLEARED MY SCRAPED KNEE RIGHT UP!" },
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "CAN'T BEND IT NOW, SO ZERO PAIN!" },
+};
+
+const DialoguePage dlg_townie3[2] = {
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "MY HEADACHE IS GONE, LUNCH OPTIMIZED..." },
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "AND I FEEL 14 PERCENT STANDARDIZED!" },
+};
+
+const DialoguePage dlg_market_sign[2] = {
+    { "MARKET SIGN", PORTRAIT_NONE, "BURROWEN FARMERS MARKET - OPEN DAILY!" },
+    { "MARKET SIGN", PORTRAIT_NONE, "NORTH: PASTE DEMO BOOTH. FREE SAMPLES!" },
+};
+
+const DialoguePage dlg_paste_sign[1] = {
+    { "PASTE BOOTH", PORTRAIT_NONE, "\"PASTE MAKES LIFE BETTER!\" FREE JARS!" },
+};
+
+const DialoguePage dlg_paste_mailbox[1] = {
+    { "MAILBOX", PORTRAIT_NONE, "FRESHLY COATED IN PASTE. ODDLY SMOOTH." },
+};
+
+const DialoguePage dlg_stall_brew[1] = {
+    { "BREWERY STAND", PORTRAIT_NONE, "MEXICAN CORN LAGER ON TAP! KORNDY FEELS CONFLICTED." },
+};
+
+const DialoguePage dlg_stall_knits[1] = {
+    { "QUILL KNITS", PORTRAIT_NONE, "HAND-KNIT HEDGEHOG PONCHOS! EACH ONE HAS 400 HOLES." },
+};
+
+const DialoguePage dlg_stall_jam[1] = {
+    { "JAM STAND", PORTRAIT_NONE, "BERRY & PEACH JAM! 'NO GUITARS. NOT THAT KIND OF JAM.'" },
+};
+
+const DialoguePage dlg_stall_corn[1] = {
+    { "SHUCKING DEMO", PORTRAIT_NONE, "LIVE CORN SHUCKING AT NOON! GLAD I WORE A DISGUISE." },
+};
+
+const DialoguePage dlg_pasterick_booth[7] = {
+    { "PASTERICK", PORTRAIT_NONE, "PASTE MAKES LIFE BETTER! CARE FOR..." },
+    { "PASTERICK", PORTRAIT_NONE, "A FREE SAMPLE? ONE JAR DOES IT ALL!" },
+    { "PASTERICK", PORTRAIT_NONE, "...WAIT. THAT'S A DISCONTINUED-" },
+    { "PASTERICK", PORTRAIT_NONE, "UH, I MEAN! WHAT A DELIGHTFUL..." },
+    { "PASTERICK", PORTRAIT_NONE, "LOCAL PRODUCE ENTHUSIAST!" },
+    { "???",       PORTRAIT_NONE, "THE GROUND SHAKES... SOMETHING IS TEARING OPEN!" },
+    { "???",       PORTRAIT_NONE, "(TO BE CONTINUED IN SCENE 4!)" },
+};

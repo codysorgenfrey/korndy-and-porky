@@ -48,8 +48,14 @@ PAL_STAGE_555 = [
 
 PAL_KORNDY_555 = [
     [BG0, (31, 27, 6),  (23, 15, 4),  (4, 2, 2)],   # Pal 2: golden corn cob, blonde hair, corn suit
-    [BG0, (31, 23, 17), (23, 15, 4),  (4, 2, 2)],   # Pal 3: unused backup
+    [BG0, (31, 23, 17), (23, 15, 4),  (4, 2, 2)],   # Pal 3: default backup
 ]
+
+# Per-disguise Pal 3 overrides for Korndy's over-the-shoulder perspective view
+PAL_DISGUISE_TAXI_555   = [BG0, (31, 29, 4),  (24, 24, 24), (2, 2, 3)]    # Bright taxi yellow + white + black checkers
+PAL_DISGUISE_DUCK_555   = [BG0, (31, 18, 2),  (25, 9, 1),   (4, 2, 2)]    # Vibrant orange plastic duck beak
+PAL_DISGUISE_PENCIL_555 = [BG0, (31, 18, 22), (20, 21, 23), (4, 2, 3)]    # Giant pink eraser + silver ferrule
+PAL_DISGUISE_BANANA_555 = [BG0, (31, 30, 8),  (6, 17, 27),  (4, 3, 2)]    # Yellow banana peel + blue produce sticker
 
 PAL_PORKY_555 = [
     [BG0, (31, 22, 20), (24, 13, 13), (4, 2, 2)],   # Pal 2: muscular pink back & ears
@@ -72,6 +78,18 @@ PAL_HEDGEHOG_555 = [
     [BG0, (24, 18, 10), (13, 8, 4),   (4, 2, 2)],   # Pal 4: spiky dark-brown quills + tan tips
     [BG0, (30, 24, 17), (24, 13, 9),  (4, 2, 2)],   # Pal 5: cream face, rosy blush & paws
     [BG0, (24, 18, 10), (13, 8, 4),   (4, 2, 2)],   # Pal 6: unused mirror
+]
+
+PAL_FLUFFY_555 = [
+    [BG0, (31, 16, 3),  (22, 9, 2),   (2, 2, 3)],   # Pal 4: Bengal tiger orange fur + deep amber + black stripes
+    [BG0, (31, 31, 31), (11, 12, 14), (2, 2, 3)],   # Pal 5: White muzzle / bold white FLUFFY patch + charcoal tactical vest + black
+    [BG0, (31, 26, 6),  (29, 15, 3),  (2, 2, 3)],   # Pal 6: Intense amber tiger eyes + orange fur + black
+]
+
+PAL_PASTERICK_555 = [
+    [BG0, (27, 18, 8),  (16, 9, 4),   (4, 2, 2)],   # Pal 4: Spiky golden-brown hedgehog mullet
+    [BG0, (31, 23, 18), (26, 15, 11), (4, 2, 2)],   # Pal 5: Smarmy peach face, grin & hands
+    [BG0, (28, 29, 31), (10, 12, 16), (3, 3, 5)],   # Pal 6: Gleaming white PASTE jar/shirt + charcoal corporate suit
 ]
 
 
@@ -419,6 +437,396 @@ def build_hedgehog():
                              ink_luma=105, pal_selector=sel, allow_interior_bg=False)
 
 
+def build_fluffy():
+    """
+    Crisp 56x56 multi-palette hand-crafted Bengal tiger Fluffy in black tactical
+    vest with bold white 'FLUFFY' chest patch (faithful to concept-art/fluffy.png).
+    Pal 4: Tiger orange fur + amber shade + black stripes
+    Pal 5: Crisp white muzzle / bold white 'FLUFFY' letters + charcoal vest + black
+    Pal 6: Intense golden-amber eyes + orange fur + black
+    """
+    out = make_indexed_img(56, 56)
+    opx = out.load()
+
+    # Default all tiles to Pal 4 (tiger orange)
+    tile_pals = [4] * 49
+    # Eye tiles -> Pal 6 (golden amber eyes + orange fur + black)
+    tile_pals[1 * 7 + 2] = 6
+    tile_pals[1 * 7 + 4] = 6
+    # White muzzle/chin row -> Pal 5
+    for tx in (2, 3, 4):
+        tile_pals[2 * 7 + tx] = 5
+    # Black tactical vest & belt center -> Pal 5
+    for ty in (3, 4, 5, 6):
+        for tx in (2, 3, 4):
+            tile_pals[ty * 7 + tx] = 5
+
+    def px_set(x, y, c):
+        if 0 <= x < 56 and 0 <= y < 56:
+            opx[x, y] = c
+
+    def rect(x0, y0, x1, y1, c):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                px_set(x, y, c)
+
+    def ellipse(cx, cy, rx, ry, fill_c, border_c=3):
+        for y in range(int(cy - ry - 1), int(cy + ry + 2)):
+            for x in range(int(cx - rx - 1), int(cx + rx + 2)):
+                nx = (x - cx) / rx
+                ny = (y - cy) / ry
+                d = nx * nx + ny * ny
+                if d <= 1.0:
+                    if d >= 0.80:
+                        px_set(x, y, border_c)
+                    else:
+                        px_set(x, y, fill_c)
+
+    # 1. Massive Tiger Shoulders & Muscular Arms (Pal 4 on sides, x=3..52, y=24..55)
+    for y in range(24, 56):
+        t = (y - 24) / 31.0
+        lx = int(round(8 - 4 * min(1.0, t * 2.0)))
+        rx = int(round(47 + 4 * min(1.0, t * 2.0)))
+        for x in range(lx, rx + 1):
+            if x <= lx + 1 or x >= rx - 1 or y == 24 or y == 55:
+                px_set(x, y, 3)
+            elif x < lx + 4 or x > rx - 4:
+                px_set(x, y, 2)
+            else:
+                px_set(x, y, 1)
+
+    # Bold Bengal tiger stripes on both muscular arms (x=5..15 and x=40..50)
+    for sy in (28, 34, 40, 46, 51):
+        for dx in range(9):
+            px_set(6 + dx, sy + (dx // 4), 3)
+            px_set(6 + dx, sy + 1 + (dx // 4), 3)
+            px_set(49 - dx, sy + (dx // 4), 3)
+            px_set(49 - dx, sy + 1 + (dx // 4), 3)
+
+    # 2. Heavy Black Tactical Vest (x=16..39, y=24..55, Pal 5: 3=black, 2=charcoal, 1=white)
+    rect(16, 24, 39, 55, 3)
+    # Shoulder straps & armor plate bevels
+    rect(17, 25, 21, 29, 2)
+    rect(34, 25, 38, 29, 2)
+    rect(18, 28, 37, 29, 2)
+    # Chest armor panel outline
+    rect(17, 30, 38, 41, 2)
+    rect(18, 31, 37, 40, 3)
+    # Lower vest MOLLE webbing & tactical utility belt (y=43..54)
+    rect(17, 43, 38, 45, 2)
+    rect(18, 44, 37, 44, 3)
+    # Belt & buckle at y=48..54
+    rect(16, 48, 39, 54, 3)
+    rect(17, 49, 22, 53, 2)  # Left pouch
+    rect(33, 49, 38, 53, 2)  # Right pouch
+    rect(25, 49, 30, 53, 2)  # Center buckle
+    rect(26, 50, 29, 52, 1)  # White metal buckle highlight
+    rect(27, 51, 28, 51, 3)
+
+    # Bold crisp WHITE "FLUFFY" chest patch (x=17..38, y=33..37, 5px tall!)
+    FLUFFY_GLYPHS = {
+        'F': ["111", "100", "110", "100", "100"],
+        'L': ["100", "100", "100", "100", "111"],
+        'U': ["101", "101", "101", "101", "111"],
+        'Y': ["101", "101", "010", "010", "010"],
+    }
+    word = "FLUFFY"
+    gx = 17
+    for ch in word:
+        g = FLUFFY_GLYPHS[ch]
+        for r in range(5):
+            for c in range(3):
+                if g[r][c] == '1':
+                    px_set(gx + c, 33 + r, 1)
+        gx += 4 if ch != 'F' else 3
+        if ch == 'F':
+            gx += 1  # consistent 4px stride: 17, 21, 25, 29, 33, 37 -> ends at 39!
+    # Re-render cleanly at exact 4px stride starting at x=16 (16..38)
+    rect(16, 32, 39, 38, 3)
+    for idx, ch in enumerate(word):
+        g = FLUFFY_GLYPHS[ch]
+        ox = 16 + idx * 4
+        for r in range(5):
+            for c in range(3):
+                if g[r][c] == '1':
+                    px_set(ox + c, 33 + r, 1)
+
+    # 3. Bengal Tiger Head (y=2..25, x=13..42)
+    # Rounded ears (Pal 4)
+    ellipse(16, 6, 4.0, 4.0, 1, 3)
+    ellipse(39, 6, 4.0, 4.0, 1, 3)
+    rect(15, 5, 17, 7, 2)
+    rect(38, 5, 40, 7, 2)
+
+    # Main head silhouette
+    ellipse(27.5, 14.0, 14.0, 10.5, 1, 3)
+    # Cheek ruffs (fluffy sideburns)
+    ellipse(15.0, 17.0, 4.0, 4.5, 1, 3)
+    ellipse(40.0, 17.0, 4.0, 4.5, 1, 3)
+    # Re-fill interior orange cleanly
+    ellipse(27.5, 13.5, 12.5, 9.0, 1, 1)
+    # Deeper orange shading on crown & cheeks
+    rect(21, 5, 34, 7, 2)
+    rect(15, 15, 17, 19, 2)
+    rect(38, 15, 40, 19, 2)
+
+    # Classic Bengal forehead stripes (black = 3)
+    rect(26, 4, 29, 7, 3)
+    rect(27, 8, 28, 11, 3)
+    for dx in range(4):
+        px_set(21 + dx, 6 + (dx // 2), 3)
+        px_set(21 + dx, 7 + (dx // 2), 3)
+        px_set(34 - dx, 6 + (dx // 2), 3)
+        px_set(34 - dx, 7 + (dx // 2), 3)
+    # Side head stripes
+    for sy in (10, 13, 16):
+        rect(14, sy, 17, sy + 1, 3)
+        rect(38, sy, 41, sy + 1, 3)
+
+    # Intense dead-serious amber eyes in tiles (2,1) and (4,1) (Pal 6: 1=gold, 2=orange, 3=black)
+    # Re-tint background of eye tiles (x=16..23, y=8..15 and x=32..39, y=8..15) so fur uses 2 (orange)
+    for y in range(8, 16):
+        for x in list(range(16, 24)) + list(range(32, 40)):
+            if opx[x, y] == 1:
+                opx[x, y] = 2
+    # Stern angled eyebrows
+    for i in range(6):
+        px_set(18 + i, 10 + (i // 3), 3)
+        px_set(37 - i, 10 + (i // 3), 3)
+    # Glowing amber eyes with sharp black vertical pupils
+    rect(19, 12, 22, 13, 1)
+    px_set(21, 12, 3)
+    px_set(21, 13, 3)
+    rect(19, 14, 22, 14, 3)
+
+    rect(33, 12, 36, 13, 1)
+    px_set(34, 12, 3)
+    px_set(34, 13, 3)
+    rect(33, 14, 36, 14, 3)
+
+    # White tiger muzzle & chin in row 2 (x=16..39, y=16..23, Pal 5: 1=white, 2=gray, 3=black)
+    rect(17, 16, 38, 22, 1)
+    rect(16, 17, 17, 21, 3)
+    rect(38, 17, 39, 21, 3)
+    rect(18, 23, 37, 23, 3)
+    # Black cheek stripes entering white muzzle
+    rect(18, 17, 20, 17, 3)
+    rect(35, 17, 37, 17, 3)
+    rect(18, 20, 21, 20, 3)
+    rect(34, 20, 37, 20, 3)
+    # Broad tiger nose (charcoal/dark) + dead-serious mouth
+    rect(25, 16, 30, 18, 3)
+    rect(26, 16, 29, 17, 2)
+    rect(27, 19, 28, 20, 3)
+    rect(23, 21, 32, 21, 3)  # stern straight mouth
+    # Whisker dots
+    for wx, wy in ((21, 19), (23, 19), (32, 19), (34, 19)):
+        px_set(wx, wy, 3)
+
+    # Neck collar transition
+    rect(20, 24, 35, 25, 3)
+
+    return out, tile_pals
+
+
+def build_pasterick():
+    """
+    Crisp 56x56 multi-palette Pasterick from concept-art/pasterick.png ('THUMBS UP' pose)
+    with spiky hedgehog mullet (Pal 4), smarmy peach grin & hands (Pal 5),
+    and charcoal corporate suit + gleaming white PASTE jar (Pal 6).
+    """
+    im = Image.open(os.path.join(ROOT, "assets", "concept-art", "pasterick.png"))
+    pw, ph = im.size
+    # Crop 'THUMBS UP' pose cleanly from top-right-center of sheet
+    crop = im.crop((int(pw * 0.522), int(ph * 0.025), int(pw * 0.735), int(ph * 0.545)))
+    draw = ImageDraw.Draw(crop)
+    cw, ch = crop.size
+    bg = crop.getpixel((cw - 2, 2))
+    # Mask out adjacent pose's edge fragments on bottom-left & caption at bottom
+    draw.rectangle((0, int(ch * 0.52), int(cw * 0.14), ch), fill=bg)
+    draw.rectangle((0, 0, int(cw * 0.08), int(ch * 0.35)), fill=bg)
+    draw.rectangle((0, int(ch * 0.94), cw, ch), fill=bg)
+    rgba = remove_bg_flood(crop, tol=34)
+    canvas = fit_to_canvas(rgba, size=56, align_bottom=True, pad=0)
+
+    def sel(tx, ty):
+        # Top row & outer hair sides -> Pal 4 (spiky brown hedgehog mullet)
+        if ty == 0:
+            return 0
+        if ty == 1 and tx in (1, 4, 5):
+            return 0
+        if ty == 2 and tx in (4, 5):
+            return 0
+        # Face & thumbs-up hand -> Pal 5 (peach skin)
+        if ty in (1, 2) and tx in (2, 3):
+            return 1
+        if ty in (2, 3) and tx in (0, 1):
+            return 1
+        # Suit, tie & gleaming white PASTE jar -> Pal 6
+        return 2
+
+    return quantize_multipal(canvas, PAL_PASTERICK_555, base_pal_idx=4,
+                             ink_luma=95, pal_selector=sel, allow_interior_bg=False)
+
+
+def build_korndy_disguised(base_img, base_attr, kind):
+    """
+    Build a 56x56 disguised over-the-shoulder Korndy back view by compositing
+    a bold, unmistakably goofy disguise prop in Pal 3 onto Korndy's head/face.
+    """
+    out = base_img.copy()
+    opx = out.load()
+    attrs = list(base_attr)
+
+    def px_set(x, y, c):
+        if 0 <= x < 56 and 0 <= y < 56:
+            opx[x, y] = c
+
+    def rect(x0, y0, x1, y1, c):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                px_set(x, y, c)
+
+    if kind == "taxi":
+        # Shift base image down 4px so TAXI sign sits proudly on top of Korndy's head
+        shifted = make_indexed_img(56, 56)
+        spx = shifted.load()
+        for y in range(52):
+            for x in range(56):
+                spx[x, y + 4] = opx[x, y]
+        out = shifted
+        opx = out.load()
+        # Tiles tx=1..5, ty=0..1 use Pal 3 (yellow/white/black checkered TAXI sign)
+        for ty in (0, 1):
+            for tx in range(1, 6):
+                attrs[ty * 7 + tx] = 3
+        # Trapezoidal TAXI roof sign (x=11..43, y=1..14)
+        rect(14, 1, 40, 13, 3)
+        rect(15, 2, 39, 9, 1)   # Bright taxi yellow top box
+        # Bold "TAXI" pixels in black (y=4..7, x=18..36)
+        # T
+        rect(18, 4, 22, 4, 3); rect(20, 4, 20, 7, 3)
+        # A
+        rect(24, 4, 26, 4, 3); rect(24, 5, 24, 7, 3); rect(26, 5, 26, 7, 3); px_set(25, 6, 3)
+        # X
+        px_set(28, 4, 3); px_set(30, 4, 3); px_set(29, 5, 3); px_set(29, 6, 3); px_set(28, 7, 3); px_set(30, 7, 3)
+        # I
+        rect(32, 4, 34, 4, 3); rect(33, 5, 33, 6, 3); rect(32, 7, 34, 7, 3)
+        # Checkered black-and-white base strip (y=10..12)
+        for x in range(13, 42):
+            for y in range(10, 13):
+                c = 3 if (((x // 2) + y) & 1) == 0 else 2
+                px_set(x, y, c)
+        rect(12, 13, 42, 14, 3)
+
+    elif kind == "duck":
+        # Curved orange plastic rubber duck bill peeking past Korndy's right cheek,
+        # held on by a thin black elastic strap wrapping around the back of his head!
+        # Keep Pal 3 strictly on tiles tx=5..6, ty=2..3 (x=40..55, y=16..31) and clear
+        # any stray hair pixels inside x=40..41 so Korndy's yellow hair never turns orange.
+        for ty in (2, 3):
+            for tx in (5, 6):
+                attrs[ty * 7 + tx] = 3
+        for y in range(16, 32):
+            for x in range(40, 56):
+                px_set(x, y, 0)
+
+        # Thin black elastic strap wrapping around the middle of Korndy's head (color 3 = black in Pal 0)
+        for x in range(11, 40):
+            y_strap = 26 if (15 <= x <= 35) else 25
+            if opx[x, y_strap] != 0:
+                px_set(x, y_strap, 3)
+            if opx[x, y_strap + 1] != 0:
+                px_set(x, y_strap + 1, 3)
+        # Seamlessly connect beak base to Korndy's right cheek outline
+        rect(38, 22, 39, 27, 3)
+
+        # Curved, tapered rubber duck bill (x=40..53, y=21..29) tucked right against his cheek
+        duck_rows = [
+            (21, 40, 45, 3),
+            (22, 40, 48, 3),
+            (23, 40, 51, 3),
+            (24, 40, 53, 3),
+            (25, 40, 53, 3),
+            (26, 40, 51, 3),
+            (27, 40, 49, 3),
+            (28, 40, 47, 3),
+            (29, 40, 44, 3),
+        ]
+        for y, x0, x1, c in duck_rows:
+            rect(x0, y, x1, y, c)
+        # Bright orange upper bill fill (y=22..25)
+        rect(40, 22, 44, 22, 1)
+        rect(40, 23, 47, 23, 1)
+        rect(40, 24, 51, 24, 1)
+        rect(40, 25, 52, 25, 1)
+        # Curved smile seam + nostril dot
+        rect(40, 26, 49, 26, 3)
+        px_set(45, 23, 3)
+        # Deep orange lower bill fill (y=27..28)
+        rect(40, 27, 48, 27, 2)
+        rect(40, 28, 45, 28, 2)
+
+    elif kind == "pencil":
+        # Shift base image down 4px so Giant Pink No. 2 Pencil Eraser sits on his head!
+        shifted = make_indexed_img(56, 56)
+        spx = shifted.load()
+        for y in range(52):
+            for x in range(56):
+                spx[x, y + 4] = opx[x, y]
+        out = shifted
+        opx = out.load()
+        for ty in (0, 1):
+            for tx in (2, 3, 4):
+                attrs[ty * 7 + tx] = 3
+        # Giant pink cylindrical eraser (x=18..37, y=1..10)
+        rect(19, 1, 36, 10, 3)
+        rect(20, 2, 35, 9, 1)   # Bright pink rubber
+        rect(21, 2, 24, 8, 0)   # Glossy specular highlight strip
+        # Ribbed silver metal ferrule band (x=18..37, y=10..15)
+        rect(18, 10, 37, 15, 3)
+        rect(19, 11, 36, 14, 2) # Silver metal
+        rect(19, 12, 36, 12, 3) # Ferrule crimp groove
+        rect(19, 14, 36, 14, 3)
+
+    elif kind == "banana":
+        # Shift base image down 3px so splayed yellow banana peel + blue sticker drapes cleanly
+        # directly onto Korndy's corn tip with zero floating gap!
+        shifted = make_indexed_img(56, 56)
+        spx = shifted.load()
+        for y in range(53):
+            for x in range(56):
+                spx[x, y + 3] = opx[x, y]
+        out = shifted
+        opx = out.load()
+        # Clear top corn silk inside prop area (y=0..15) before draping banana peel
+        rect(16, 0, 39, 15, 0)
+        for ty in (0, 1):
+            for tx in (2, 3, 4):
+                attrs[ty * 7 + tx] = 3
+        # Dark brown banana stem at top (x=26..29, y=2..5)
+        rect(26, 2, 29, 5, 3)
+        # Organic domed banana peel crown draped over Korndy's head (y=5..15)
+        rect(22, 5, 33, 15, 3)
+        rect(23, 6, 32, 14, 1)
+        # Left drooping banana peel petal curving down to y=15
+        rect(18, 9, 23, 15, 3)
+        rect(19, 10, 22, 14, 1)
+        px_set(18, 9, 0); px_set(18, 10, 0); px_set(17, 12, 3); px_set(17, 13, 3); px_set(17, 14, 3)
+        px_set(18, 12, 1); px_set(18, 13, 1); px_set(18, 14, 1)
+        # Right drooping banana peel petal curving down to y=15
+        rect(32, 9, 37, 15, 3)
+        rect(33, 10, 36, 14, 1)
+        px_set(37, 9, 0); px_set(37, 10, 0); px_set(38, 12, 3); px_set(38, 13, 3); px_set(38, 14, 3)
+        px_set(37, 12, 1); px_set(37, 13, 1); px_set(37, 14, 1)
+        # Bold blue oval produce sticker in center (x=25..30, y=7..12)
+        rect(25, 7, 30, 12, 3)
+        rect(26, 8, 29, 11, 2)
+        px_set(25, 7, 1); px_set(30, 7, 1); px_set(25, 12, 1); px_set(30, 12, 1)
+
+    return out, attrs
+
+
 def build_stage_tiles():
     """
     Build 16 stage tiles (64x16 PNG) in Pal 1 (PAL_STAGE_555):
@@ -483,10 +891,16 @@ def write_meta_header(attrs):
 
     emit_pal("conv_pal_stage", [PAL_STAGE_555])
     emit_pal("conv_pal_korndy", PAL_KORNDY_555)
+    emit_pal("conv_pal_disguise_taxi", [PAL_DISGUISE_TAXI_555])
+    emit_pal("conv_pal_disguise_duck", [PAL_DISGUISE_DUCK_555])
+    emit_pal("conv_pal_disguise_pencil", [PAL_DISGUISE_PENCIL_555])
+    emit_pal("conv_pal_disguise_banana", [PAL_DISGUISE_BANANA_555])
     emit_pal("conv_pal_porky", PAL_PORKY_555)
     emit_pal("conv_pal_pillowhead", PAL_PILLOWHEAD_555)
     emit_pal("conv_pal_tv", PAL_TV_555)
     emit_pal("conv_pal_hedgehog", PAL_HEDGEHOG_555)
+    emit_pal("conv_pal_fluffy", PAL_FLUFFY_555)
+    emit_pal("conv_pal_pasterick", PAL_PASTERICK_555)
 
     for name, arr in attrs.items():
         lines.append(f"static const uint8_t {name}[49] = {{")
@@ -575,48 +989,80 @@ def main():
 
     stage_img = build_stage_tiles()
     korndy_img, korndy_attr = build_korndy_back()
+    korndy_taxi_img, korndy_taxi_attr = build_korndy_disguised(korndy_img, korndy_attr, "taxi")
+    korndy_duck_img, korndy_duck_attr = build_korndy_disguised(korndy_img, korndy_attr, "duck")
+    korndy_pencil_img, korndy_pencil_attr = build_korndy_disguised(korndy_img, korndy_attr, "pencil")
+    korndy_banana_img, korndy_banana_attr = build_korndy_disguised(korndy_img, korndy_attr, "banana")
     porky_img, porky_attr = build_porky_back()
     pillow_img, pillow_attr = build_pillowhead()
     tv_img, tv_attr = build_tv()
     hedge_img, hedge_attr = build_hedgehog()
+    fluffy_img, fluffy_attr = build_fluffy()
+    pasterick_img, pasterick_attr = build_pasterick()
 
     stage_img.save(os.path.join(CONV_DIR, "conv_stage.png"))
     korndy_img.save(os.path.join(CONV_DIR, "conv_korndy_back.png"))
+    korndy_taxi_img.save(os.path.join(CONV_DIR, "conv_korndy_taxi.png"))
+    korndy_duck_img.save(os.path.join(CONV_DIR, "conv_korndy_duck.png"))
+    korndy_pencil_img.save(os.path.join(CONV_DIR, "conv_korndy_pencil.png"))
+    korndy_banana_img.save(os.path.join(CONV_DIR, "conv_korndy_banana.png"))
     porky_img.save(os.path.join(CONV_DIR, "conv_porky_back.png"))
     pillow_img.save(os.path.join(CONV_DIR, "conv_pillowhead.png"))
     tv_img.save(os.path.join(CONV_DIR, "conv_tv.png"))
     hedge_img.save(os.path.join(CONV_DIR, "conv_hedgehog.png"))
-    print(f"Wrote 6 perspective PNGs to {CONV_DIR}")
+    fluffy_img.save(os.path.join(CONV_DIR, "conv_fluffy.png"))
+    pasterick_img.save(os.path.join(CONV_DIR, "conv_pasterick.png"))
+    print(f"Wrote 12 perspective PNGs to {CONV_DIR}")
 
     write_meta_header({
         "conv_attr_korndy": korndy_attr,
+        "conv_attr_korndy_taxi": korndy_taxi_attr,
+        "conv_attr_korndy_duck": korndy_duck_attr,
+        "conv_attr_korndy_pencil": korndy_pencil_attr,
+        "conv_attr_korndy_banana": korndy_banana_attr,
         "conv_attr_porky": porky_attr,
         "conv_attr_pillowhead": pillow_attr,
         "conv_attr_tv": tv_attr,
         "conv_attr_hedgehog": hedge_attr,
+        "conv_attr_fluffy": fluffy_attr,
+        "conv_attr_pasterick": pasterick_attr,
     })
 
     if preview:
         render_preview(korndy_img, korndy_attr, PAL_KORNDY_555,
-                       pillow_img, pillow_attr, PAL_PILLOWHEAD_555,
-                       stage_img, "PILLOWHEAD",
-                       "WHOA, HEARD THAT", "DOORFRAME FROM HERE.",
-                       "/tmp/conv_preview_pillowhead.png")
-        render_preview(korndy_img, korndy_attr, PAL_KORNDY_555,
-                       tv_img, tv_attr, PAL_TV_555,
-                       stage_img, "PINK PILLOW",
-                       "HI KORNDY! DON'T LET", "HIM FORGET TO UNPLUG!",
-                       "/tmp/conv_preview_tv.png")
-        render_preview(korndy_img, korndy_attr, PAL_KORNDY_555,
-                       hedge_img, hedge_attr, PAL_HEDGEHOG_555,
-                       stage_img, "HEDGEHOG",
-                       "SNIFF SNIFF.", "TOTALLY UNBOTHERED.",
-                       "/tmp/conv_preview_hedgehog.png")
-        render_preview(porky_img, porky_attr, PAL_PORKY_555,
-                       pillow_img, pillow_attr, PAL_PILLOWHEAD_555,
-                       stage_img, "PILLOWHEAD",
-                       "OH. COOL. SO YOU TWO", "ARE A 'DUO' NOW.",
-                       "/tmp/conv_preview_porky_pillowhead.png")
+                       fluffy_img, fluffy_attr, PAL_FLUFFY_555,
+                       stage_img, "FLUFFY",
+                       "NO WAY, BUDDY. SOMEBODY", "WILL BOIL YOU WITH BUTTER!",
+                       "/tmp/conv_preview_fluffy.png")
+        render_preview(korndy_taxi_img, korndy_taxi_attr,
+                       [PAL_KORNDY_555[0], PAL_DISGUISE_TAXI_555],
+                       pasterick_img, pasterick_attr, PAL_PASTERICK_555,
+                       stage_img, "PASTERICK",
+                       "PASTE MAKES LIFE BETTER!", "CARE FOR A FREE SAMPLE?",
+                       "/tmp/conv_preview_pasterick.png")
+        # 2x2 sheet of all 4 disguised Korndy variants at 4x scale
+        grid = Image.new("RGB", (56 * 2 * 4 + 24, 56 * 2 * 4 + 24), (245, 245, 235))
+        variants = [
+            (korndy_taxi_img,   korndy_taxi_attr,   PAL_DISGUISE_TAXI_555,   0, 0),
+            (korndy_duck_img,   korndy_duck_attr,   PAL_DISGUISE_DUCK_555,   1, 0),
+            (korndy_pencil_img, korndy_pencil_attr, PAL_DISGUISE_PENCIL_555, 0, 1),
+            (korndy_banana_img, korndy_banana_attr, PAL_DISGUISE_BANANA_555, 1, 1),
+        ]
+        for vimg, vattr, vpal3, gx, gy in variants:
+            vpals = {2: pal555_to_888(PAL_KORNDY_555[0]), 3: pal555_to_888(vpal3)}
+            sub = Image.new("RGB", (56, 56), vpals[2][0])
+            spx = sub.load()
+            cpx = vimg.load()
+            for ty in range(7):
+                for tx in range(7):
+                    pal = vpals[vattr[ty * 7 + tx]]
+                    for dy in range(8):
+                        for dx in range(8):
+                            spx[tx * 8 + dx, ty * 8 + dy] = pal[cpx[tx * 8 + dx, ty * 8 + dy]]
+            sub4 = sub.resize((56 * 4, 56 * 4), Image.NEAREST)
+            grid.paste(sub4, (8 + gx * (56 * 4 + 8), 8 + gy * (56 * 4 + 8)))
+        grid.save("/tmp/conv_preview_disguised_korndy.png")
+        print("Wrote preview /tmp/conv_preview_disguised_korndy.png")
 
 
 if __name__ == "__main__":

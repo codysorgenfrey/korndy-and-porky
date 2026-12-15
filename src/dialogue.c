@@ -1,4 +1,5 @@
 #include "dialogue.h"
+#include "scripts.h"
 #include "conv_view.h"
 #include "map_burrowen.h"
 #include "tiles.h"
@@ -8,72 +9,6 @@
 
 #define WIN_W 20
 #define WIN_H 7
-
-/* --- Character-Specific & World Dialogue Scripts (with 32x32 Portraits) --- */
-
-static const DialoguePage dlg_pillowhead_porky[] = {
-    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "OH. COOL. SO YOU TWO ARE A 'DUO' NOW." },
-    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "NEAT. I'VE BEEN HIS PAL SINCE '98." },
-    { "MR. PORKY",  PORTRAIT_PORKY,      "..." },
-};
-
-static const DialoguePage dlg_tv_korndy[] = {
-    { "PINK PILLOW", PORTRAIT_TV, "HI KORNDY! * DON'T LET HIM FORGET..." },
-    { "PINK PILLOW", PORTRAIT_TV, "TO UNPLUG ME IF IT RAINS!" },
-};
-
-static const DialoguePage dlg_tv_porky[] = {
-    { "PINK PILLOW", PORTRAIT_TV,    "OH! HELLO BIG GUY! * VERY STOIC." },
-    { "MR. PORKY",   PORTRAIT_PORKY, "..." },
-};
-
-static const DialoguePage dlg_hedgehog_korndy[] = {
-    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "SNIFF SNIFF. TOTALLY UNBOTHERED." },
-    { "KORNDY",   PORTRAIT_KORNDY,   "NOT A QUILL OUT OF PLACE, KING!" },
-};
-
-static const DialoguePage dlg_hedgehog_porky[] = {
-    { "HEDGEHOG",  PORTRAIT_HEDGEHOG, "CALM HEDGEHOG NOISES! *" },
-    { "MR. PORKY", PORTRAIT_PORKY,    "..." },
-};
-
-static const DialoguePage dlg_signpost[] = {
-    { "BURROWEN SIGN", PORTRAIT_NONE, "BURROWEN - QUILVANE'S COZIEST STARTER HUB!" },
-    { "BURROWEN SIGN", PORTRAIT_NONE, "NORTH: MARKET, BRAMBLOS, URCHMERE & SNOUTIA." },
-};
-
-static const DialoguePage dlg_mailbox[] = {
-    { "MAILBOX", PORTRAIT_NONE, "KORNDY'S BUNGALOW. FULL OF METAL ZINES." },
-};
-
-static const DialoguePage dlg_north_before_coffee[] = {
-    { "KORNDY", PORTRAIT_KORNDY, "SHOULD GRAB COFFEE WITH PILLOWHEAD!" },
-};
-
-static const DialoguePage dlg_north_after_megaphone[] = {
-    { "NORTH TRAIL", PORTRAIT_NONE, "BURROWEN FARMERS MARKET - FLUFFY'S GATE UP NEXT!" },
-};
-
-/* Scene 1: Korndy's Bungalow Interior Props */
-static const DialoguePage dlg_poster[] = {
-    { "METAL POSTER", PORTRAIT_NONE, "CRUSHING SKULLS TOUR '99!" },
-    { "METAL POSTER", PORTRAIT_NONE, "YOUR FAVORITE ALBUM." },
-};
-
-static const DialoguePage dlg_photo[] = {
-    { "CORNFIELD PHOTO", PORTRAIT_NONE, "A FRAMED PHOTO OF A CORNFIELD." },
-    { "CORNFIELD PHOTO", PORTRAIT_NONE, "THE WHOLE FAMILY?" },
-};
-
-static const DialoguePage dlg_table_hedgehog[] = {
-    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "..." },
-    { "KORNDY",   PORTRAIT_KORNDY,   "MORNING, LITTLE KING!" },
-    { "KORNDY",   PORTRAIT_KORNDY,   "LOOKING SHARP!" },
-};
-
-static const DialoguePage dlg_bed[] = {
-    { "KORNDY'S BED", PORTRAIT_NONE, "NO TIME FOR NAPS! QUILVANE NEEDS ME AT FULL VOLUME!" },
-};
 
 static uint8_t win_buf[WIN_W * WIN_H];
 static uint8_t win_attr[WIN_W * WIN_H];
@@ -103,6 +38,9 @@ static void draw_page(const DialoguePage *page) {
         win_buf[y * WIN_W + (WIN_W - 1)] = TILE_BOX_R;
     }
 
+    /* Read speaker & text safely from ROM Bank 4 (SCRIPTS_BANK) */
+    SWITCH_ROM(SCRIPTS_BANK);
+
     /* Speaker name embedded in top border */
     if (page->speaker && page->speaker[0] != '\0') {
         col = 2;
@@ -113,7 +51,7 @@ static void draw_page(const DialoguePage *page) {
         win_buf[col] = TILE_SPACE;
     }
 
-    /* Clean full-width word-wrap across rows 2, 3, 4 (row 1 top margin, row 5 bottom margin) */
+    /* Clean full-width word-wrap across rows 2, 3, 4 */
     line_idx = 0;
     col = 1;
     p = page->text;
@@ -146,6 +84,8 @@ static void draw_page(const DialoguePage *page) {
             p++;
         }
     }
+
+    SWITCH_ROM(1);
 
     VBK_REG = VBK_TILES;
     set_win_tiles(0, 0, WIN_W, WIN_H, win_buf);
@@ -226,52 +166,84 @@ void dialogue_show_pages(const DialoguePage *pages, uint8_t count) {
 }
 
 void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
-                               uint8_t megaphone_heard,
+                               uint8_t megaphone_heard, uint8_t active_disguise,
                                int16_t cam_x, int16_t cam_y) {
+    (void)megaphone_heard;
     switch (interact_id) {
         /* Character conversations -> Zoomed-in Pokemon Crystal perspective view */
         case INTERACT_PILLOWHEAD:
             if (lead_char == CHAR_PORKY) {
-                conv_view_run(lead_char, CONV_NPC_PILLOWHEAD,
+                conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
                               dlg_pillowhead_porky, 3, cam_x, cam_y);
             }
             break;
         case INTERACT_TV:
-            if (lead_char == CHAR_KORNDY) {
-                conv_view_run(lead_char, CONV_NPC_TV,
+            if (map_current() == MAP_MARKET) {
+                conv_view_run(lead_char, CONV_NPC_TV, active_disguise, CONV_NO_RUMBLE,
+                              dlg_market_tv, 2, cam_x, cam_y);
+            } else if (lead_char == CHAR_KORNDY) {
+                conv_view_run(lead_char, CONV_NPC_TV, active_disguise, CONV_NO_RUMBLE,
                               dlg_tv_korndy, 2, cam_x, cam_y);
             } else {
-                conv_view_run(lead_char, CONV_NPC_TV,
+                conv_view_run(lead_char, CONV_NPC_TV, active_disguise, CONV_NO_RUMBLE,
                               dlg_tv_porky, 2, cam_x, cam_y);
             }
             break;
         case INTERACT_HEDGEHOG:
             if (lead_char == CHAR_KORNDY) {
-                conv_view_run(lead_char, CONV_NPC_HEDGEHOG,
+                conv_view_run(lead_char, CONV_NPC_HEDGEHOG, active_disguise, CONV_NO_RUMBLE,
                               dlg_hedgehog_korndy, 2, cam_x, cam_y);
             } else {
-                conv_view_run(lead_char, CONV_NPC_HEDGEHOG,
+                conv_view_run(lead_char, CONV_NPC_HEDGEHOG, active_disguise, CONV_NO_RUMBLE,
                               dlg_hedgehog_porky, 2, cam_x, cam_y);
             }
             break;
         case INTERACT_TABLE_HEDGEHOG:
-            conv_view_run(lead_char, CONV_NPC_HEDGEHOG,
+            conv_view_run(lead_char, CONV_NPC_HEDGEHOG, active_disguise, CONV_NO_RUMBLE,
                           dlg_table_hedgehog, 3, cam_x, cam_y);
+            break;
+
+        /* Market PASTE(TM) Show-Don't-Tell Townies */
+        case INTERACT_TOWNIE1:
+            run_dialogue(dlg_townie1, 2);
+            break;
+        case INTERACT_TOWNIE2:
+            run_dialogue(dlg_townie2, 2);
+            break;
+        case INTERACT_TOWNIE3:
+            run_dialogue(dlg_townie3, 2);
             break;
 
         /* Object / sign inspections -> Snappy full-width overworld text box */
         case INTERACT_SIGNPOST:
             run_dialogue(dlg_signpost, 2);
             break;
+        case INTERACT_MARKET_SIGN:
+            run_dialogue(dlg_market_sign, 2);
+            break;
+        case INTERACT_PASTE_SIGN:
+            run_dialogue(dlg_paste_sign, 1);
+            break;
+        case INTERACT_MAILBOX:
+            run_dialogue(dlg_paste_mailbox, 1);
+            break;
+        case INTERACT_STALL_BREW:
+            run_dialogue(dlg_stall_brew, 1);
+            break;
+        case INTERACT_STALL_KNITS:
+            run_dialogue(dlg_stall_knits, 1);
+            break;
+        case INTERACT_STALL_JAM:
+            run_dialogue(dlg_stall_jam, 1);
+            break;
+        case INTERACT_STALL_CORN:
+            run_dialogue(dlg_stall_corn, 1);
+            break;
         case INTERACT_HOUSE:
             run_dialogue(dlg_mailbox, 1);
             break;
         case INTERACT_NORTH_EXIT:
-            if (megaphone_heard) {
-                run_dialogue(dlg_north_after_megaphone, 1);
-            } else {
-                run_dialogue(dlg_north_before_coffee, 1);
-            }
+            run_dialogue(dlg_north_before_coffee, 1);
             break;
         case INTERACT_POSTER:
             run_dialogue(dlg_poster, 2);
