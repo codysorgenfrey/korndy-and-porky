@@ -78,11 +78,10 @@ static uint8_t draw_fluffy(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame) {
         return oam;
     }
     for (r = 0; r < 3; r++) {
-        uint8_t pal = (r == 1) ? OPAL_KORNDY_SHOES : OPAL_EXTRA;
-        uint8_t prop = (uint8_t)(OAM_BANK1 | pal);
         for (c = 0; c < 3; c++) {
+            uint8_t pal = (r == 1 && c == 1) ? OPAL_KORNDY_SHOES : OPAL_EXTRA;
             set_sprite_tile(oam, (uint8_t)(base + r * 3 + c));
-            set_sprite_prop(oam, prop);
+            set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | pal));
             move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16 + r * 8));
             oam++;
         }
