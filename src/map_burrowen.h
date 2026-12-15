@@ -67,7 +67,7 @@
 #define MARKET_PILLOWHEAD_X   52
 #define MARKET_PILLOWHEAD_Y  158
 #define PASTERICK_X          120
-#define PASTERICK_Y           30
+#define PASTERICK_Y           26
 #define TOWNIE1_X             72
 #define TOWNIE1_Y            104
 #define TOWNIE2_X            168

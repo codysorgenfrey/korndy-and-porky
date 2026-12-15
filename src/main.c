@@ -97,8 +97,7 @@ static uint8_t draw_pasterick(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame
         return oam;
     }
     for (r = 0; r < 3; r++) {
-        uint8_t pal = (r == 0) ? OPAL_HEDGEHOG :
-                      (r == 1) ? OPAL_KORNDY_HEAD : OPAL_KORNDY_SHOES;
+        uint8_t pal = (r < 2) ? OPAL_HEDGEHOG : OPAL_KORNDY_SHOES;
         uint8_t prop = (uint8_t)(OAM_BANK1 | pal);
         for (c = 0; c < 2; c++) {
             set_sprite_tile(oam, (uint8_t)(base + r * 2 + c));
