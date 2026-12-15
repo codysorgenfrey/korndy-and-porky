@@ -1,0 +1,55 @@
+#ifndef SCRIPTS_H
+#define SCRIPTS_H
+
+#include "dialogue.h"
+
+#define SCRIPTS_BANK 4
+
+/* Scene 1 & Scene 2 Part 1 (Milestone 1) */
+extern const DialoguePage dlg_wakeup[2];
+extern const DialoguePage dlg_microwave_pre[2];
+extern const DialoguePage dlg_microwave_post[1];
+extern const DialoguePage dlg_toestub[2];
+extern const DialoguePage dlg_pillowhead_first[2];
+extern const DialoguePage dlg_pillowhead_repeat[1];
+extern const DialoguePage dlg_pillowhead_porky[3];
+extern const DialoguePage dlg_couch_save_first[1];
+extern const DialoguePage dlg_couch_save_repeat[1];
+extern const DialoguePage dlg_megaphone[5];
+extern const DialoguePage dlg_tv_korndy[2];
+extern const DialoguePage dlg_tv_porky[2];
+extern const DialoguePage dlg_hedgehog_korndy[2];
+extern const DialoguePage dlg_hedgehog_porky[2];
+extern const DialoguePage dlg_signpost[2];
+extern const DialoguePage dlg_mailbox[1];
+extern const DialoguePage dlg_north_before_coffee[1];
+extern const DialoguePage dlg_poster[2];
+extern const DialoguePage dlg_photo[2];
+extern const DialoguePage dlg_table_hedgehog[3];
+extern const DialoguePage dlg_bed[1];
+
+/* Scene 2 Part 2: Fluffy's Gate & Terrible Yellow Disguises */
+extern const DialoguePage dlg_fluffy_no_disguise[2];
+extern const DialoguePage dlg_fluffy_taxi[2];
+extern const DialoguePage dlg_fluffy_duck[2];
+extern const DialoguePage dlg_fluffy_pencil[2];
+extern const DialoguePage dlg_fluffy_banana[2];
+extern const DialoguePage dlg_fluffy_cleared[1];
+
+extern const DialoguePage dlg_equip_taxi[1];
+extern const DialoguePage dlg_equip_duck[1];
+extern const DialoguePage dlg_equip_pencil[1];
+extern const DialoguePage dlg_equip_banana[1];
+
+/* Scene 3: Burrowen Farmers Market & Meet Pasterick */
+extern const DialoguePage dlg_market_pillowhead[2];
+extern const DialoguePage dlg_market_tv[2];
+extern const DialoguePage dlg_townie1[2];
+extern const DialoguePage dlg_townie2[2];
+extern const DialoguePage dlg_townie3[2];
+extern const DialoguePage dlg_market_sign[2];
+extern const DialoguePage dlg_paste_sign[1];
+extern const DialoguePage dlg_paste_mailbox[1];
+extern const DialoguePage dlg_pasterick_booth[7];
+
+#endif

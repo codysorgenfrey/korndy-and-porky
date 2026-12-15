@@ -4,6 +4,9 @@
 #include "porky.h"
 #include "npcs.h"
 #include "portraits.h"
+#include "fluffy_spr.h"
+#include "market_npcs.h"
+#include "disguises.h"
 
 const palette_color_t bg_palettes[8 * 4] = {
     /* 0: UI / Dialogue Box & Crisp High-Contrast Font */
@@ -24,42 +27,47 @@ const palette_color_t bg_palettes[8 * 4] = {
     RGB(3, 5, 15), RGB(31, 26, 4), RGB(31, 13, 20), RGB(31, 31, 31),
 };
 
-const palette_color_t spr_palettes[7 * 4] = {
+const palette_color_t spr_palettes[8 * 4] = {
     /* 0: Korndy Head (Peach Human Face + Golden Blonde Hair + Dark Outline) */
     RGB(0, 0, 0), RGB(31, 24, 18), RGB(31, 25, 8), RGB(5, 3, 2),
     /* 1: Korndy Corn Suit & Cob Tip (Bright Corn Yellow + Warm Gold/Tan Kernel Shade + Dark Outline) */
     RGB(0, 0, 0), RGB(31, 27, 4), RGB(23, 15, 4), RGB(5, 3, 2),
-    /* 2: Korndy White Sneakers Overlay (Pure White + Sole Gray + Dark Outline) */
-    RGB(0, 0, 0), RGB(31, 31, 31), RGB(21, 21, 23), RGB(5, 3, 2),
-    /* 3: Mr. Porky Upper Body (2-Tone Muscular Pink + Dark Stoic Outline) */
+    /* 2: Korndy White Sneakers / Fluffy Vest / Pasterick Suit (Pure White + Gray + Dark Outline) */
+    RGB(0, 0, 0), RGB(31, 31, 31), RGB(14, 15, 18), RGB(4, 3, 4),
+    /* 3: Mr. Porky Upper Body / Pink Pencil Eraser (2-Tone Pink + Dark Outline) */
     RGB(0, 0, 0), RGB(31, 21, 21), RGB(25, 13, 14), RGB(4, 3, 4),
     /* 4: Mr. Porky Cargo Joggers (2-Tone Dark Olive + Hooves/Outline) */
     RGB(0, 0, 0), RGB(14, 15, 10), RGB(8, 9, 6), RGB(3, 3, 4),
     /* 5: Pillowhead (Orange Triangular Pillow Head + Blue Sweater + Outline) */
     RGB(0, 0, 0), RGB(31, 17, 5), RGB(7, 14, 28), RGB(4, 3, 4),
-    /* 6: Calm Hedgehog (Warm Cream Face + Rich Brown Quills + Outline) */
+    /* 6: Calm Hedgehog / Pasterick Hedgehog Mullet (Warm Cream + Rich Brown Quills + Outline) */
     RGB(0, 0, 0), RGB(30, 25, 18), RGB(16, 10, 5), RGB(4, 3, 2),
+    /* 7: Fluffy Bengal Tiger & Orange Duck Beak (Crisp White + Vibrant Tiger Orange + Black) */
+    RGB(0, 0, 0), RGB(31, 31, 31), RGB(31, 15, 2), RGB(3, 2, 2),
 };
 
 void tiles_load_vram_data(void) {
     SWITCH_ROM(1);
 
-    /* VRAM Bank 0: BG/Font/UI tiles + all Character & NPC Sprites (ROM Bank 1) */
+    /* VRAM Bank 0: BG/Font/UI tiles + Core Character & NPC Sprites (ROM Bank 1) */
     VBK_REG = VBK_BANK_0;
     set_bkg_data(0, BG_TILE_COUNT, bg_tileset_tiles);
     set_sprite_data(SPR_KORNDY_BASE,     40, korndy_tiles);
     set_sprite_data(SPR_PORKY_BASE,      54, porky_tiles);
     set_sprite_data(SPR_PILLOWHEAD_BASE, 16, npcs_tiles);
 
-    /* VRAM Bank 1: Five 32x32 Expressive Close-Up Dialogue Portraits (ROM Bank 1) */
+    /* VRAM Bank 1: Milestone 2 Overworld Sprites (0x8000) + Portraits (0x9000) */
     VBK_REG = VBK_BANK_1;
+    set_sprite_data(SPR1_FLUFFY_BASE,    18, fluffy_spr_tiles);
+    set_sprite_data(SPR1_PASTERICK_BASE, 36, market_npcs_tiles);
+    set_sprite_data(SPR1_DISG_TAXI,       5, disguises_tiles);
     set_bkg_data(0, PORTRAIT_TILE_COUNT, portraits_tiles);
     VBK_REG = VBK_BANK_0;
 }
 
 void tiles_load_all_vram(void) {
     set_bkg_palette(0, 8, bg_palettes);
-    set_sprite_palette(0, 7, spr_palettes);
+    set_sprite_palette(0, 8, spr_palettes);
     tiles_load_vram_data();
 }
 
