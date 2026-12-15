@@ -16,7 +16,7 @@
 
 1. **Sprawling Open-World Exploration:** Inspired by *Pokémon Sapphire* — interconnected towns, routes, dungeons, hidden secrets, ability-gated backtracking, and a long-form campaign targeting a **10–15+ hour blind playthrough** without guides or cheats.
 2. **No Monster-Catching or Turn-Based Battling:** Intentionally avoids Pokémon-style creature collection and menu-driven turn-based combat.
-3. **Hybrid Gameplay:** Overworld exploration, quests, environmental puzzles, swappable/combined field abilities (Korndy's music/moods & Mr. Porky's silent superhuman strength), dark-comedy NPC encounters, and memorable set-piece boss showdowns.
+3. **Overworld vs. Boss Combat *(Locked In)*:** Overworld exploration focuses on **puzzles, jokes, and light non-lethal slapstick** (bonking, lifting, pushing, and popping things interactively — no random trash-mob fights). Full **real fights are reserved for Boss Battles** using a shared **Duo HP bar**; hitting 0 HP respawns you on **Pillowhead's last couch save** (implying lore-unkillable Mr. Porky fireman-carried you both back).
 4. **Tone:** Pure comedy — funny, dark, and grotesque humor (inspired by *High on Life*), backed by genuinely wild, high-stakes plot twists.
 
 ---
@@ -31,7 +31,7 @@
 - **Personality:** Flamboyant, bouncy, aggressively cheerful, and obsessed with loud music and heavy metal (*"Music Makes Life Korny"*). Swings wildly between blindingly sunny good vibes and an unhinged heavy-metal meltdown — then snaps right back to cheerful like nothing happened.
 - **Powers & Mechanics:**
   - **Sunny Side *(Weaponized Corniness)*:** Blinding positivity, terrible corn puns, corn-silk/husk tricks (grappling, pulling switches), and charming weird NPCs & hedgehogs.
-  - **Dark Side — *POPPED MODE*:** Timed/cooldown utility "super power": when stressed, hyped, or pissed, his internal kernels overheat and he violently **POPS** into a screeching, headbanging heavy-metal maniac — letting him **launch Mr. Porky** (or other things like completely unbothered hedgehog NPCs) onto hard-to-reach ledges, across gaps, or onto distant switches before cooling right back down to cheerful Korndy.
+  - **Popping *(On-Demand Duo Launch Move)*:** No formal "mode" name — Korndy simply **pops** on demand (short cooldown), triggered by Mr. Porky's rotating library of deadpan dark-comedy micro-animations (flicking a **Zippo lighter** under Korndy's corn head, delivering a **stone-faced haymaker**, focusing a **magnifying glass**, slapping a **pat of butter + match** on his head, or jamming **heavy-metal headphones** onto his ears at max volume). Popping **launches Mr. Porky** (or completely unbothered hedgehog NPCs) onto hard-to-reach ledges, across gaps, or onto distant switches before Korndy snaps right back to cheerful.
 - **Backstory:** *(See Act 2 — bio-engineered as a discontinued "endless good-vibes mascot.")*
 
 ### Mr. Porky — *"BUFF. STOIC. SURVIVES."*
@@ -69,6 +69,13 @@
 ---
 
 ## Boss Concepts *(Loose Ideas — Subject to Iteration)*
+
+### Fluffy *(Burrowen Farmers Market Guard & Bridge Mini-Boss)*
+
+![Fluffy Concept Art](../assets/concept-art/fluffy.png)
+
+- **Appearance & Vibe:** Massive, dead-serious anthropomorphized Bengal tiger wearing a black tactical vest with a giant **"FLUFFY"** patch.
+- **Role:** First guards the **Burrowen Farmers Market** gate out of genuine concern someone will boil Korndy with butter (bypassed via a zero-effort non-produce disguise: taxi sign, rubber-duck beak, or pencil eraser). Later blocks **Burrowen Bridge** as the game's first mini-boss — his tiger instincts override his security training at the sight of 300-lb **Mr. Porky**, forcing rapid-fire **Porker Toss** to halt his charge and drop PASTE™'s **Regional Rollout & Supply Schedule**.
 
 ### Don Al Dente *(Snoutia Food-Mafia Boss)*
 
@@ -130,8 +137,8 @@
 
 ![Pillowhead Concept Art](../assets/concept-art/pillowhead.png)
 
-- **Appearance & Vibe:** Orange triangular pillow head, oversized blue sweater, and one arm (*"One arm. More than enough."*).
-- **Lifestyle:** Loves walks, coffee, and cozy TV time with his pink pillow girlfriend and their hedgehog — completely unfazed even when **Quilvane** gets flipped into **Baseline™**.
+- **Appearance & Vibe:** Orange triangular pillow head, oversized blue sweater, and one arm (*"One arm. More than enough."*). Korndy's grounded best friend since '98 — subtly, calmly jealous once **Mr. Porky** becomes Korndy's new "duo".
+- **Lifestyle & Mechanics:** Loves walks, coffee, and cozy TV time with his **pink pillow girlfriend** (who lives inside his portable TV and gets confiscated by PASTE™ at the Burrowen Farmers Market) and their hedgehog. Inexplicably hauls his **teleporting porch couch** into every region of **Quilvane** (even dungeons and **Baseline™** breakrooms), serving as the game's **Rest / Heal / Save** spot and **Duo HP respawn point** — staying completely unfazed even after the Baseline™ flip.
 
 ---
 
@@ -139,11 +146,11 @@
 
 ### Act 1 — Good Vibes Gone Rot
 
-Korndy's bright, bizarre homeland (**Quilvane**) treats everyday absurdity as totally normal until **PASTE™** begins smoothing local culture into bland corporate compliance while cheerful sponsor **Pasterick** plasters wholesome paste ads everywhere. A dimensional rift from a bleak, sterile reality (**Baseline™ / The Harsher World**) opens near **Burrowen**, dropping silent, 300-lb **Mr. Porky** into town. Korndy is the only one not terrified of him, and Porky teams up with Korndy after watching him protect a hedgehog. Sparked by a personal PASTE™ rollout incident, the duo traces the PASTE™ supply chain across **Burrowen**, **Bramblos**, **Urchmere**, and **Snoutia**.
+Korndy's bright, bizarre homeland (**Quilvane**) treats everyday absurdity as totally normal until **Pasterick** rolls out **PASTE™** — a show-don't-tell product whose booth only says *"Paste Makes Life Better! ♥"* while locals casually eat it, rub it on scrapes, paint mailboxes, and spackle dimensional cracks with it, smoothing local culture into bland corporate compliance. A **Baseline™** rift tears open at the **Burrowen Farmers Market**, dropping silent, 300-lb **Mr. Porky** into town; he teams up with Korndy after they save unbothered hedgehogs together. When PASTE™'s crew confiscates **Pillowhead's TV** (pink pillow girlfriend still inside!) and **Fluffy** drops PASTE™'s **Regional Rollout & Supply Schedule** on Burrowen Bridge, the duo chases the convoy across **Burrowen**, **Bramblos**, **Urchmere**, and **Snoutia**. *(See [Act 1 Opening Blueprint](act1-opening.md).)*
 
 ### Act 2 — The Corn Spiral *(Twist #1 & Twist #2)*
 
-Infiltrating a buried Bio-Lab in **Spindra Mesa**, Korndy uncovers his true origin: he isn't a natural citizen of **Quilvane**, but a discontinued, bio-engineered *"endless good-vibes mascot"* — explaining both his part-corn physiology and his violent **POPPED MODE** meltdowns. Pushing on to **Nocthallow** and sealing its Rift Anchor triggers **Twist #2**: **Mr. Porky** begins violently glitching and fading, revealing he natively belongs to **Baseline™** and closing the rifts is slowly erasing him.
+Infiltrating a buried Bio-Lab in **Spindra Mesa**, Korndy uncovers his true origin: he isn't a natural citizen of **Quilvane**, but a discontinued, bio-engineered *"endless good-vibes mascot"* — explaining both his part-corn physiology and his violent popping meltdowns. Pushing on to **Nocthallow** and sealing its Rift Anchor triggers **Twist #2**: **Mr. Porky** begins violently glitching and fading, revealing he natively belongs to **Baseline™** and closing the rifts is slowly erasing him.
 
 ### Act 3 — The Harsher World Flip *(Twist #3)*
 
@@ -177,6 +184,7 @@ Crashing **PASTE™ HQ — Building A**, Korndy and Mr. Porky face **Pasterick**
 - **PASTE™ Corporate Enforcers & Constructs:** *(TBD — mascots, paste-bots, PR goons, PASTE™ mutants)*
 - **Baseline™ / Harsher World Creatures:** *(TBD)*
 - **Planned / Loose Boss Encounters:**
+  - **Fluffy (Mini-Boss)** (*Burrowen Bridge*)
   - **Don Al Dente** (*Snoutia*)
   - **Bharat** (*Nocthallow*)
   - **Bharat Twins** (*Nocthallow*)
@@ -190,9 +198,9 @@ Crashing **PASTE™ HQ — Building A**, Korndy and Mr. Porky face **Pasterick**
 
 > *Detailed progression and backtracking gates live in [World & Plot Blueprint](world-and-plot.md).*
 
-- **Korndy Abilities:** **POPPED MODE** (timed/cooldown utility launch — launches Mr. Porky or unbothered hedgehogs onto ledges, across gaps, or onto switches), **Corn-Silk Grapple / Weaponized Corniness** (pull switches, charm weirdos & hedgehogs), **Vibe Tuning**.
-- **Mr. Porky Abilities:** **Porker Toss** (cardiac-arrest bacon sandwiches; Porker grease reserved sparingly for the finale payoff), **Deadlift** (boulders, wrecked cars, rude NPCs).
-- **Traversal Unlocks & Key Items:** **Rob's Fish (Gut-Steer)**, **Llama Strut**, Rift Anchors, Lost Amps, Hedgehog Network clues.
+- **Korndy & Duo Abilities:** **Popping** (on-demand launch with short cooldown, triggered by Mr. Porky's deadpan Zippo/haymaker/magnifying-glass/butter-and-match/headphones gags — launches Mr. Porky or unbothered hedgehogs onto ledges, across gaps, or onto switches), **Corn-Silk Grapple / Weaponized Corniness** (pull switches, charm weirdos & hedgehogs), **Vibe Tuning**.
+- **Mr. Porky Abilities:** **Porker Toss** (cardiac-arrest bacon sandwiches; Porker grease reserved sparingly for the finale payoff), **Deadlift** (freeform carry-and-toss for wrecked booths, boulders, wrecked cars, rude NPCs).
+- **Traversal Unlocks & Key Items:** **Rob's Fish (Gut-Steer)**, **Llama Strut**, Rift Anchors, Lost Amps, PASTE™ Regional Rollout & Supply Schedule, Hedgehog Network clues.
 
 ---
 
@@ -201,6 +209,6 @@ Crashing **PASTE™ HQ — Building A**, Korndy and Mr. Porky face **Pasterick**
 - **Display Resolution:** `160 × 144` pixels (20 × 18 tiles at 8×8 px per tile)
 - **Character Sprites:** `16 × 16` pixel metasprites (composed of 8×8 or 8×16 hardware OAM sprites)
 - **Color Palettes:** GBC 4-color palettes (3 visible colors + transparency for sprites; 4 colors for background tiles)
-- **Existing Concept Art & Turnarounds:** Character concept art sheets are available in `../assets/concept-art/` for **Korndy**, **Mr. Porky**, **Pasterick**, **Bharat**, **Bharat Twins**, **Rob**, **Alexander & Brad**, **Holy Macaroni & Evil Macaroni**, **Llamas in Sunglasses**, and **Pillowhead**.
+- **Existing Concept Art & Turnarounds:** Character concept art sheets are available in `../assets/concept-art/` for **Korndy**, **Mr. Porky**, **Pasterick**, **Fluffy**, **Bharat**, **Bharat Twins**, **Rob**, **Alexander & Brad**, **Holy Macaroni & Evil Macaroni**, **Llamas in Sunglasses**, and **Pillowhead** (plus `box-art-and-cartridge.png`).
 - **Cartridge Architecture:** MBC5 ROM banking for large open-world maps/dialogue/music, plus battery-backed SRAM for save files
 - **Audio / Music Notes:** *(TBD — GBC 4-channel chiptune arrangement for original heavy-metal riffs & Quilvane / Baseline™ themes)*
