@@ -64,19 +64,22 @@ static uint8_t draw_16x16_npc(uint8_t oam, uint8_t base_tile, uint8_t pal,
 }
 
 /*
- * Dual-palette 16x16 Korndy (+ 8x8 white sneaker overlay = 5 OAMs):
+ * Dual-palette 16x24 Korndy (2x3 tiles + 8x8 white sneaker overlay = 7 OAMs):
+ * - Aligned to logical 16x16 foot box via (sx, sy - 8)
  * - Sneaker OAM emitted FIRST so CGB OAM priority draws white shoes on top
- * - Top row uses OPAL_KORNDY_HEAD (peach human face + blonde hair/corn tip)
- * - Bottom row uses OPAL_KORNDY_BODY (golden corn suit + green husk collar)
+ * - Row 0 (y=0..7):  OPAL_KORNDY_BODY (golden corn-cob tip + silk + top hair)
+ * - Row 1 (y=8..15): OPAL_KORNDY_HEAD (messy blonde hair + peach human face)
+ * - Row 2 (y=16..23):OPAL_KORNDY_BODY (textured yellow corn-kernel suit)
  */
 static uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir, uint8_t step) {
     uint8_t flip_x = (dir == DIR_LEFT) ? 1 : 0;
     uint8_t fidx = dir_to_frame_index(dir, step);
-    uint8_t base = (uint8_t)(SPR_KORNDY_BASE + fidx * 4);
-    uint8_t shoe_tile;
-    uint8_t p_head, p_body, p_shoe;
+    uint8_t base = (uint8_t)(SPR_KORNDY_BASE + fidx * 6);
+    uint8_t shoe_tile, r, c;
+    uint8_t p_shoe;
+    int16_t ky = sy - 8;
 
-    if (sx < -16 || sx >= 168 || sy < -16 || sy >= 152) {
+    if (sx < -16 || sx >= 168 || ky < -24 || ky >= 152) {
         return oam;
     }
 
@@ -86,38 +89,27 @@ static uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir, uin
         shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 0));
     }
 
-    p_head = flip_x ? (uint8_t)(S_FLIPX | OPAL_KORNDY_HEAD)  : OPAL_KORNDY_HEAD;
-    p_body = flip_x ? (uint8_t)(S_FLIPX | OPAL_KORNDY_BODY)  : OPAL_KORNDY_BODY;
     p_shoe = flip_x ? (uint8_t)(S_FLIPX | OPAL_KORNDY_SHOES) : OPAL_KORNDY_SHOES;
 
-    /* 1. White sneakers overlay (centered at sx+4, sy+8) */
+    /* 1. White sneakers overlay (centered on Row 2 at sx+4, ky+16) */
     set_sprite_tile(oam, shoe_tile);
     set_sprite_prop(oam, p_shoe);
-    move_sprite(oam, (uint8_t)(sx + 12), (uint8_t)(sy + 24));
+    move_sprite(oam, (uint8_t)(sx + 12), (uint8_t)(ky + 32));
     oam++;
 
-    /* 2. 16x16 Head (top) + Corn Suit Body (bottom) */
-    if (!flip_x) {
-        set_sprite_tile(oam + 0, base + 0);
-        set_sprite_tile(oam + 1, base + 1);
-        set_sprite_tile(oam + 2, base + 2);
-        set_sprite_tile(oam + 3, base + 3);
-    } else {
-        set_sprite_tile(oam + 0, base + 1);
-        set_sprite_tile(oam + 1, base + 0);
-        set_sprite_tile(oam + 2, base + 3);
-        set_sprite_tile(oam + 3, base + 2);
+    /* 2. 16x24 Korndy: Row 0 corn tip, Row 1 peach face & hair, Row 2 corn suit */
+    for (r = 0; r < 3; r++) {
+        uint8_t pal = (r == 1) ? OPAL_KORNDY_HEAD : OPAL_KORNDY_BODY;
+        uint8_t prop = flip_x ? (uint8_t)(S_FLIPX | pal) : pal;
+        for (c = 0; c < 2; c++) {
+            uint8_t src_c = flip_x ? (uint8_t)(1 - c) : c;
+            set_sprite_tile(oam, (uint8_t)(base + r * 2 + src_c));
+            set_sprite_prop(oam, prop);
+            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(ky + 16 + r * 8));
+            oam++;
+        }
     }
-    set_sprite_prop(oam + 0, p_head);
-    set_sprite_prop(oam + 1, p_head);
-    set_sprite_prop(oam + 2, p_body);
-    set_sprite_prop(oam + 3, p_body);
-
-    move_sprite(oam + 0, (uint8_t)(sx + 8),  (uint8_t)(sy + 16));
-    move_sprite(oam + 1, (uint8_t)(sx + 16), (uint8_t)(sy + 16));
-    move_sprite(oam + 2, (uint8_t)(sx + 8),  (uint8_t)(sy + 24));
-    move_sprite(oam + 3, (uint8_t)(sx + 16), (uint8_t)(sy + 24));
-    return (uint8_t)(oam + 4);
+    return oam;
 }
 
 /*

@@ -70,12 +70,12 @@
 
 #define BG_TILE_COUNT  107
 
-/* Sprite VRAM Layout (VRAM Bank 0: 0..97 = 98 tiles) */
-#define SPR_KORNDY_BASE      0   /* 28 tiles: 6 frames x 4 tiles + 4 shoe tiles */
-#define SPR_KORNDY_SHOES    24   /* 24=stand, 25=step, 26=side */
-#define SPR_PORKY_BASE      28   /* 54 tiles: 6 frames x 9 tiles */
-#define SPR_PILLOWHEAD_BASE 82   /*  8 tiles: 2 frames x 4 tiles */
-#define SPR_HEDGEHOG_BASE   90   /*  8 tiles: 2 frames x 4 tiles */
+/* Sprite VRAM Layout (VRAM Bank 0: 0..109 = 110 tiles) */
+#define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */
+#define SPR_KORNDY_SHOES    36   /* 36=stand, 37=step, 38=side */
+#define SPR_PORKY_BASE      40   /* 54 tiles: 6 frames x 9 tiles (24x24) */
+#define SPR_PILLOWHEAD_BASE 94   /*  8 tiles: 2 frames x 4 tiles (16x16) */
+#define SPR_HEDGEHOG_BASE  102   /*  8 tiles: 2 frames x 4 tiles (16x16) */
 
 /* Portrait VRAM Layout (VRAM Bank 1: 0..79 = 5 x 16 tiles) */
 #define PORTRAIT_TILE_COUNT 80

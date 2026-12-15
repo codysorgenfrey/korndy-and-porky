@@ -25,12 +25,12 @@ const palette_color_t bg_palettes[8 * 4] = {
 };
 
 const palette_color_t spr_palettes[7 * 4] = {
-    /* 0: Korndy Head (Peach Human Face + Golden Blonde Hair/Corn Tip + Dark Outline) */
-    RGB(0, 0, 0), RGB(31, 24, 18), RGB(31, 26, 6), RGB(4, 3, 4),
-    /* 1: Korndy Body (Golden Corn-Kernel Suit + Leafy Green Husk Collar + Dark Outline) */
-    RGB(0, 0, 0), RGB(31, 25, 4), RGB(5, 20, 6), RGB(4, 3, 4),
+    /* 0: Korndy Head (Peach Human Face + Golden Blonde Hair + Dark Outline) */
+    RGB(0, 0, 0), RGB(31, 24, 18), RGB(31, 25, 8), RGB(5, 3, 2),
+    /* 1: Korndy Corn Suit & Cob Tip (Bright Corn Yellow + Warm Gold/Tan Kernel Shade + Dark Outline) */
+    RGB(0, 0, 0), RGB(31, 27, 4), RGB(23, 15, 4), RGB(5, 3, 2),
     /* 2: Korndy White Sneakers Overlay (Pure White + Sole Gray + Dark Outline) */
-    RGB(0, 0, 0), RGB(31, 31, 31), RGB(20, 20, 22), RGB(4, 3, 4),
+    RGB(0, 0, 0), RGB(31, 31, 31), RGB(21, 21, 23), RGB(5, 3, 2),
     /* 3: Mr. Porky Upper Body (2-Tone Muscular Pink + Dark Stoic Outline) */
     RGB(0, 0, 0), RGB(31, 21, 21), RGB(25, 13, 14), RGB(4, 3, 4),
     /* 4: Mr. Porky Cargo Joggers (2-Tone Dark Olive + Hooves/Outline) */
@@ -48,7 +48,7 @@ void tiles_load_all_vram(void) {
     /* VRAM Bank 0: BG/Font/UI tiles + all Character & NPC Sprites */
     VBK_REG = VBK_BANK_0;
     set_bkg_data(0, BG_TILE_COUNT, bg_tileset_tiles);
-    set_sprite_data(SPR_KORNDY_BASE,     28, korndy_tiles);
+    set_sprite_data(SPR_KORNDY_BASE,     40, korndy_tiles);
     set_sprite_data(SPR_PORKY_BASE,      54, porky_tiles);
     set_sprite_data(SPR_PILLOWHEAD_BASE, 16, npcs_tiles);
 
