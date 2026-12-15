@@ -53,13 +53,14 @@
 #define FLUFFY_ASIDE_Y        24
 
 /* 4 Disguise Props on Burrowen ground (8x8 OAM world px) */
-#define PROP_TAXI_X           96
-#define PROP_TAXI_Y           96
-#define PROP_DUCK_X           88
-#define PROP_DUCK_Y          168
-#define PROP_PENCIL_X         88
-#define PROP_PENCIL_Y         72
-#define PROP_BANANA_X        144
+/* Decoy Banana Peel is obvious right on Fluffy's road; 3 real disguises are tucked in far corners */
+#define PROP_TAXI_X          224
+#define PROP_TAXI_Y           24
+#define PROP_DUCK_X           24
+#define PROP_DUCK_Y          224
+#define PROP_PENCIL_X        224
+#define PROP_PENCIL_Y        224
+#define PROP_BANANA_X        128
 #define PROP_BANANA_Y         48
 
 /* Burrowen Farmers Market (MAP_MARKET) NPCs */
