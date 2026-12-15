@@ -127,6 +127,7 @@
 extern const palette_color_t bg_palettes[8 * 4];
 extern const palette_color_t spr_palettes[7 * 4];
 
+void tiles_load_vram_data(void);
 void tiles_load_all_vram(void);
 uint8_t char_to_tile(char c);
 

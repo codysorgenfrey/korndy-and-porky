@@ -41,10 +41,7 @@ const palette_color_t spr_palettes[7 * 4] = {
     RGB(0, 0, 0), RGB(30, 25, 18), RGB(16, 10, 5), RGB(4, 3, 2),
 };
 
-void tiles_load_all_vram(void) {
-    set_bkg_palette(0, 8, bg_palettes);
-    set_sprite_palette(0, 7, spr_palettes);
-
+void tiles_load_vram_data(void) {
     SWITCH_ROM(1);
 
     /* VRAM Bank 0: BG/Font/UI tiles + all Character & NPC Sprites (ROM Bank 1) */
@@ -58,6 +55,12 @@ void tiles_load_all_vram(void) {
     VBK_REG = VBK_BANK_1;
     set_bkg_data(0, PORTRAIT_TILE_COUNT, portraits_tiles);
     VBK_REG = VBK_BANK_0;
+}
+
+void tiles_load_all_vram(void) {
+    set_bkg_palette(0, 8, bg_palettes);
+    set_sprite_palette(0, 7, spr_palettes);
+    tiles_load_vram_data();
 }
 
 uint8_t char_to_tile(char c) {

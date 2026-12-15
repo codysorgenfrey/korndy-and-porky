@@ -23,59 +23,67 @@
 static uint8_t box_tiles[BOX_W * BOX_H];
 static uint8_t box_attrs[BOX_W * BOX_H];
 
-/* Smoothly blend a CGB RGB555 color toward warm white RGB(31,31,29) */
-static palette_color_t blend_to_white(palette_color_t c, uint8_t step) {
+/* Smoothly fade a CGB RGB555 color toward pure black RGB(0,0,0) (steps 0..5) */
+static palette_color_t blend_to_black(palette_color_t c, uint8_t step) {
     uint8_t r = (uint8_t)(c & 0x1F);
     uint8_t g = (uint8_t)((c >> 5) & 0x1F);
     uint8_t b = (uint8_t)((c >> 10) & 0x1F);
     if (step == 1) {
-        r = (uint8_t)((r + 31) >> 1);
-        g = (uint8_t)((g + 31) >> 1);
-        b = (uint8_t)((b + 29) >> 1);
+        r = (uint8_t)(r - (r >> 2));
+        g = (uint8_t)(g - (g >> 2));
+        b = (uint8_t)(b - (b >> 2));
     } else if (step == 2) {
-        r = (uint8_t)((r + 31 + 31 + 31) >> 2);
-        g = (uint8_t)((g + 31 + 31 + 31) >> 2);
-        b = (uint8_t)((b + 29 + 29 + 29) >> 2);
-    } else if (step >= 3) {
-        r = 31; g = 31; b = 29;
+        r >>= 1;
+        g >>= 1;
+        b >>= 1;
+    } else if (step == 3) {
+        r >>= 2;
+        g >>= 2;
+        b >>= 2;
+    } else if (step == 4) {
+        r >>= 3;
+        g >>= 3;
+        b >>= 3;
+    } else if (step >= 5) {
+        return RGB(0, 0, 0);
     }
     return RGB(r, g, b);
 }
 
 static void apply_faded_palettes(const palette_color_t *bg_src, uint8_t bg_count,
                                  const palette_color_t *spr_src, uint8_t spr_count,
-                                 uint8_t step, uint8_t wait_vbl) {
+                                 uint8_t step) {
     palette_color_t tmp[32];
     uint8_t i;
 
     for (i = 0; i < (uint8_t)(bg_count * 4); i++) {
-        tmp[i] = blend_to_white(bg_src[i], step);
+        tmp[i] = blend_to_black(bg_src[i], step);
     }
-    if (wait_vbl) vsync();
+    vsync();
     set_bkg_palette(0, bg_count, tmp);
 
     if (spr_src && spr_count > 0) {
         for (i = 0; i < (uint8_t)(spr_count * 4); i++) {
-            tmp[i] = blend_to_white(spr_src[i], step);
+            tmp[i] = blend_to_black(spr_src[i], step);
         }
         set_sprite_palette(0, spr_count, tmp);
     }
 }
 
-static void fade_out_white(const palette_color_t *bg_src, uint8_t bg_count,
+static void fade_out_black(const palette_color_t *bg_src, uint8_t bg_count,
                            const palette_color_t *spr_src, uint8_t spr_count) {
     uint8_t s;
-    for (s = 1; s <= 3; s++) {
-        apply_faded_palettes(bg_src, bg_count, spr_src, spr_count, s, 1);
+    for (s = 1; s <= 5; s++) {
+        apply_faded_palettes(bg_src, bg_count, spr_src, spr_count, s);
         vsync();
     }
 }
 
-static void fade_in_white(const palette_color_t *bg_src, uint8_t bg_count,
+static void fade_in_black(const palette_color_t *bg_src, uint8_t bg_count,
                           const palette_color_t *spr_src, uint8_t spr_count) {
     int8_t s;
-    for (s = 2; s >= 0; s--) {
-        apply_faded_palettes(bg_src, bg_count, spr_src, spr_count, (uint8_t)s, 1);
+    for (s = 4; s >= 0; s--) {
+        apply_faded_palettes(bg_src, bg_count, spr_src, spr_count, (uint8_t)s);
         vsync();
     }
 }
@@ -218,15 +226,14 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
         vsync();
     }
 
-    /* 1. Classic GBC fade-to-white out of overworld */
-    fade_out_white(bg_palettes, 8, spr_palettes, 7);
+    /* 1. Smooth fade-to-black out of overworld (LCD stays ON — zero white flash!) */
+    fade_out_black(bg_palettes, 8, spr_palettes, 7);
 
-    DISPLAY_OFF;
     HIDE_WIN;
     HIDE_SPRITES;
     move_bkg(0, 0);
 
-    /* 2. Stream perspective tiles from ROM Bank 2 into VRAM Bank 1 */
+    /* 2. Stream perspective tiles from ROM Bank 2 into VRAM Bank 1 while screen is pitch black */
     VBK_REG = VBK_BANK_1;
     SWITCH_ROM(2);
     set_bkg_data(STAGE_TILE_BASE, 16, conv_stage_tiles);
@@ -263,17 +270,13 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
         conv_pals[4 * 4 + i] = npc_pals[i];         /* Pal 4..6: NPC Front */
     }
 
-    /* 4. Draw stage + initial dialogue page while faded to white */
+    /* 4. Draw stage + initial dialogue page while palettes are black */
     draw_stage(lead_char, npc_id);
     draw_conv_dialogue_box(&pages[0]);
-
-    /* Start completely white before turning display back on */
-    apply_faded_palettes(conv_pals, 8, NULL, 0, 3, 0);
     SHOW_BKG;
-    DISPLAY_ON;
 
-    /* 5. Fade in from white + crisp subtle settle bounce */
-    fade_in_white(conv_pals, 8, NULL, 0);
+    /* 5. Smooth fade-in from black + subtle settle bounce */
+    fade_in_black(conv_pals, 8, NULL, 0);
     for (i = 0; i < 6; i++) {
         vsync();
         move_bkg(0, (uint8_t)bounce_y[i]);
@@ -309,20 +312,16 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
         vsync();
     }
 
-    /* 7. Fade out to white & cleanly restore overworld VRAM, map, scroll & sprites */
-    fade_out_white(conv_pals, 8, NULL, 0);
+    /* 7. Smooth fade-to-black & restore overworld VRAM, map, scroll & sprites with LCD ON */
+    fade_out_black(conv_pals, 8, NULL, 0);
 
-    DISPLAY_OFF;
     HIDE_WIN;
-    tiles_load_all_vram();
+    tiles_load_vram_data();
     map_load(map_current());
     move_bkg((uint8_t)saved_cam_x, (uint8_t)saved_cam_y);
-
-    /* Restore white before turning display on, then fade back into overworld */
-    apply_faded_palettes(bg_palettes, 8, spr_palettes, 7, 3, 0);
     SHOW_BKG;
     SHOW_SPRITES;
-    DISPLAY_ON;
 
-    fade_in_white(bg_palettes, 8, spr_palettes, 7);
+    /* Smooth fade back into overworld from black */
+    fade_in_black(bg_palettes, 8, spr_palettes, 7);
 }
