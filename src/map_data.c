@@ -338,15 +338,16 @@ static void build_market_b3(uint8_t *buf) {
     set_t(buf, 9,  21, TILE_TV_BL);
     set_t(buf, 10, 21, TILE_TV_BR);
 
-    /* 6. Colorful Farmers Market Produce Stalls */
-    place_stall_b3(buf, 5,  10);  /* West Produce Stall */
-    place_stall_b3(buf, 23, 10);  /* East Produce Stall */
-    place_stall_b3(buf, 23, 20);  /* East Jam & Bakery Stall */
+    /* 6. Colorful Farmers Market Stalls — flush alongside the boulevards & plaza! */
+    place_stall_b3(buf, 6,  12);  /* West Upper: Butter & Boiling Pots Stand */
+    place_stall_b3(buf, 21, 12);  /* East Upper: Quill Knits Hedgehog Ponchos */
+    place_stall_b3(buf, 21, 21);  /* East Lower: Suspiciously Identical Jam Stand */
+    place_stall_b3(buf, 9,  9);   /* West Promenade: Live Corn Shucking Demo */
 
-    /* 7. Freshly PASTE(TM)-Painted Mailbox next to Townie 3 (x=25, y=14) */
-    set_t(buf, 25, 14, TILE_PASTE_MAILBOX);
-    set_t(buf, 8,  11, TILE_PASTE_CRATE);
-    set_t(buf, 22, 11, TILE_PASTE_CRATE);
+    /* 7. Freshly PASTE(TM)-Painted Mailbox & Crates flush along the paths */
+    set_t(buf, 25, 13, TILE_PASTE_MAILBOX);
+    set_t(buf, 9,  13, TILE_PASTE_CRATE);
+    set_t(buf, 20, 13, TILE_PASTE_CRATE);
 
     /* 8. Market Welcome Sign, Fences, Flowers & Bushes */
     set_t(buf, 12, 27, TILE_SIGN);
@@ -472,6 +473,11 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
         if (px >= TOWNIE3_X - 4 && px <= TOWNIE3_X + 20 &&
             py >= TOWNIE3_Y - 2 && py <= TOWNIE3_Y + 18) return INTERACT_TOWNIE3;
         if (t == TILE_PASTE_MAILBOX) return INTERACT_MAILBOX;
+        if (t >= TILE_STALL_AWN_L && t <= TILE_STALL_CTR_R) {
+            if (ty <= 10) return INTERACT_STALL_CORN;
+            if (ty >= 20) return INTERACT_STALL_JAM;
+            return (tx < 16) ? INTERACT_STALL_BUTTER : INTERACT_STALL_KNITS;
+        }
         if ((t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) || t == TILE_COFFEE) {
             return INTERACT_PILLOWHEAD;
         }

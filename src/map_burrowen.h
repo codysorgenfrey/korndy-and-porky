@@ -37,6 +37,10 @@
 #define INTERACT_MARKET_SIGN    21
 #define INTERACT_PASTE_SIGN     22
 #define INTERACT_MAILBOX        23
+#define INTERACT_STALL_BUTTER   24
+#define INTERACT_STALL_KNITS    25
+#define INTERACT_STALL_JAM      26
+#define INTERACT_STALL_CORN     27
 
 /* Fixed NPC world coordinates (top-left of sprite) */
 #define PILLOWHEAD_X         172
@@ -68,11 +72,11 @@
 #define MARKET_PILLOWHEAD_Y  158
 #define PASTERICK_X          120
 #define PASTERICK_Y           26
-#define TOWNIE1_X             72
-#define TOWNIE1_Y            104
-#define TOWNIE2_X            168
-#define TOWNIE2_Y            176
-#define TOWNIE3_X            184
+#define TOWNIE1_X             76
+#define TOWNIE1_Y            112
+#define TOWNIE2_X            160
+#define TOWNIE2_Y            184
+#define TOWNIE3_X            192
 #define TOWNIE3_Y            112
 
 /* Dynamic state setters for collision & interactables */

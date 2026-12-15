@@ -195,6 +195,22 @@ const DialoguePage dlg_paste_mailbox[1] = {
     { "MAILBOX", PORTRAIT_NONE, "FRESHLY COATED IN PASTE. ODDLY SMOOTH." },
 };
 
+const DialoguePage dlg_stall_butter[1] = {
+    { "BUTTER STAND", PORTRAIT_NONE, "MELTED BUTTER & BOILING POTS! KORNDY BACKS AWAY." },
+};
+
+const DialoguePage dlg_stall_knits[1] = {
+    { "QUILL KNITS", PORTRAIT_NONE, "HAND-KNIT HEDGEHOG PONCHOS! EACH ONE HAS 400 HOLES." },
+};
+
+const DialoguePage dlg_stall_jam[1] = {
+    { "JAM STAND", PORTRAIT_NONE, "BERRY, PEACH, AND GARLIC JAMS! ALL ARE JUST PASTE." },
+};
+
+const DialoguePage dlg_stall_corn[1] = {
+    { "SHUCKING DEMO", PORTRAIT_NONE, "LIVE CORN SHUCKING AT NOON! GLAD I WORE A DISGUISE." },
+};
+
 const DialoguePage dlg_pasterick_booth[7] = {
     { "PASTERICK", PORTRAIT_NONE, "PASTE MAKES LIFE BETTER! CARE FOR..." },
     { "PASTERICK", PORTRAIT_NONE, "A FREE SAMPLE? ONE JAR DOES IT ALL!" },

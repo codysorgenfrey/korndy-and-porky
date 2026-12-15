@@ -227,6 +227,18 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
         case INTERACT_MAILBOX:
             run_dialogue(dlg_paste_mailbox, 1);
             break;
+        case INTERACT_STALL_BUTTER:
+            run_dialogue(dlg_stall_butter, 1);
+            break;
+        case INTERACT_STALL_KNITS:
+            run_dialogue(dlg_stall_knits, 1);
+            break;
+        case INTERACT_STALL_JAM:
+            run_dialogue(dlg_stall_jam, 1);
+            break;
+        case INTERACT_STALL_CORN:
+            run_dialogue(dlg_stall_corn, 1);
+            break;
         case INTERACT_HOUSE:
             run_dialogue(dlg_mailbox, 1);
             break;
