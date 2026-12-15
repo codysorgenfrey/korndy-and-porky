@@ -720,22 +720,52 @@ def build_korndy_disguised(base_img, base_attr, kind):
         rect(12, 13, 42, 14, 3)
 
     elif kind == "duck":
-        # Giant orange plastic rubber duck beak jutting out right of Korndy's face!
-        # Uses Pal 3 on tiles tx=5..6, ty=2..3 (x=40..55, y=16..31)
+        # Curved orange plastic rubber duck bill peeking past Korndy's right cheek,
+        # held on by a thin black elastic strap wrapping around the back of his head!
+        # Keep Pal 3 strictly on tiles tx=5..6, ty=2..3 (x=40..55, y=16..31) and clear
+        # any stray hair pixels inside x=40..41 so Korndy's yellow hair never turns orange.
         for ty in (2, 3):
             for tx in (5, 6):
                 attrs[ty * 7 + tx] = 3
-        # Upper bill (x=40..54, y=18..24)
-        rect(40, 18, 51, 24, 3)
-        rect(40, 19, 50, 22, 1)  # Bright orange highlight
-        rect(49, 20, 54, 23, 3)
-        rect(49, 21, 53, 22, 1)  # Rounded duck bill tip
-        # Lower bill (x=40..52, y=24..28)
-        rect(40, 24, 52, 28, 3)
-        rect(40, 25, 51, 27, 2)  # Deep orange lower bill
-        # Nostril dot + smile seam
-        px_set(46, 20, 3)
-        rect(41, 24, 51, 24, 3)
+        for y in range(16, 32):
+            for x in range(40, 56):
+                px_set(x, y, 0)
+
+        # Thin black elastic strap wrapping around the middle of Korndy's head (color 3 = black in Pal 0)
+        for x in range(11, 40):
+            y_strap = 26 if (15 <= x <= 35) else 25
+            if opx[x, y_strap] != 0:
+                px_set(x, y_strap, 3)
+            if opx[x, y_strap + 1] != 0:
+                px_set(x, y_strap + 1, 3)
+        # Seamlessly connect beak base to Korndy's right cheek outline
+        rect(38, 22, 39, 27, 3)
+
+        # Curved, tapered rubber duck bill (x=40..53, y=21..29) tucked right against his cheek
+        duck_rows = [
+            (21, 40, 45, 3),
+            (22, 40, 48, 3),
+            (23, 40, 51, 3),
+            (24, 40, 53, 3),
+            (25, 40, 53, 3),
+            (26, 40, 51, 3),
+            (27, 40, 49, 3),
+            (28, 40, 47, 3),
+            (29, 40, 44, 3),
+        ]
+        for y, x0, x1, c in duck_rows:
+            rect(x0, y, x1, y, c)
+        # Bright orange upper bill fill (y=22..25)
+        rect(40, 22, 44, 22, 1)
+        rect(40, 23, 47, 23, 1)
+        rect(40, 24, 51, 24, 1)
+        rect(40, 25, 52, 25, 1)
+        # Curved smile seam + nostril dot
+        rect(40, 26, 49, 26, 3)
+        px_set(45, 23, 3)
+        # Deep orange lower bill fill (y=27..28)
+        rect(40, 27, 48, 27, 2)
+        rect(40, 28, 45, 28, 2)
 
     elif kind == "pencil":
         # Shift base image down 4px so Giant Pink No. 2 Pencil Eraser sits on his head!
@@ -760,7 +790,8 @@ def build_korndy_disguised(base_img, base_attr, kind):
         rect(19, 14, 36, 14, 3)
 
     elif kind == "banana":
-        # Shift base image down 3px so splayed yellow banana peel + blue sticker sits cleanly!
+        # Shift base image down 3px so splayed yellow banana peel + blue sticker drapes cleanly
+        # directly onto Korndy's corn tip with zero floating gap!
         shifted = make_indexed_img(56, 56)
         spx = shifted.load()
         for y in range(53):
@@ -768,27 +799,30 @@ def build_korndy_disguised(base_img, base_attr, kind):
                 spx[x, y + 3] = opx[x, y]
         out = shifted
         opx = out.load()
-        # Clear top corn silk inside prop area before drawing banana peel
+        # Clear top corn silk inside prop area (y=0..15) before draping banana peel
         rect(16, 0, 39, 15, 0)
         for ty in (0, 1):
             for tx in (2, 3, 4):
                 attrs[ty * 7 + tx] = 3
-        # Dark brown stem at top (x=26..29, y=1..4)
-        rect(26, 1, 29, 4, 3)
-        # Floppy splayed yellow banana peel crown (x=21..34, y=4..13)
-        rect(21, 4, 34, 13, 3)
-        rect(22, 5, 33, 12, 1)
-        # Curved left & right drooping banana peel petals
-        rect(16, 8, 22, 14, 3)
-        rect(17, 9, 21, 13, 1)
-        px_set(16, 8, 0); px_set(16, 14, 0)
-        rect(33, 8, 39, 14, 3)
-        rect(34, 9, 38, 13, 1)
-        px_set(39, 8, 0); px_set(39, 14, 0)
-        # Bold blue oval produce sticker in center (x=25..30, y=6..11)
-        rect(25, 6, 30, 11, 3)
-        rect(26, 7, 29, 10, 2)
-        px_set(25, 6, 1); px_set(30, 6, 1); px_set(25, 11, 1); px_set(30, 11, 1)
+        # Dark brown banana stem at top (x=26..29, y=2..5)
+        rect(26, 2, 29, 5, 3)
+        # Organic domed banana peel crown draped over Korndy's head (y=5..15)
+        rect(22, 5, 33, 15, 3)
+        rect(23, 6, 32, 14, 1)
+        # Left drooping banana peel petal curving down to y=15
+        rect(18, 9, 23, 15, 3)
+        rect(19, 10, 22, 14, 1)
+        px_set(18, 9, 0); px_set(18, 10, 0); px_set(17, 12, 3); px_set(17, 13, 3); px_set(17, 14, 3)
+        px_set(18, 12, 1); px_set(18, 13, 1); px_set(18, 14, 1)
+        # Right drooping banana peel petal curving down to y=15
+        rect(32, 9, 37, 15, 3)
+        rect(33, 10, 36, 14, 1)
+        px_set(37, 9, 0); px_set(37, 10, 0); px_set(38, 12, 3); px_set(38, 13, 3); px_set(38, 14, 3)
+        px_set(37, 12, 1); px_set(37, 13, 1); px_set(37, 14, 1)
+        # Bold blue oval produce sticker in center (x=25..30, y=7..12)
+        rect(25, 7, 30, 12, 3)
+        rect(26, 8, 29, 11, 2)
+        px_set(25, 7, 1); px_set(30, 7, 1); px_set(25, 12, 1); px_set(30, 12, 1)
 
     return out, attrs
 

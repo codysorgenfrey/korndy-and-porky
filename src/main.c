@@ -139,11 +139,12 @@ static uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
     }
 
     /* 0. Active Disguise 8x8 OAM Overlay (emitted FIRST for top OAM priority!) */
-    if (active_disguise != DISGUISE_NONE) {
+    if (active_disguise != DISGUISE_NONE &&
+        !(active_disguise == DISGUISE_DUCK && dir == DIR_UP)) {
         uint8_t dtile = SPR1_DISG_TAXI;
         uint8_t dprop = (uint8_t)(OAM_BANK1 | OPAL_KORNDY_BODY);
         int16_t dx = sx + 12;
-        int16_t dy = ky + 11;
+        int16_t dy = ky + 13;
 
         if (active_disguise == DISGUISE_DUCK) {
             dprop = (uint8_t)(OAM_BANK1 | OPAL_EXTRA);
@@ -156,10 +157,6 @@ static uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
                 dtile = SPR1_DISG_DUCK_S;
                 dx = sx + 17;
                 dy = ky + 24;
-            } else if (dir == DIR_UP) {
-                dtile = SPR1_DISG_DUCK_S;
-                dx = sx + 16;
-                dy = ky + 23;
             } else {
                 dtile = SPR1_DISG_DUCK_F;
                 dx = sx + 12;
