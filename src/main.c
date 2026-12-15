@@ -603,8 +603,8 @@ static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
         }
     }
 
-    /* Render unequipped Collectible Disguise Props on Burrowen ground */
-    if (map_current() == MAP_BURROWEN) {
+    /* Render unequipped Collectible Disguise Props on Burrowen ground (after meeting Fluffy) */
+    if (map_current() == MAP_BURROWEN && map_disguises_unlocked()) {
         uint8_t bob = (npc_ticks & 0x20) ? 1 : 0;
         if (active_disguise != DISGUISE_TAXI) {
             oam = draw_ground_prop(oam, SPR1_DISG_TAXI, OPAL_KORNDY_BODY,
@@ -667,6 +667,7 @@ static void run_overworld(void) {
     uint8_t stubbed_toe = 0;
     uint8_t had_coffee = 0;
     uint8_t megaphone_heard = 0;
+    uint8_t fluffy_met = 0;
     uint8_t fluffy_cleared = 0;
     uint8_t active_disguise = DISGUISE_NONE;
     uint8_t walk_ticks = 0;
@@ -678,7 +679,7 @@ static void run_overworld(void) {
     HIDE_WIN;
     hide_sprites_from(0);
 
-    map_set_gate_state(megaphone_heard, fluffy_cleared, active_disguise);
+    map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
     map_load(MAP_BUNGALOW);
     init_trail(lead_x, lead_y);
 
@@ -824,6 +825,7 @@ static void run_overworld(void) {
                 keys = joypad();
             } else if (target == INTERACT_FLUFFY) {
                 /* Scene 2 Part 2: Fluffy's Gate Zoomed-In Perspective View */
+                fluffy_met = 1;
                 if (fluffy_cleared) {
                     conv_view_run(lead_char, CONV_NPC_FLUFFY, active_disguise, CONV_NO_RUMBLE,
                                   dlg_fluffy_cleared, 1, cam_x, cam_y);
@@ -843,9 +845,9 @@ static void run_overworld(void) {
                                   fp, 2, cam_x, cam_y);
                     /* Fluffy approves the terrible disguise and steps aside! */
                     fluffy_cleared = 1;
-                    map_set_gate_state(megaphone_heard, fluffy_cleared, active_disguise);
                     sfx_heal();
                 }
+                map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
                 keys = joypad();
             } else if (target >= INTERACT_DISG_TAXI && target <= INTERACT_DISG_BANANA) {
                 /* Equip / Swap Terrible Yellow Disguise Prop */
@@ -863,7 +865,7 @@ static void run_overworld(void) {
                     active_disguise = DISGUISE_BANANA;
                     ep = dlg_equip_banana;
                 }
-                map_set_gate_state(megaphone_heard, fluffy_cleared, active_disguise);
+                map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
                 sfx_equip();
                 render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                              npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
@@ -921,7 +923,7 @@ static void run_overworld(void) {
                 if (!had_coffee && !in_market) {
                     had_coffee = 1;
                     megaphone_heard = 1;
-                    map_set_gate_state(megaphone_heard, fluffy_cleared, active_disguise);
+                    map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
                     /* Megaphone Hook from the Burrowen Farmers Market! */
                     sfx_megaphone();
                     fx_tremor(14, cam_x, cam_y);

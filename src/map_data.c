@@ -427,8 +427,8 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
 }
 
 uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
-                                  uint8_t megaphone_heard, uint8_t fluffy_cleared,
-                                  uint8_t active_disguise,
+                                  uint8_t megaphone_heard, uint8_t fluffy_met,
+                                  uint8_t fluffy_cleared, uint8_t active_disguise,
                                   int16_t px, int16_t py) BANKED {
     uint8_t tx, ty, t;
     if (px < 0 || py < 0 || px >= MAP_W * 8 || py >= MAP_H * 8) {
@@ -494,18 +494,20 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
         }
     }
 
-    if (active_disguise != DISGUISE_TAXI &&
-        px >= PROP_TAXI_X - 4 && px <= PROP_TAXI_X + 12 &&
-        py >= PROP_TAXI_Y - 4 && py <= PROP_TAXI_Y + 12) return INTERACT_DISG_TAXI;
-    if (active_disguise != DISGUISE_DUCK &&
-        px >= PROP_DUCK_X - 4 && px <= PROP_DUCK_X + 12 &&
-        py >= PROP_DUCK_Y - 4 && py <= PROP_DUCK_Y + 12) return INTERACT_DISG_DUCK;
-    if (active_disguise != DISGUISE_PENCIL &&
-        px >= PROP_PENCIL_X - 4 && px <= PROP_PENCIL_X + 12 &&
-        py >= PROP_PENCIL_Y - 4 && py <= PROP_PENCIL_Y + 12) return INTERACT_DISG_PENCIL;
-    if (active_disguise != DISGUISE_BANANA &&
-        px >= PROP_BANANA_X - 4 && px <= PROP_BANANA_X + 12 &&
-        py >= PROP_BANANA_Y - 4 && py <= PROP_BANANA_Y + 12) return INTERACT_DISG_BANANA;
+    if (fluffy_met) {
+        if (active_disguise != DISGUISE_TAXI &&
+            px >= PROP_TAXI_X - 4 && px <= PROP_TAXI_X + 12 &&
+            py >= PROP_TAXI_Y - 4 && py <= PROP_TAXI_Y + 12) return INTERACT_DISG_TAXI;
+        if (active_disguise != DISGUISE_DUCK &&
+            px >= PROP_DUCK_X - 4 && px <= PROP_DUCK_X + 12 &&
+            py >= PROP_DUCK_Y - 4 && py <= PROP_DUCK_Y + 12) return INTERACT_DISG_DUCK;
+        if (active_disguise != DISGUISE_PENCIL &&
+            px >= PROP_PENCIL_X - 4 && px <= PROP_PENCIL_X + 12 &&
+            py >= PROP_PENCIL_Y - 4 && py <= PROP_PENCIL_Y + 12) return INTERACT_DISG_PENCIL;
+        if (active_disguise != DISGUISE_BANANA &&
+            px >= PROP_BANANA_X - 4 && px <= PROP_BANANA_X + 12 &&
+            py >= PROP_BANANA_Y - 4 && py <= PROP_BANANA_Y + 12) return INTERACT_DISG_BANANA;
+    }
 
     if (px >= HEDGEHOG_X - 4 && px <= HEDGEHOG_X + 20 &&
         py >= HEDGEHOG_Y - 2 && py <= HEDGEHOG_Y + 18) {

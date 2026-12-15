@@ -75,7 +75,9 @@
 #define TOWNIE3_Y            112
 
 /* Dynamic state setters for collision & interactables */
-void map_set_gate_state(uint8_t megaphone_heard, uint8_t fluffy_cleared, uint8_t active_disguise);
+void map_set_gate_state(uint8_t megaphone_heard, uint8_t fluffy_met,
+                        uint8_t fluffy_cleared, uint8_t active_disguise);
+uint8_t map_disguises_unlocked(void);
 
 /* Bank 3 builders & queries */
 void map_build_banked(uint8_t map_id, uint8_t *buf) BANKED;
@@ -84,8 +86,8 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
                                uint8_t megaphone_heard, uint8_t fluffy_cleared,
                                int16_t px, int16_t py) BANKED;
 uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
-                                  uint8_t megaphone_heard, uint8_t fluffy_cleared,
-                                  uint8_t active_disguise,
+                                  uint8_t megaphone_heard, uint8_t fluffy_met,
+                                  uint8_t fluffy_cleared, uint8_t active_disguise,
                                   int16_t px, int16_t py) BANKED;
 
 void map_load(uint8_t map_id);

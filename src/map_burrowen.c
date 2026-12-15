@@ -6,13 +6,20 @@
 static uint8_t burrowen_map[MAP_W * MAP_H];
 static uint8_t active_map      = MAP_BUNGALOW;
 static uint8_t st_megaphone    = 0;
+static uint8_t st_fluffy_met   = 0;
 static uint8_t st_fluffy_clear = 0;
 static uint8_t st_disguise     = DISGUISE_NONE;
 
-void map_set_gate_state(uint8_t megaphone_heard, uint8_t fluffy_cleared, uint8_t active_disguise) {
+void map_set_gate_state(uint8_t megaphone_heard, uint8_t fluffy_met,
+                        uint8_t fluffy_cleared, uint8_t active_disguise) {
     st_megaphone    = megaphone_heard;
+    st_fluffy_met   = fluffy_met;
     st_fluffy_clear = fluffy_cleared;
     st_disguise     = active_disguise;
+}
+
+uint8_t map_disguises_unlocked(void) {
+    return st_fluffy_met;
 }
 
 static void map_upload_vram(void) {
@@ -59,6 +66,6 @@ uint8_t map_is_solid_px(int16_t px, int16_t py) {
 
 uint8_t map_check_interact(int16_t px, int16_t py) {
     return map_check_interact_banked(burrowen_map, active_map,
-                                     st_megaphone, st_fluffy_clear,
-                                     st_disguise, px, py);
+                                     st_megaphone, st_fluffy_met,
+                                     st_fluffy_clear, st_disguise, px, py);
 }
