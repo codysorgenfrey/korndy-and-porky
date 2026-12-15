@@ -297,6 +297,7 @@ static const DialoguePage dlg_wakeup[] = {
 };
 
 static const DialoguePage dlg_microwave_pre[] = {
+    { "MICROWAVE", PORTRAIT_NONE, "A SCORCHED MICROWAVE." },
     { "MICROWAVE", PORTRAIT_NONE, "THE 'POPCORN' BUTTON IS TAPED OVER: NEVER AGAIN." },
 };
 
@@ -612,19 +613,24 @@ static void run_overworld(void) {
 
         /* 4. Interact with A button */
         if ((keys & J_A) && !(prev_keys & J_A)) {
-            int16_t probe_x = lead_x + 8;
-            int16_t probe_y = lead_y + 10;
+            int16_t near_x = lead_x + 8;
+            int16_t near_y = lead_y + 10;
+            int16_t far_x  = lead_x + 8;
+            int16_t far_y  = lead_y + 10;
             uint8_t target;
 
-            if (lead_dir == DIR_UP)         probe_y -= 12;
-            else if (lead_dir == DIR_DOWN)  probe_y += 12;
-            else if (lead_dir == DIR_LEFT)  probe_x -= 12;
-            else                            probe_x += 12;
+            if (lead_dir == DIR_UP)         { near_y -= 6;  far_y -= 12; }
+            else if (lead_dir == DIR_DOWN)  { near_y += 6;  far_y += 12; }
+            else if (lead_dir == DIR_LEFT)  { near_x -= 6;  far_x -= 12; }
+            else                            { near_x += 6;  far_x += 12; }
 
-            target = map_check_interact(probe_x, probe_y);
+            target = map_check_interact(near_x, near_y);
+            if (target == INTERACT_NONE) {
+                target = map_check_interact(far_x, far_y);
+            }
             if (target == INTERACT_MICROWAVE) {
                 /* Scorched Microwave Flashback POP! Gag */
-                dialogue_show_pages(dlg_microwave_pre, 1);
+                dialogue_show_pages(dlg_microwave_pre, 2);
                 sfx_pop();
                 fx_flash_shake(pal_sepia_pop, 30, cam_x, cam_y);
                 dialogue_show_pages(dlg_microwave_post, 1);

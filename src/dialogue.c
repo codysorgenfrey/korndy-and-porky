@@ -57,12 +57,12 @@ static const DialoguePage dlg_north_after_megaphone[] = {
 /* Scene 1: Korndy's Bungalow Interior Props */
 static const DialoguePage dlg_poster[] = {
     { "METAL POSTER", PORTRAIT_NONE, "CRUSHING SKULLS TOUR '99!" },
-    { "METAL POSTER", PORTRAIT_NONE, "YOUR FAVORITE WORKOUT ALBUM." },
+    { "METAL POSTER", PORTRAIT_NONE, "YOUR FAVORITE ALBUM." },
 };
 
 static const DialoguePage dlg_photo[] = {
-    { "NIGHTSTAND", PORTRAIT_NONE, "A FRAMED PHOTO OF A CORNFIELD." },
-    { "NIGHTSTAND", PORTRAIT_NONE, "THE WHOLE FAMILY?" },
+    { "CORNFIELD PHOTO", PORTRAIT_NONE, "A FRAMED PHOTO OF A CORNFIELD." },
+    { "CORNFIELD PHOTO", PORTRAIT_NONE, "THE WHOLE FAMILY?" },
 };
 
 static const DialoguePage dlg_table_hedgehog[] = {

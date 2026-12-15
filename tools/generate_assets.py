@@ -1303,11 +1303,11 @@ WORLD_TILES = [
         "00000003",
         "33333333",
     ],
-    # 117: TILE_NIGHTSTAND (BG Pal 2: nightstand with framed cornfield photo)
+    # 117: TILE_NIGHTSTAND (BG Pal 2: wooden nightstand beneath cornfield portrait)
     [
-        "03333330",
-        "03101030",
-        "03121230",
+        "33333333",
+        "30000003",
+        "31111113",
         "33333333",
         "31111113",
         "31233213",
@@ -1325,15 +1325,15 @@ WORLD_TILES = [
         "32111123",
         "33333333",
     ],
-    # 119: TILE_MICROWAVE (BG Pal 5: scorched microwave with taped popcorn button)
+    # 119: TILE_MICROWAVE (BG Pal 5: scorched microwave with dark window & taped keypad)
     [
         "33333333",
-        "32222013",
+        "33332013",
         "32332013",
         "32332003",
         "32222013",
         "33333333",
-        "32000023",
+        "31000013",
         "33333333",
     ],
     # 120: TILE_TABLE_L (BG Pal 2: kitchen table left)
@@ -1379,6 +1379,28 @@ WORLD_TILES = [
         "00000000",
         "00000000",
         "00000000",
+    ],
+    # 124: TILE_CORN_PHOTO (BG Pal 1: framed golden cornfield family portrait on wall)
+    [
+        "22222222",
+        "23030302",
+        "23030302",
+        "23131312",
+        "21111112",
+        "22222222",
+        "00000000",
+        "00000000",
+    ],
+    # 125: TILE_SCORCH_WALL (BG Pal 5: charred soot & smoke stain on wall above microwave)
+    [
+        "00000000",
+        "00020000",
+        "00222000",
+        "00232020",
+        "02333220",
+        "02333320",
+        "23333332",
+        "33333333",
     ],
 ]
 
@@ -2013,7 +2035,7 @@ def build_bg_tileset():
         tiles.append(FONT_GLYPHS[ch])
     tiles.extend(UI_TILES)
     tiles.extend(WORLD_TILES)
-    assert len(tiles) == 124, f"Expected 124 BG tiles, got {len(tiles)}"
+    assert len(tiles) == 126, f"Expected 126 BG tiles, got {len(tiles)}"
 
     img = make_indexed_img(128, 64)
     for i, t in enumerate(tiles):

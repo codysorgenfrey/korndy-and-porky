@@ -52,7 +52,9 @@ static uint8_t tile_palette(uint8_t t) {
         (t >= TILE_BED_TL && t <= TILE_BED_BR)) {
         return PAL_COUCH;
     }
-    if ((t >= TILE_TV_TL && t <= TILE_TV_BR) || t == TILE_MICROWAVE) {
+    if (t == TILE_CORN_PHOTO) return PAL_GRASS;
+    if ((t >= TILE_TV_TL && t <= TILE_TV_BR) ||
+        t == TILE_MICROWAVE || t == TILE_SCORCH_WALL) {
         return PAL_TV;
     }
     if (t == TILE_RUG || t == TILE_POSTER_L || t == TILE_POSTER_R || t == TILE_BLACK) {
@@ -70,13 +72,15 @@ static void map_bungalow_init(void) {
     map_fill_rect(3, 3, 14, 2,  TILE_INT_WALL);
     map_fill_rect(3, 5, 14, 10, TILE_INT_FLOOR);
 
-    /* 3. Back wall decor: Sunny Window + Framed Heavy Metal Poster */
-    set_tile(9,  3, TILE_WINDOW);
-    set_tile(10, 3, TILE_WINDOW);
+    /* 3. Back wall decor: Framed Cornfield Photo + Heavy Metal Poster + Window + Scorch Stain */
+    set_tile(5,  4, TILE_CORN_PHOTO);
     set_tile(6,  4, TILE_POSTER_L);
     set_tile(7,  4, TILE_POSTER_R);
+    set_tile(9,  3, TILE_WINDOW);
+    set_tile(10, 3, TILE_WINDOW);
+    set_tile(14, 4, TILE_SCORCH_WALL);
 
-    /* 4. Korndy's Bed (x=3..4, y=5..6) & Nightstand with Cornfield Photo (x=5, y=5) */
+    /* 4. Korndy's Bed (x=3..4, y=5..6) & Nightstand beneath Cornfield Photo (x=5, y=5) */
     set_tile(3, 5, TILE_BED_TL);
     set_tile(4, 5, TILE_BED_TR);
     set_tile(3, 6, TILE_BED_BL);
@@ -323,8 +327,14 @@ uint8_t map_check_interact(int16_t px, int16_t py) {
     if (active_map == MAP_BUNGALOW) {
         if ((tx == 6 || tx == 7) && (ty == 3 || ty == 4)) return INTERACT_POSTER;
         if (t == TILE_POSTER_L || t == TILE_POSTER_R) return INTERACT_POSTER;
-        if (t == TILE_NIGHTSTAND) return INTERACT_PHOTO;
-        if (t == TILE_MICROWAVE)  return INTERACT_MICROWAVE;
+        if (t == TILE_NIGHTSTAND || t == TILE_CORN_PHOTO ||
+            (tx == 5 && (ty == 4 || ty == 5))) {
+            return INTERACT_PHOTO;
+        }
+        if (t == TILE_MICROWAVE || t == TILE_SCORCH_WALL ||
+            (tx == 14 && (ty == 4 || ty == 5))) {
+            return INTERACT_MICROWAVE;
+        }
         if (t == TILE_TABLE_L || t == TILE_TABLE_R ||
             (px >= HEDGEHOG_INT_X - 4 && px <= HEDGEHOG_INT_X + 20 &&
              py >= HEDGEHOG_INT_Y - 2 && py <= HEDGEHOG_INT_Y + 20)) {

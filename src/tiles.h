@@ -86,8 +86,10 @@
 #define TILE_TABLE_R      121
 #define TILE_DOORMAT      122
 #define TILE_BLACK        123
+#define TILE_CORN_PHOTO   124
+#define TILE_SCORCH_WALL  125
 
-#define BG_TILE_COUNT  124
+#define BG_TILE_COUNT  126
 
 /* Sprite VRAM Layout (VRAM Bank 0: 0..109 = 110 tiles) */
 #define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */
