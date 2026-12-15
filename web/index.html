@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Korndy &amp; Mr. Porky: Stick Together — Play in Browser</title>
+  <meta name="description" content="Play the Milestone 1 Game Boy Color build of Korndy &amp; Mr. Porky: Stick Together right in your browser, or download the .gbc ROM.">
+  <meta property="og:title" content="Korndy &amp; Mr. Porky: Stick Together">
+  <meta property="og:description" content="Play the Game Boy Color build in your browser — desktop &amp; mobile touch controls included!">
+  <meta property="og:image" content="./box-art.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='4' width='48' height='56' rx='8' fill='%23F5C71A' stroke='%239C6B00' stroke-width='4'/%3E%3Crect x='15' y='11' width='34' height='24' rx='3' fill='%2325272E'/%3E%3Crect x='19' y='15' width='26' height='16' fill='%2359B8FF'/%3E%3Ccircle cx='44' cy='46' r='5' fill='%23D93829'/%3E%3Ccircle cx='33' cy='50' r='5' fill='%23D93829'/%3E%3Crect x='15' y='43' width='12' height='4' rx='1' fill='%2325272E'/%3E%3Crect x='19' y='39' width='4' height='12' rx='1' fill='%2325272E'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="page">
+    <!-- ==================== LANDING VIEW ==================== -->
+    <section id="landing-view" class="landing-view" aria-label="Game overview">
+      <div class="landing-hero">
+        <div class="box-art-stage">
+          <img class="box-art-img" src="./box-art.jpg" alt="Korndy &amp; Mr. Porky: Stick Together Game Boy Color box and sunny yellow cartridge">
+        </div>
+
+        <div class="landing-copy">
+          <span class="badge">GAME BOY COLOR &bull; REAL .GBC HARDWARE &amp; WEB</span>
+          <h1>Korndy &amp; Mr. Porky:<br><span class="subtitle">Stick Together</span></h1>
+          <p class="lead">
+            A real <strong>Game Boy Color</strong> open-world comedy adventure RPG built in C &mdash; no monster-catching, no turn-based grinding, just overworld puzzles, dark slapstick, and wildly unhinged plot twists.
+          </p>
+
+          <div class="cta-row">
+            <button id="btn-play-demo" class="cta-btn cta-primary" type="button">
+              <span class="cta-icon" aria-hidden="true">&#9654;</span>
+              <span>Play Demo in Browser</span>
+            </button>
+            <a class="cta-btn cta-secondary" href="./stick-together.gbc" download="stick-together.gbc">
+              <span class="cta-icon" aria-hidden="true">&#11015;</span>
+              <span>Download .gbc ROM</span>
+            </a>
+          </div>
+          <p class="cta-note">Works on desktop &amp; mobile touchscreens &bull; Sound enabled when you click Play &bull; ROM works on Delta (iOS) &amp; real GBC flashcarts</p>
+        </div>
+      </div>
+
+      <div class="pitch-grid">
+        <article class="card pitch-card">
+          <h2>The Pitch</h2>
+          <p>
+            Explore the vibrant world of <strong>Quilvane</strong> as an unlikely duo fighting back against <strong>Pasterick</strong> and his sinister <strong>PASTE&trade;</strong> adhesive empire, which is gluing the world&rsquo;s music, soul, and reality into lifeless corporate conformity:
+          </p>
+          <ul class="cast-list">
+            <li><strong>Korndy</strong> &mdash; Part human, part corn. Flamboyantly cheerful heavy-metal fanatic who weaponizes blinding corniness and literally <em>pops</em> on demand to launch his friends across gaps.</li>
+            <li><strong>Mr. Porky</strong> &mdash; Absurdly jacked, completely silent (<code>...</code>), lore-unkillable pig armed with cardiac-arrest bacon sandwiches (<em>Porkers</em>) and a gentle heart for hedgehogs.</li>
+          </ul>
+        </article>
+
+        <article class="card status-card">
+          <h2>Current Dev Status</h2>
+          <div class="milestone milestone-done">
+            <div class="milestone-header">
+              <span class="pill pill-live">PLAYABLE NOW</span>
+              <strong>Milestone 1 &mdash; Act 1, Scene 1</strong>
+            </div>
+            <p>
+              Explore <strong>Korndy&rsquo;s Bungalow</strong> &amp; the <strong>Burrowen</strong> neighborhood, visit <strong>Pillowhead&rsquo;s</strong> porch &amp; couch save, swap lead characters on the fly, and check out the zoomed-in <em>Pok&eacute;mon Crystal</em>-style perspective conversation engine.
+            </p>
+          </div>
+          <div class="milestone milestone-next">
+            <div class="milestone-header">
+              <span class="pill pill-wip">IN DEVELOPMENT</span>
+              <strong>Milestone 2 &mdash; Farmers Market</strong>
+            </div>
+            <p>
+              <strong>Fluffy&rsquo;s Gate</strong> (a dead-serious tactical Bengal tiger worried someone will boil Korndy with butter), zero-effort yellow non-produce disguises, and the <strong>Burrowen Farmers Market</strong>.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== PLAYER VIEW ==================== -->
+    <section id="player-view" class="player-view hidden" aria-label="Game Boy Color Emulator">
+      <div class="player-nav">
+        <button id="btn-back-info" class="back-btn" type="button">
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to game info</span>
+        </button>
+        <div class="player-title">
+          <strong>Korndy &amp; Mr. Porky: Stick Together</strong>
+          <span class="player-pill">Milestone 1 Demo</span>
+        </div>
+      </div>
+
+      <main class="workspace">
+        <section class="gbc-column" aria-label="Game Boy Color Player">
+          <div class="toolbar" role="toolbar" aria-label="Emulator controls">
+            <button id="btn-sound" class="tool-btn" type="button" aria-pressed="false" title="Toggle sound">
+              <span class="tool-icon" aria-hidden="true">&#128263;</span>
+              <span class="tool-label">Sound: Off</span>
+            </button>
+            <button id="btn-reset" class="tool-btn" type="button" title="Reset Game Boy Color">
+              <span class="tool-icon" aria-hidden="true">&#8635;</span>
+              <span class="tool-label">Reset</span>
+            </button>
+            <a id="btn-download" class="tool-btn tool-btn-accent" href="./stick-together.gbc" download="stick-together.gbc" title="Download .gbc ROM for Delta iOS or GBC flashcart">
+              <span class="tool-icon" aria-hidden="true">&#11015;</span>
+              <span class="tool-label">Download .gbc ROM</span>
+            </a>
+          </div>
+
+          <div class="gbc-hardware" id="touch-controls">
+            <img class="gbc-photo" src="./gbc-shell.webp" alt="Dandelion Yellow Game Boy Color console" draggable="false">
+
+            <span id="power-led" class="power-led" aria-hidden="true"></span>
+
+            <div class="screen-frame" id="screen-frame" data-status="idle">
+              <canvas id="screen" width="160" height="144" tabindex="0" aria-label="Game Boy Color screen"></canvas>
+              <div class="screen-glare" aria-hidden="true"></div>
+              <div id="status-overlay" class="status-overlay" role="status" aria-live="polite">
+                Loading cartridge&hellip;
+              </div>
+            </div>
+
+            <div class="dpad" id="dpad" role="group" aria-label="D-Pad">
+              <span class="dpad-glow up" id="dpad-up" aria-hidden="true"></span>
+              <span class="dpad-glow down" id="dpad-down" aria-hidden="true"></span>
+              <span class="dpad-glow left" id="dpad-left" aria-hidden="true"></span>
+              <span class="dpad-glow right" id="dpad-right" aria-hidden="true"></span>
+            </div>
+
+            <button id="btn-b" class="hw-btn hw-round hw-b" type="button" data-joy="b" aria-label="B button"></button>
+            <button id="btn-a" class="hw-btn hw-round hw-a" type="button" data-joy="a" aria-label="A button"></button>
+            <button id="btn-select" class="hw-btn hw-pill hw-select" type="button" data-joy="select" aria-label="Select button"></button>
+            <button id="btn-start" class="hw-btn hw-pill hw-start" type="button" data-joy="start" aria-label="Start button"></button>
+          </div>
+        </section>
+
+        <aside class="info-panel" aria-label="Controls and tips">
+          <div class="card">
+            <h2>Keyboard Controls</h2>
+            <dl class="controls-list">
+              <div class="control-row">
+                <dt>D-Pad</dt>
+                <dd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd>
+              </div>
+              <div class="control-row">
+                <dt>A Button</dt>
+                <dd><kbd>Z</kbd> or <kbd>J</kbd> <span class="hint">(Talk / Confirm)</span></dd>
+              </div>
+              <div class="control-row">
+                <dt>B Button</dt>
+                <dd><kbd>X</kbd> or <kbd>K</kbd> <span class="hint">(Cancel / Skip)</span></dd>
+              </div>
+              <div class="control-row">
+                <dt>Start</dt>
+                <dd><kbd>Enter</kbd></dd>
+              </div>
+              <div class="control-row">
+                <dt>Select</dt>
+                <dd><kbd>Shift</kbd> <span class="hint">(Switch Korndy / Porky)</span></dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="card">
+            <h2>Playing on Phone or Real Hardware?</h2>
+            <ul class="tips-list">
+              <li><strong>On mobile:</strong> Use the yellow handheld buttons directly below the screen.</li>
+              <li><strong>Delta (iOS) / GBC Flashcart:</strong> Click <em>Download .gbc ROM</em> above to play <code>stick-together.gbc</code> natively.</li>
+              <li><strong>Tip:</strong> Walk up to friends &amp; objects and press <strong>A</strong> to chat, or press <strong>Select</strong> to swap leaders!</li>
+            </ul>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <footer class="footer">
+      <span>Powered by <a href="./emulator/LICENSE.binjgb" target="_blank" rel="noopener">binjgb</a> (MIT) &bull; Self-contained CGB WebAssembly player</span>
+    </footer>
+  </div>
+
+  <script src="./emulator/binjgb.js"></script>
+  <script src="./player.js"></script>
+</body>
+</html>
