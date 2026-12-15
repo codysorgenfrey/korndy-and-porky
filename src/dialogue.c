@@ -75,7 +75,7 @@ static uint8_t portrait_palette(uint8_t pid) {
 
 static void draw_page(const DialoguePage *page) {
     uint8_t x, y, i, line_idx, col, text_start_col;
-    static const uint8_t text_rows[3] = { 1, 3, 5 };
+    static const uint8_t text_rows[3] = { 2, 3, 4 };
     const char *p;
 
     /* Fill interior with spaces and UI palette */
@@ -127,7 +127,7 @@ static void draw_page(const DialoguePage *page) {
         text_start_col = 1;
     }
 
-    /* Word-wrap body across 3 airy lines (rows 1, 3, 5; rows 2 & 4 blank!) */
+    /* Word-wrap body across 3 consecutive lines (rows 2, 3, 4; row 1 top margin, row 5 bottom margin) */
     line_idx = 0;
     col = text_start_col;
     p = page->text;
@@ -205,11 +205,11 @@ static void run_dialogue(const DialoguePage *pages, uint8_t count) {
         while (1) {
             vsync();
             blink++;
-            /* Blinking advance arrow cleanly embedded in bottom-right border */
+            /* Blinking advance arrow cleanly placed in bottom-right padding row (row 5) */
             if ((blink & 0x0F) == 0) {
-                arrow_tile = (blink & 0x10) ? TILE_ARROW : TILE_BOX_B;
+                arrow_tile = (blink & 0x10) ? TILE_ARROW : TILE_SPACE;
                 VBK_REG = VBK_TILES;
-                set_win_tile_xy(WIN_W - 2, WIN_H - 1, arrow_tile);
+                set_win_tile_xy(WIN_W - 2, WIN_H - 2, arrow_tile);
             }
 
             keys = joypad();
