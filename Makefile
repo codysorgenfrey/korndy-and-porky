@@ -35,6 +35,7 @@ CONV_SRCS  = $(GEN_DIR)/conv_stage.c \
              $(GEN_DIR)/conv_pasterick.c
 
 GEN_HDRS   = $(GEN_SRCS:.c=.h) $(CONV_SRCS:.c=.h)
+SRC_HDRS   = $(wildcard $(SRC_DIR)/*.h)
 
 SRCS_B0    = $(SRC_DIR)/main.c \
              $(SRC_DIR)/tiles.c \
@@ -94,19 +95,19 @@ $(BUILD_DIR)/gen_conv_%.o: $(GEN_DIR)/conv_%.c | $(BUILD_DIR)
 $(BUILD_DIR)/gen_%.o: $(GEN_DIR)/%.c | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -Wf-bo1 -c -o $@ $<
 
-$(BUILD_DIR)/map_data.o: $(SRC_DIR)/map_data.c $(GEN_HDRS) | $(BUILD_DIR)
+$(BUILD_DIR)/map_data.o: $(SRC_DIR)/map_data.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -Wf-bo3 -c -o $@ $<
 
-$(BUILD_DIR)/scripts.o: $(SRC_DIR)/scripts.c $(GEN_HDRS) | $(BUILD_DIR)
+$(BUILD_DIR)/scripts.o: $(SRC_DIR)/scripts.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -Wf-bo4 -c -o $@ $<
 
-$(BUILD_DIR)/sound.o: $(SRC_DIR)/sound.c $(SRC_DIR)/sound.h | $(BUILD_DIR)
+$(BUILD_DIR)/sound.o: $(SRC_DIR)/sound.c $(SRC_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -Wf-bo5 -c -o $@ $<
 
-$(BUILD_DIR)/conv_meta.o: $(SRC_DIR)/conv_meta.c $(SRC_DIR)/conv_art_meta.h | $(BUILD_DIR)
+$(BUILD_DIR)/conv_meta.o: $(SRC_DIR)/conv_meta.c $(SRC_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -Wf-bo5 -c -o $@ $<
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c $(GEN_HDRS) | $(BUILD_DIR)
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -c -o $@ $<
 
 $(ROM): $(OBJS) | $(BUILD_DIR)
