@@ -70,8 +70,8 @@
 /* Burrowen Farmers Market (MAP_MARKET) NPCs */
 #define MARKET_PILLOWHEAD_X   52
 #define MARKET_PILLOWHEAD_Y  158
-#define PASTERICK_X          120
-#define PASTERICK_Y           26
+#define PASTERICK_X          116
+#define PASTERICK_Y           24
 #define TOWNIE1_X             76
 #define TOWNIE1_Y            112
 #define TOWNIE2_X            160

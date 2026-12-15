@@ -89,18 +89,18 @@ static uint8_t draw_fluffy(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame) {
     return oam;
 }
 
-/* 16x24 Pasterick (Spiky Mullet + White Corporate Suit + PASTE Jar, VRAM Bank 1) */
+/* 24x24 Pasterick (Spiky Hedgehog Mullet + Charcoal Suit + PASTE Jar, VRAM Bank 1) */
 static uint8_t draw_pasterick(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame) {
-    uint8_t base = (uint8_t)(SPR1_PASTERICK_BASE + frame * 6);
+    uint8_t base = (uint8_t)(SPR1_PASTERICK_BASE + frame * 9);
     uint8_t r, c;
-    if (sx < -16 || sx >= 168 || sy < -24 || sy >= 152) {
+    if (sx < -24 || sx >= 168 || sy < -24 || sy >= 152) {
         return oam;
     }
     for (r = 0; r < 3; r++) {
         uint8_t pal = (r < 2) ? OPAL_HEDGEHOG : OPAL_KORNDY_SHOES;
         uint8_t prop = (uint8_t)(OAM_BANK1 | pal);
-        for (c = 0; c < 2; c++) {
-            set_sprite_tile(oam, (uint8_t)(base + r * 2 + c));
+        for (c = 0; c < 3; c++) {
+            set_sprite_tile(oam, (uint8_t)(base + r * 3 + c));
             set_sprite_prop(oam, prop);
             move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16 + r * 8));
             oam++;

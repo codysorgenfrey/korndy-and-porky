@@ -116,10 +116,7 @@
 
 /* Sprite VRAM Bank 1 Layout (0..58 = 59 tiles, selected via OAMF_BANK1 / 0x08) */
 #define SPR1_FLUFFY_BASE     0   /* 18 tiles: 2 frames x 9 tiles (24x24) */
-#define SPR1_PASTERICK_BASE 18   /* 12 tiles: 2 frames x 6 tiles (16x24) */
-#define SPR1_TOWNIE1_BASE   30   /*  8 tiles: 2 frames x 4 tiles (16x16) */
-#define SPR1_TOWNIE2_BASE   38   /*  8 tiles: 2 frames x 4 tiles (16x16) */
-#define SPR1_TOWNIE3_BASE   46   /*  8 tiles: 2 frames x 4 tiles (16x16) */
+#define SPR1_PASTERICK_BASE 18   /* 18 tiles: 2 frames x 9 tiles (24x24) */
 #define SPR1_DISG_TAXI      54   /*  1 tile: 8x8 Checkered TAXI roof sign */
 #define SPR1_DISG_DUCK_F    55   /*  1 tile: 8x8 Orange Duck Beak (front) */
 #define SPR1_DISG_DUCK_S    56   /*  1 tile: 8x8 Orange Duck Beak (side) */
