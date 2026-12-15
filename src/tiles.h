@@ -5,7 +5,7 @@
 #include <gb/cgb.h>
 #include <stdint.h>
 
-/* Font & UI Tile Indices (0..59) */
+/* Font & UI Tile Indices (VRAM Bank 0: 0..61) */
 #define TILE_SPACE       0
 #define TILE_ARROW      47
 #define TILE_HEART      48
@@ -18,61 +18,75 @@
 #define TILE_BOX_B      57
 #define TILE_BOX_BR     58
 #define TILE_ACCENT     59
+#define TILE_BOX_DIV    60
+#define TILE_STAR       61
 
-/* Burrowen World Tile Indices (60..97) */
-#define TILE_GRASS      60
-#define TILE_FLOWERS    61
-#define TILE_PATH       62
-#define TILE_COBBLE     63
-#define TILE_TREE_TL    64
-#define TILE_TREE_TR    65
-#define TILE_TREE_BL    66
-#define TILE_TREE_BR    67
-#define TILE_HEDGE      68
-#define TILE_FENCE_H    69
-#define TILE_FENCE_POST 70
-#define TILE_ROOF_L     71
-#define TILE_ROOF_M     72
-#define TILE_ROOF_R     73
-#define TILE_WALL       74
-#define TILE_WINDOW     75
-#define TILE_DOOR_TOP   76
-#define TILE_DOOR_BOT   77
-#define TILE_PORCH      78
-#define TILE_WALL_R     79
-#define TILE_COUCH_TL   80
-#define TILE_COUCH_TM   81
-#define TILE_COUCH_TR   82
-#define TILE_COUCH_BL   83
-#define TILE_COUCH_BM   84
-#define TILE_COUCH_BR   85
-#define TILE_TV_TL      86
-#define TILE_TV_TR      87
-#define TILE_TV_BL      88
-#define TILE_TV_BR      89
-#define TILE_COFFEE     90
-#define TILE_SIGN       91
-#define TILE_WATER      92
-#define TILE_LILYPAD    93
-#define TILE_ARCH_L     94
-#define TILE_ARCH_R     95
-#define TILE_MAILBOX    96
-#define TILE_STAR       97
+/* Burrowen World Tile Indices (VRAM Bank 0: 62..106) */
+#define TILE_GRASS      62
+#define TILE_GRASS_TUFT 63
+#define TILE_FLOWERS    64
+#define TILE_PATH       65
+#define TILE_PATH_N     66
+#define TILE_PATH_S     67
+#define TILE_PATH_W     68
+#define TILE_PATH_E     69
+#define TILE_COBBLE     70
+#define TILE_TREE_TL    71
+#define TILE_TREE_TR    72
+#define TILE_TREE_BL    73
+#define TILE_TREE_BR    74
+#define TILE_HEDGE      75
+#define TILE_FENCE_H    76
+#define TILE_FENCE_POST 77
+#define TILE_ROOF_L     78
+#define TILE_ROOF_M     79
+#define TILE_ROOF_R     80
+#define TILE_WALL       81
+#define TILE_WALL_M     82
+#define TILE_WALL_R     83
+#define TILE_WINDOW     84
+#define TILE_DOOR_TOP   85
+#define TILE_DOOR_BOT   86
+#define TILE_PORCH      87
+#define TILE_COUCH_TL   88
+#define TILE_COUCH_TM   89
+#define TILE_COUCH_TR   90
+#define TILE_COUCH_BL   91
+#define TILE_COUCH_BM   92
+#define TILE_COUCH_BR   93
+#define TILE_TV_TL      94
+#define TILE_TV_TR      95
+#define TILE_TV_BL      96
+#define TILE_TV_BR      97
+#define TILE_COFFEE     98
+#define TILE_SIGN       99
+#define TILE_WATER     100
+#define TILE_WATER_N   101
+#define TILE_LILYPAD   102
+#define TILE_ARCH_L    103
+#define TILE_ARCH_R    104
+#define TILE_MAILBOX   105
+#define TILE_CHIMNEY   106
 
-#define BG_TILE_COUNT   98
-#define SPR_TILE_COUNT  32
+#define BG_TILE_COUNT  107
 
-/* Sprite Tile Offsets (each 16x16 frame = 4 tiles: TL, TR, BL, BR) */
-#define SPR_KORNDY_F0      0
-#define SPR_KORNDY_F1      4
-#define SPR_PORKY_F0       8
-#define SPR_PORKY_F1      12
-#define SPR_PILLOWHEAD_F0 16
-#define SPR_PILLOWHEAD_F1 20
-#define SPR_HEDGEHOG_F0   24
-#define SPR_HEDGEHOG_F1   28
+/* Sprite VRAM Layout (VRAM Bank 0: 0..97 = 98 tiles) */
+#define SPR_KORNDY_BASE      0   /* 28 tiles: 6 frames x 4 tiles + 4 shoe tiles */
+#define SPR_KORNDY_SHOES    24   /* 24=stand, 25=step, 26=side */
+#define SPR_PORKY_BASE      28   /* 54 tiles: 6 frames x 9 tiles */
+#define SPR_PILLOWHEAD_BASE 82   /*  8 tiles: 2 frames x 4 tiles */
+#define SPR_HEDGEHOG_BASE   90   /*  8 tiles: 2 frames x 4 tiles */
 
-/* Background CGB Palette Indices */
+/* Portrait VRAM Layout (VRAM Bank 1: 0..79 = 5 x 16 tiles) */
+#define PORTRAIT_TILE_COUNT 80
+#define PORTRAIT_NONE       0xFF
+#define PORTRAIT_KORNDY     0
+#define PORTRAIT_PORKY      1
+#define PORTRAIT_PILLOWHEAD 2
+#define PORTRAIT_TV         3
+#define PORTRAIT_HEDGEHOG   4
+
+/* Background CGB Palette Indices (0..7) */
 #define PAL_UI          0
 #define PAL_GRASS       1
 #define PAL_WOOD        2
@@ -82,17 +96,19 @@
 #define PAL_WATER       6
 #define PAL_TITLE       7
 
-/* Sprite (OBJ) CGB Palette Indices */
-#define OPAL_KORNDY     0
-#define OPAL_PORKY      1
-#define OPAL_PILLOWHEAD 2
-#define OPAL_HEDGEHOG   3
+/* Sprite (OBJ) CGB Palette Indices (0..6) */
+#define OPAL_KORNDY_HEAD   0
+#define OPAL_KORNDY_BODY   1
+#define OPAL_KORNDY_SHOES  2
+#define OPAL_PORKY_SKIN    3
+#define OPAL_PORKY_PANTS   4
+#define OPAL_PILLOWHEAD    5
+#define OPAL_HEDGEHOG      6
 
-extern const uint8_t bg_tiles[BG_TILE_COUNT * 16];
-extern const uint8_t spr_tiles[SPR_TILE_COUNT * 16];
 extern const palette_color_t bg_palettes[8 * 4];
-extern const palette_color_t spr_palettes[4 * 4];
+extern const palette_color_t spr_palettes[7 * 4];
 
+void tiles_load_all_vram(void);
 uint8_t char_to_tile(char c);
 
 #endif

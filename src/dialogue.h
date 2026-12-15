@@ -8,6 +8,7 @@
 
 typedef struct {
     const char *speaker;
+    uint8_t portrait_id;
     const char *text;
 } DialoguePage;
 

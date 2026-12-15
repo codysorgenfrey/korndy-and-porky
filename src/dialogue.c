@@ -6,63 +6,76 @@
 #include <gb/cgb.h>
 
 #define WIN_W 20
-#define WIN_H 6
+#define WIN_H 7
 
-/* --- Character-Specific & World Dialogue Scripts --- */
+/* --- Character-Specific & World Dialogue Scripts (with 32x32 Portraits) --- */
 
 static const DialoguePage dlg_pillowhead_korndy[] = {
-    { "PILLOWHEAD", "HEY KORNDY! GRAB A SEAT & COFFEE. MY TV GIRLFRIEND SAYS HI." },
-    { "KORNDY",     "MORNIN' PILLOWHEAD! TIME TO RADIATE HIGH-FRUCTOSE CHARISMA!" },
-    { "PILLOWHEAD", "THAT'S THE SPIRIT. HEAR THEY HAVE FREE SAMPLES NORTH AT THE MARKET." },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "HEY KORNDY! GRAB A SEAT & COFFEE." },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "MY TV HONEY SAYS HI!" },
+    { "KORNDY",     PORTRAIT_KORNDY,     "MORNIN' PAL! PURE GOLDEN CHARISMA!" },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "FREE SAMPLES UP NORTH AT THE MARKET!" },
 };
 
 static const DialoguePage dlg_pillowhead_porky[] = {
-    { "PILLOWHEAD", "OH. COOL. SO YOU TWO ARE A 'DUO' NOW. NEAT." },
-    { "PILLOWHEAD", "JUST SO YOU KNOW, I'VE BEEN KORNDY'S BEST FRIEND SINCE '98." },
-    { "MR. PORKY",  "..." },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "OH. COOL. SO YOU TWO ARE A 'DUO' NOW." },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "NEAT. I'VE BEEN HIS PAL SINCE '98." },
+    { "MR. PORKY",  PORTRAIT_PORKY,      "..." },
 };
 
 static const DialoguePage dlg_tv_korndy[] = {
-    { "PINK PILLOW", "HI KORNDY! * TELL PILLOWHEAD HIS COFFEE IS GETTING COLD." },
-    { "PINK PILLOW", "WE'RE HEADING TO THE FARMERS MARKET SOON FOR FREE SAMPLES!" },
+    { "PINK PILLOW", PORTRAIT_TV, "HI KORNDY! * HIS COFFEE IS COLD!" },
+    { "PINK PILLOW", PORTRAIT_TV, "WE'RE OFF TO THE MARKET SOON! *" },
 };
 
 static const DialoguePage dlg_tv_porky[] = {
-    { "PINK PILLOW", "OH! HELLO BIG GUY! * NICE MUSCLES. VERY STOIC." },
-    { "MR. PORKY",   "..." },
+    { "PINK PILLOW", PORTRAIT_TV,    "OH! HELLO BIG GUY! * VERY STOIC." },
+    { "MR. PORKY",   PORTRAIT_PORKY, "..." },
 };
 
 static const DialoguePage dlg_hedgehog_korndy[] = {
-    { "HEDGEHOG", "SNIFF SNIFF... COMPLETELY UNBOTHERED." },
-    { "KORNDY",   "NOT A QUILL OUT OF PLACE, LITTLE KING!" },
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "SNIFF SNIFF. TOTALLY UNBOTHERED." },
+    { "KORNDY",   PORTRAIT_KORNDY,   "NOT A QUILL OUT OF PLACE, KING!" },
 };
 
 static const DialoguePage dlg_hedgehog_porky[] = {
-    { "HEDGEHOG",  "CONTENT HEDGEHOG NOISES! *" },
-    { "MR. PORKY", "..." },
+    { "HEDGEHOG",  PORTRAIT_HEDGEHOG, "CALM HEDGEHOG NOISES! *" },
+    { "MR. PORKY", PORTRAIT_PORKY,    "..." },
 };
 
 static const DialoguePage dlg_signpost[] = {
-    { "BURROWEN SIGN", "BURROWEN - QUILVANE'S COZIEST STARTER HUB!" },
-    { "BURROWEN SIGN", "NORTH: FARMERS MARKET. ONWARD TO BRAMBLOS, URCHMERE & SNOUTIA." },
-    { "DUO TIP",       "PRESS SELECT ANYTIME TO SWAP LEAD BETWEEN KORNDY & MR. PORKY!" },
+    { "BURROWEN SIGN", PORTRAIT_NONE, "BURROWEN - QUILVANE'S COZIEST STARTER HUB!" },
+    { "BURROWEN SIGN", PORTRAIT_NONE, "NORTH: MARKET, BRAMBLOS, URCHMERE & SNOUTIA." },
+    { "DUO TIP",       PORTRAIT_NONE, "PRESS SELECT TO SWAP KORNDY & MR. PORKY!" },
 };
 
 static const DialoguePage dlg_house[] = {
-    { "KORNDY'S HOME", "KORNDY'S BUNGALOW. LOUD HEAVY METAL ECHOES FAINTLY INSIDE." },
-    { "DOOR NOTE",     "'NEVER PRESS THE POPCORN BUTTON ON THE MICROWAVE. EVER.'" },
+    { "KORNDY'S HOME", PORTRAIT_NONE, "KORNDY'S BUNGALOW. METAL MUSIC ECHOES INSIDE." },
+    { "DOOR NOTE",     PORTRAIT_NONE, "'NEVER PRESS THE POPCORN BUTTON. EVER.'" },
 };
 
 static const DialoguePage dlg_north_exit[] = {
-    { "NORTH TRAIL", "NORTH TO BURROWEN FARMERS MARKET! FREE SAMPLES AHEAD..." },
-    { "NORTH TRAIL", "FLUFFY'S GATE & PASTERICK'S PASTE BOOTH COMING IN MILESTONE 2!" },
+    { "NORTH TRAIL", PORTRAIT_NONE, "NORTH TO BURROWEN FARMERS MARKET!" },
+    { "NORTH TRAIL", PORTRAIT_NONE, "FLUFFY'S GATE & PASTERICK COMING SOON!" },
 };
 
 static uint8_t win_buf[WIN_W * WIN_H];
 static uint8_t win_attr[WIN_W * WIN_H];
 
+static uint8_t portrait_palette(uint8_t pid) {
+    switch (pid) {
+        case PORTRAIT_KORNDY:     return PAL_WOOD;
+        case PORTRAIT_PORKY:      return PAL_TV;
+        case PORTRAIT_PILLOWHEAD: return PAL_HOUSE;
+        case PORTRAIT_TV:         return PAL_TV;
+        case PORTRAIT_HEDGEHOG:   return PAL_WOOD;
+        default:                  return PAL_UI;
+    }
+}
+
 static void draw_page(const DialoguePage *page) {
-    uint8_t x, y, i, line, col;
+    uint8_t x, y, i, line_idx, col, text_start_col;
+    static const uint8_t text_rows[3] = { 1, 3, 5 };
     const char *p;
 
     /* Fill interior with spaces and UI palette */
@@ -71,7 +84,7 @@ static void draw_page(const DialoguePage *page) {
         win_attr[i] = PAL_UI;
     }
 
-    /* Draw box border */
+    /* Draw double-framed RPG box border */
     win_buf[0] = TILE_BOX_TL;
     win_buf[WIN_W - 1] = TILE_BOX_TR;
     win_buf[(WIN_H - 1) * WIN_W] = TILE_BOX_BL;
@@ -95,39 +108,53 @@ static void draw_page(const DialoguePage *page) {
         win_buf[col] = TILE_SPACE;
     }
 
-    /* Word-wrap body across up to 4 lines (rows 1..4, cols 1..18) */
-    line = 1;
-    col = 1;
+    /* Optional 32x32 Close-Up Portrait (VRAM Bank 1) + vertical divider */
+    if (page->portrait_id != PORTRAIT_NONE) {
+        uint8_t pbase = (uint8_t)(page->portrait_id * 16);
+        uint8_t pattr = (uint8_t)(BKGF_BANK1 | portrait_palette(page->portrait_id));
+        for (y = 0; y < 4; y++) {
+            for (x = 0; x < 4; x++) {
+                uint8_t idx = (uint8_t)((y + 1) * WIN_W + (x + 1));
+                win_buf[idx]  = (uint8_t)(pbase + y * 4 + x);
+                win_attr[idx] = pattr;
+            }
+        }
+        for (y = 1; y < WIN_H - 1; y++) {
+            win_buf[y * WIN_W + 5] = TILE_BOX_DIV;
+        }
+        text_start_col = 6;
+    } else {
+        text_start_col = 1;
+    }
+
+    /* Word-wrap body across 3 airy lines (rows 1, 3, 5; rows 2 & 4 blank!) */
+    line_idx = 0;
+    col = text_start_col;
     p = page->text;
-    while (*p && line <= 4) {
-        /* Skip leading spaces on a new line */
-        if (col == 1) {
+    while (*p && line_idx < 3) {
+        if (col == text_start_col) {
             while (*p == ' ') p++;
         }
         if (!*p) break;
 
-        /* Measure next word length */
         uint8_t wlen = 0;
         while (p[wlen] && p[wlen] != ' ') wlen++;
 
-        /* Wrap if word won't fit on current line */
-        if (col > 1 && col + wlen > WIN_W - 1) {
-            line++;
-            col = 1;
-            if (line > 4) break;
+        if (col > text_start_col && col + wlen > WIN_W - 1) {
+            line_idx++;
+            col = text_start_col;
+            if (line_idx >= 3) break;
         }
 
-        /* Write word */
         for (i = 0; i < wlen && col < WIN_W - 1; i++) {
-            win_buf[line * WIN_W + col] = char_to_tile(p[i]);
+            win_buf[text_rows[line_idx] * WIN_W + col] = char_to_tile(p[i]);
             col++;
         }
         p += wlen;
 
-        /* Space after word */
         if (*p == ' ') {
             if (col < WIN_W - 1) {
-                win_buf[line * WIN_W + col] = TILE_SPACE;
+                win_buf[text_rows[line_idx] * WIN_W + col] = TILE_SPACE;
                 col++;
             }
             p++;
@@ -151,7 +178,7 @@ static void run_dialogue(const DialoguePage *pages, uint8_t count) {
         vsync();
     }
 
-    move_win(7, 96);
+    move_win(7, 88);
     SHOW_WIN;
 
     for (idx = 0; idx < count; idx++) {
@@ -162,11 +189,11 @@ static void run_dialogue(const DialoguePage *pages, uint8_t count) {
         while (1) {
             vsync();
             blink++;
-            /* Blinking advance arrow at bottom-right inside border */
+            /* Blinking advance arrow cleanly embedded in bottom-right border */
             if ((blink & 0x0F) == 0) {
-                arrow_tile = (blink & 0x10) ? TILE_ARROW : TILE_SPACE;
+                arrow_tile = (blink & 0x10) ? TILE_ARROW : TILE_BOX_B;
                 VBK_REG = VBK_TILES;
-                set_win_tile_xy(WIN_W - 2, WIN_H - 2, arrow_tile);
+                set_win_tile_xy(WIN_W - 2, WIN_H - 1, arrow_tile);
             }
 
             keys = joypad();
@@ -188,7 +215,7 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char) {
     switch (interact_id) {
         case INTERACT_PILLOWHEAD:
             if (lead_char == CHAR_KORNDY) {
-                run_dialogue(dlg_pillowhead_korndy, 3);
+                run_dialogue(dlg_pillowhead_korndy, 4);
             } else {
                 run_dialogue(dlg_pillowhead_porky, 3);
             }

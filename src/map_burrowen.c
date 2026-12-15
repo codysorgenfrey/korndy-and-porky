@@ -30,17 +30,18 @@ static void place_tree(uint8_t x, uint8_t y) {
 static uint8_t tile_palette(uint8_t t) {
     if (t >= TILE_GRASS && t <= TILE_FLOWERS) return PAL_GRASS;
     if (t >= TILE_TREE_TL && t <= TILE_HEDGE) return PAL_GRASS;
-    if (t == TILE_PATH || t == TILE_COBBLE ||
+    if ((t >= TILE_PATH && t <= TILE_COBBLE) ||
         t == TILE_FENCE_H || t == TILE_FENCE_POST ||
         t == TILE_DOOR_TOP || t == TILE_DOOR_BOT ||
         t == TILE_PORCH || t == TILE_COFFEE ||
         t == TILE_SIGN || t == TILE_ARCH_L || t == TILE_ARCH_R) {
         return PAL_WOOD;
     }
-    if ((t >= TILE_ROOF_L && t <= TILE_WALL) || t == TILE_WALL_R || t == TILE_MAILBOX) {
+    if ((t >= TILE_ROOF_L && t <= TILE_WALL_R) ||
+        t == TILE_MAILBOX || t == TILE_CHIMNEY) {
         return PAL_HOUSE;
     }
-    if (t == TILE_WINDOW || t == TILE_WATER || t == TILE_LILYPAD) {
+    if (t == TILE_WINDOW || (t >= TILE_WATER && t <= TILE_LILYPAD)) {
         return PAL_WATER;
     }
     if (t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) return PAL_COUCH;
@@ -51,8 +52,16 @@ static uint8_t tile_palette(uint8_t t) {
 void map_burrowen_init(void) {
     uint8_t x, y;
 
-    /* 1. Base sunny grass */
-    map_fill_rect(0, 0, MAP_W, MAP_H, TILE_GRASS);
+    /* 1. Base sunny grass with subtle natural clover/tuft variation */
+    for (y = 0; y < MAP_H; y++) {
+        for (x = 0; x < MAP_W; x++) {
+            if (((x * 7 + y * 13) & 7) == 0) {
+                set_tile(x, y, TILE_GRASS_TUFT);
+            } else {
+                set_tile(x, y, TILE_GRASS);
+            }
+        }
+    }
 
     /* 2. Perimeter trees (2x2), leaving North Exit open at x=14..17 */
     for (x = 0; x < MAP_W; x += 2) {
@@ -66,20 +75,43 @@ void map_burrowen_init(void) {
         place_tree(MAP_W - 2, y);
     }
 
-    /* 3. Walking paths */
-    /* North-South Main Path toward Farmers Market */
-    map_fill_rect(14, 0, 4, 24, TILE_PATH);
+    /* 3. Bordered Walking Paths (Pokemon Crystal style) */
+    /* North-South Main Path toward Farmers Market (x=14..17) */
+    map_fill_rect(14, 0, 1, 24, TILE_PATH_W);
+    map_fill_rect(15, 0, 2, 24, TILE_PATH);
+    map_fill_rect(17, 0, 1, 24, TILE_PATH_E);
+
+    /* East-West Path connecting Korndy's Bungalow to Pillowhead's Hangout */
+    map_fill_rect(6, 13, 20, 1, TILE_PATH_N);
+    map_fill_rect(6, 14, 20, 1, TILE_PATH);
+    map_fill_rect(6, 15, 20, 1, TILE_PATH_S);
+    set_tile(6, 14, TILE_PATH_W);
+    set_tile(25, 14, TILE_PATH_E);
+
     /* Central Plaza cobblestone highlight */
     map_fill_rect(13, 13, 6, 4, TILE_COBBLE);
-    /* East-West Path connecting Korndy's House to Pillowhead's Hangout */
-    map_fill_rect(6, 13, 20, 3, TILE_PATH);
+
     /* Path from Korndy's front porch down to E-W path */
-    map_fill_rect(7, 10, 2, 3, TILE_PATH);
+    map_fill_rect(7, 10, 1, 3, TILE_PATH_W);
+    map_fill_rect(8, 10, 1, 3, TILE_PATH_E);
+    set_tile(7, 13, TILE_PATH);
+    set_tile(8, 13, TILE_PATH);
+
     /* Path up to Pillowhead's hangout */
-    map_fill_rect(21, 11, 4, 2, TILE_PATH);
+    set_tile(21, 12, TILE_PATH_W);
+    set_tile(22, 12, TILE_PATH);
+    set_tile(23, 12, TILE_PATH);
+    set_tile(24, 12, TILE_PATH_E);
+    map_fill_rect(21, 13, 4, 1, TILE_PATH);
+
     /* South park stroll path */
-    map_fill_rect(14, 23, 12, 2, TILE_PATH);
-    map_fill_rect(24, 15, 2, 9, TILE_PATH);
+    map_fill_rect(14, 23, 12, 1, TILE_PATH_N);
+    map_fill_rect(14, 24, 12, 1, TILE_PATH_S);
+    map_fill_rect(24, 15, 1, 9, TILE_PATH_W);
+    map_fill_rect(25, 15, 1, 9, TILE_PATH_E);
+    set_tile(24, 23, TILE_PATH);
+    set_tile(15, 23, TILE_PATH);
+    set_tile(16, 23, TILE_PATH);
 
     /* 4. North Exit Archway (Farmers Market Trail) */
     set_tile(13, 2, TILE_ARCH_L);
@@ -87,7 +119,8 @@ void map_burrowen_init(void) {
     set_tile(12, 2, TILE_HEDGE);
     set_tile(19, 2, TILE_HEDGE);
 
-    /* 5. Korndy's Cozy Bungalow (x=4..10, y=4..9) */
+    /* 5. Korndy's Cozy Bungalow (x=4..10, y=3..9) */
+    set_tile(9, 3, TILE_CHIMNEY);
     set_tile(4, 4, TILE_ROOF_L);
     map_fill_rect(5, 4, 5, 1, TILE_ROOF_M);
     set_tile(10, 4, TILE_ROOF_R);
@@ -95,7 +128,8 @@ void map_burrowen_init(void) {
     map_fill_rect(5, 5, 5, 1, TILE_ROOF_M);
     set_tile(10, 5, TILE_ROOF_R);
 
-    map_fill_rect(4, 6, 6, 3, TILE_WALL);
+    map_fill_rect(4, 6, 1, 3, TILE_WALL);
+    map_fill_rect(5, 6, 5, 3, TILE_WALL_M);
     map_fill_rect(10, 6, 1, 3, TILE_WALL_R);
     set_tile(5, 7, TILE_WINDOW);
     set_tile(9, 7, TILE_WINDOW);
@@ -131,8 +165,9 @@ void map_burrowen_init(void) {
     set_tile(13, 12, TILE_SIGN);
 
     /* 8. Sparkling Burrowen Pond (SW: x=5..10, y=20..25) */
-    map_fill_rect(5, 20, 6, 6, TILE_WATER);
-    set_tile(6, 21, TILE_LILYPAD);
+    map_fill_rect(5, 20, 6, 1, TILE_WATER_N);
+    map_fill_rect(5, 21, 6, 5, TILE_WATER);
+    set_tile(6, 22, TILE_LILYPAD);
     set_tile(9, 23, TILE_LILYPAD);
     set_tile(7, 24, TILE_LILYPAD);
     /* Cute wooden fence along north edge of pond */
@@ -185,9 +220,7 @@ uint8_t map_is_solid_tile(uint8_t tx, uint8_t ty) {
     uint8_t t;
     if (tx >= MAP_W || ty >= MAP_H) return 1;
     t = burrowen_map[(uint16_t)ty * MAP_W + tx];
-    if (t == TILE_GRASS || t == TILE_FLOWERS ||
-        t == TILE_PATH || t == TILE_COBBLE ||
-        t == TILE_PORCH) {
+    if ((t >= TILE_GRASS && t <= TILE_COBBLE) || t == TILE_PORCH) {
         return 0;
     }
     return 1;
@@ -197,9 +230,9 @@ uint8_t map_is_solid_px(int16_t px, int16_t py) {
     uint8_t tx, ty;
     if (px < 0 || py < 0 || px >= MAP_W * 8 || py >= MAP_H * 8) return 1;
 
-    /* Check Hedgehog NPC bounding box */
+    /* Hedgehog NPC foot hitbox (allows walking behind its upper quills cleanly) */
     if (px >= HEDGEHOG_X + 2 && px < HEDGEHOG_X + 14 &&
-        py >= HEDGEHOG_Y + 4 && py < HEDGEHOG_Y + 14) {
+        py >= HEDGEHOG_Y + 7 && py < HEDGEHOG_Y + 14) {
         return 1;
     }
 

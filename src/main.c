@@ -11,57 +11,150 @@
 #define DIR_LEFT   2
 #define DIR_RIGHT  3
 
-#define TRAIL_LEN  16
+#define TRAIL_LEN  20
+
+#define ACTOR_KORNDY     0
+#define ACTOR_PORKY      1
+#define ACTOR_PILLOWHEAD 2
+#define ACTOR_HEDGEHOG   3
 
 typedef struct {
     int16_t x;
     int16_t y;
-    uint8_t flip_x;
+    uint8_t dir;
     uint8_t frame;
 } TrailNode;
+
+typedef struct {
+    uint8_t kind;
+    int16_t sx;
+    int16_t sy;
+    int16_t foot_y;
+    uint8_t dir;
+    uint8_t frame;
+} ActorDraw;
 
 static TrailNode trail[TRAIL_LEN];
 static uint8_t trail_head = 0;
 
-static void draw_16x16_sprite(uint8_t oam_base, uint8_t base_tile, uint8_t pal,
-                              int16_t sx, int16_t sy, uint8_t flip_x) {
-    uint8_t prop;
-    if (sx < -16 || sx >= 168 || sy < -16 || sy >= 152) {
-        move_sprite(oam_base + 0, 0, 0);
-        move_sprite(oam_base + 1, 0, 0);
-        move_sprite(oam_base + 2, 0, 0);
-        move_sprite(oam_base + 3, 0, 0);
-        return;
-    }
-
-    if (!flip_x) {
-        prop = pal;
-        set_sprite_tile(oam_base + 0, base_tile + 0);
-        set_sprite_tile(oam_base + 1, base_tile + 1);
-        set_sprite_tile(oam_base + 2, base_tile + 2);
-        set_sprite_tile(oam_base + 3, base_tile + 3);
-    } else {
-        prop = (uint8_t)(S_FLIPX | pal);
-        set_sprite_tile(oam_base + 0, base_tile + 1);
-        set_sprite_tile(oam_base + 1, base_tile + 0);
-        set_sprite_tile(oam_base + 2, base_tile + 3);
-        set_sprite_tile(oam_base + 3, base_tile + 2);
-    }
-
-    set_sprite_prop(oam_base + 0, prop);
-    set_sprite_prop(oam_base + 1, prop);
-    set_sprite_prop(oam_base + 2, prop);
-    set_sprite_prop(oam_base + 3, prop);
-
-    move_sprite(oam_base + 0, (uint8_t)(sx + 8),  (uint8_t)(sy + 16));
-    move_sprite(oam_base + 1, (uint8_t)(sx + 16), (uint8_t)(sy + 16));
-    move_sprite(oam_base + 2, (uint8_t)(sx + 8),  (uint8_t)(sy + 24));
-    move_sprite(oam_base + 3, (uint8_t)(sx + 16), (uint8_t)(sy + 24));
+static uint8_t dir_to_frame_index(uint8_t dir, uint8_t step) {
+    if (dir == DIR_DOWN) return step ? 1 : 0;
+    if (dir == DIR_UP)   return step ? 3 : 2;
+    return step ? 5 : 4;
 }
 
-static void hide_all_sprites(void) {
+static uint8_t draw_16x16_npc(uint8_t oam, uint8_t base_tile, uint8_t pal,
+                              int16_t sx, int16_t sy) {
+    if (sx < -16 || sx >= 168 || sy < -16 || sy >= 152) {
+        return oam;
+    }
+    set_sprite_tile(oam + 0, base_tile + 0);
+    set_sprite_tile(oam + 1, base_tile + 1);
+    set_sprite_tile(oam + 2, base_tile + 2);
+    set_sprite_tile(oam + 3, base_tile + 3);
+    set_sprite_prop(oam + 0, pal);
+    set_sprite_prop(oam + 1, pal);
+    set_sprite_prop(oam + 2, pal);
+    set_sprite_prop(oam + 3, pal);
+    move_sprite(oam + 0, (uint8_t)(sx + 8),  (uint8_t)(sy + 16));
+    move_sprite(oam + 1, (uint8_t)(sx + 16), (uint8_t)(sy + 16));
+    move_sprite(oam + 2, (uint8_t)(sx + 8),  (uint8_t)(sy + 24));
+    move_sprite(oam + 3, (uint8_t)(sx + 16), (uint8_t)(sy + 24));
+    return (uint8_t)(oam + 4);
+}
+
+/*
+ * Dual-palette 16x16 Korndy (+ 8x8 white sneaker overlay = 5 OAMs):
+ * - Sneaker OAM emitted FIRST so CGB OAM priority draws white shoes on top
+ * - Top row uses OPAL_KORNDY_HEAD (peach human face + blonde hair/corn tip)
+ * - Bottom row uses OPAL_KORNDY_BODY (golden corn suit + green husk collar)
+ */
+static uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir, uint8_t step) {
+    uint8_t flip_x = (dir == DIR_LEFT) ? 1 : 0;
+    uint8_t fidx = dir_to_frame_index(dir, step);
+    uint8_t base = (uint8_t)(SPR_KORNDY_BASE + fidx * 4);
+    uint8_t shoe_tile;
+    uint8_t p_head, p_body, p_shoe;
+
+    if (sx < -16 || sx >= 168 || sy < -16 || sy >= 152) {
+        return oam;
+    }
+
+    if (dir == DIR_LEFT || dir == DIR_RIGHT) {
+        shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 2));
+    } else {
+        shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 0));
+    }
+
+    p_head = flip_x ? (uint8_t)(S_FLIPX | OPAL_KORNDY_HEAD)  : OPAL_KORNDY_HEAD;
+    p_body = flip_x ? (uint8_t)(S_FLIPX | OPAL_KORNDY_BODY)  : OPAL_KORNDY_BODY;
+    p_shoe = flip_x ? (uint8_t)(S_FLIPX | OPAL_KORNDY_SHOES) : OPAL_KORNDY_SHOES;
+
+    /* 1. White sneakers overlay (centered at sx+4, sy+8) */
+    set_sprite_tile(oam, shoe_tile);
+    set_sprite_prop(oam, p_shoe);
+    move_sprite(oam, (uint8_t)(sx + 12), (uint8_t)(sy + 24));
+    oam++;
+
+    /* 2. 16x16 Head (top) + Corn Suit Body (bottom) */
+    if (!flip_x) {
+        set_sprite_tile(oam + 0, base + 0);
+        set_sprite_tile(oam + 1, base + 1);
+        set_sprite_tile(oam + 2, base + 2);
+        set_sprite_tile(oam + 3, base + 3);
+    } else {
+        set_sprite_tile(oam + 0, base + 1);
+        set_sprite_tile(oam + 1, base + 0);
+        set_sprite_tile(oam + 2, base + 3);
+        set_sprite_tile(oam + 3, base + 2);
+    }
+    set_sprite_prop(oam + 0, p_head);
+    set_sprite_prop(oam + 1, p_head);
+    set_sprite_prop(oam + 2, p_body);
+    set_sprite_prop(oam + 3, p_body);
+
+    move_sprite(oam + 0, (uint8_t)(sx + 8),  (uint8_t)(sy + 16));
+    move_sprite(oam + 1, (uint8_t)(sx + 16), (uint8_t)(sy + 16));
+    move_sprite(oam + 2, (uint8_t)(sx + 8),  (uint8_t)(sy + 24));
+    move_sprite(oam + 3, (uint8_t)(sx + 16), (uint8_t)(sy + 24));
+    return (uint8_t)(oam + 4);
+}
+
+/*
+ * Dual-palette 24x24 Mr. Porky (3x3 tiles = 9 OAMs):
+ * - Aligned to logical 16x16 foot box via (sx - 4, sy - 8)
+ * - Rows 0 & 1: OPAL_PORKY_SKIN (2-tone muscular pink)
+ * - Row 2:      OPAL_PORKY_PANTS (dark olive cargo joggers & hooves)
+ */
+static uint8_t draw_porky(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir, uint8_t step) {
+    uint8_t flip_x = (dir == DIR_LEFT) ? 1 : 0;
+    uint8_t fidx = dir_to_frame_index(dir, step);
+    uint8_t base = (uint8_t)(SPR_PORKY_BASE + fidx * 9);
+    uint8_t r, c;
+    int16_t px = sx - 4;
+    int16_t py = sy - 8;
+
+    if (px < -24 || px >= 168 || py < -24 || py >= 152) {
+        return oam;
+    }
+
+    for (r = 0; r < 3; r++) {
+        uint8_t pal = (r < 2) ? OPAL_PORKY_SKIN : OPAL_PORKY_PANTS;
+        uint8_t prop = flip_x ? (uint8_t)(S_FLIPX | pal) : pal;
+        for (c = 0; c < 3; c++) {
+            uint8_t src_c = flip_x ? (uint8_t)(2 - c) : c;
+            set_sprite_tile(oam, (uint8_t)(base + r * 3 + src_c));
+            set_sprite_prop(oam, prop);
+            move_sprite(oam, (uint8_t)(px + 8 + c * 8), (uint8_t)(py + 16 + r * 8));
+            oam++;
+        }
+    }
+    return oam;
+}
+
+static void hide_sprites_from(uint8_t start_oam) {
     uint8_t i;
-    for (i = 0; i < 40; i++) {
+    for (i = start_oam; i < 40; i++) {
         move_sprite(i, 0, 0);
     }
 }
@@ -84,7 +177,7 @@ static void run_title_screen(void) {
 
     DISPLAY_OFF;
     HIDE_WIN;
-    hide_all_sprites();
+    hide_sprites_from(0);
     move_bkg(0, 0);
 
     /* Clear visible 20x18 screen with midnight title palette */
@@ -115,9 +208,9 @@ static void run_title_screen(void) {
     set_bkg_tile_xy(16, 10, TILE_STAR);
 
     /* Title text */
-    bkg_print(1, 3,  "KORNDY & MR. PORKY", PAL_TITLE);
-    bkg_print(3, 5,  "STICK TOGETHER",     PAL_TITLE);
-    bkg_print(4, 7,  "- BURROWEN -",       PAL_TITLE);
+    bkg_print(1, 3, "KORNDY & MR. PORKY", PAL_TITLE);
+    bkg_print(3, 5, "STICK TOGETHER",     PAL_TITLE);
+    bkg_print(4, 7, "- BURROWEN -",       PAL_TITLE);
 
     SHOW_BKG;
     SHOW_SPRITES;
@@ -125,15 +218,16 @@ static void run_title_screen(void) {
 
     prev_keys = joypad();
     while (1) {
+        uint8_t f, oam;
         vsync();
         tick++;
 
-        /* Animated duo showcase in the center */
-        {
-            uint8_t f = (tick >> 4) & 1;
-            draw_16x16_sprite(0, f ? SPR_KORNDY_F1 : SPR_KORNDY_F0, OPAL_KORNDY, 60, 74, 0);
-            draw_16x16_sprite(4, f ? SPR_PORKY_F0  : SPR_PORKY_F1,  OPAL_PORKY,  84, 74, 1);
-        }
+        /* Animated duo showcase: 16x16 Korndy & towering 24x24 Mr. Porky */
+        f = (tick >> 4) & 1;
+        oam = 0;
+        oam = draw_korndy(oam, 58, 78, DIR_DOWN, f);
+        oam = draw_porky(oam,  88, 78, DIR_DOWN, (uint8_t)(1 - f));
+        hide_sprites_from(oam);
 
         /* Blinking PRESS START prompt */
         if ((tick & 0x1F) == 0) {
@@ -162,7 +256,7 @@ static void run_title_screen(void) {
 }
 
 static uint8_t can_move_to(int16_t nx, int16_t ny) {
-    /* 10x8 foot hitbox inside 16x16 character sprite */
+    /* 10x8 foot hitbox inside logical 16x16 character base */
     if (map_is_solid_px(nx + 3,  ny + 7))  return 0;
     if (map_is_solid_px(nx + 12, ny + 7))  return 0;
     if (map_is_solid_px(nx + 3,  ny + 14)) return 0;
@@ -175,25 +269,38 @@ static void init_trail(int16_t start_x, int16_t start_y) {
     for (i = 0; i < TRAIL_LEN; i++) {
         trail[i].x = start_x;
         trail[i].y = start_y + (int16_t)(TRAIL_LEN - i);
-        trail[i].flip_x = 0;
+        trail[i].dir = DIR_UP;
         trail[i].frame = 0;
     }
     trail_head = TRAIL_LEN - 1;
 }
 
-static void push_trail(int16_t x, int16_t y, uint8_t flip_x, uint8_t frame) {
-    trail_head = (uint8_t)((trail_head + 1) & (TRAIL_LEN - 1));
+static void push_trail(int16_t x, int16_t y, uint8_t dir, uint8_t frame) {
+    trail_head++;
+    if (trail_head >= TRAIL_LEN) trail_head = 0;
     trail[trail_head].x = x;
     trail[trail_head].y = y;
-    trail[trail_head].flip_x = flip_x;
+    trail[trail_head].dir = dir;
     trail[trail_head].frame = frame;
+}
+
+static void sort_actors_by_foot_y_desc(ActorDraw *a, uint8_t n) {
+    uint8_t i, j;
+    for (i = 1; i < n; i++) {
+        ActorDraw key = a[i];
+        j = i;
+        while (j > 0 && a[j - 1].foot_y < key.foot_y) {
+            a[j] = a[j - 1];
+            j--;
+        }
+        a[j] = key;
+    }
 }
 
 static void run_overworld(void) {
     int16_t lead_x = 120;
     int16_t lead_y = 128;
     uint8_t lead_dir = DIR_UP;
-    uint8_t lead_flip = 0;
     uint8_t lead_char = CHAR_KORNDY;
     uint8_t walk_ticks = 0;
     uint8_t npc_ticks = 0;
@@ -201,7 +308,7 @@ static void run_overworld(void) {
 
     DISPLAY_OFF;
     HIDE_WIN;
-    hide_all_sprites();
+    hide_sprites_from(0);
 
     map_burrowen_init();
     map_burrowen_upload_vram();
@@ -215,9 +322,8 @@ static void run_overworld(void) {
         int16_t dx = 0, dy = 0;
         int16_t cam_x, cam_y;
         uint8_t moved = 0;
-        uint8_t lead_frame, fol_idx;
-        uint8_t lead_tile, lead_pal, fol_tile, fol_pal;
-        uint8_t ph_frame, hh_frame;
+        uint8_t lead_frame, fol_idx, i, oam;
+        ActorDraw actors[4];
 
         keys = joypad();
 
@@ -227,12 +333,12 @@ static void run_overworld(void) {
             sfx_swap(lead_char == CHAR_PORKY);
         }
 
-        /* 2. Movement */
-        if (keys & J_LEFT)  { dx = -1; lead_dir = DIR_LEFT;  lead_flip = 1; }
-        else if (keys & J_RIGHT) { dx = 1; lead_dir = DIR_RIGHT; lead_flip = 0; }
+        /* 2. 4-Way Movement & Directional Facing */
+        if (keys & J_LEFT)       { dx = -1; lead_dir = DIR_LEFT; }
+        else if (keys & J_RIGHT) { dx =  1; lead_dir = DIR_RIGHT; }
 
-        if (keys & J_UP)    { dy = -1; lead_dir = DIR_UP; }
-        else if (keys & J_DOWN)  { dy = 1; lead_dir = DIR_DOWN; }
+        if (keys & J_UP)         { dy = -1; if (dx == 0) lead_dir = DIR_UP; }
+        else if (keys & J_DOWN)  { dy =  1; if (dx == 0) lead_dir = DIR_DOWN; }
 
         if (dx != 0 && can_move_to(lead_x + dx, lead_y)) {
             lead_x += dx;
@@ -246,7 +352,7 @@ static void run_overworld(void) {
         if (moved) {
             walk_ticks++;
             lead_frame = (walk_ticks >> 3) & 1;
-            push_trail(lead_x, lead_y, lead_flip, lead_frame);
+            push_trail(lead_x, lead_y, lead_dir, lead_frame);
         } else {
             lead_frame = 0;
         }
@@ -287,49 +393,76 @@ static void run_overworld(void) {
         if (cam_y < 0) cam_y = 0;
         if (cam_y > 112) cam_y = 112;
 
-        /* 6. Compute sprite frames */
-        fol_idx = (uint8_t)((trail_head + 1) & (TRAIL_LEN - 1));
-        if (lead_char == CHAR_KORNDY) {
-            lead_tile = lead_frame ? SPR_KORNDY_F1 : SPR_KORNDY_F0;
-            lead_pal  = OPAL_KORNDY;
-            fol_tile  = trail[fol_idx].frame ? SPR_PORKY_F1 : SPR_PORKY_F0;
-            fol_pal   = OPAL_PORKY;
-        } else {
-            lead_tile = lead_frame ? SPR_PORKY_F1 : SPR_PORKY_F0;
-            lead_pal  = OPAL_PORKY;
-            fol_tile  = trail[fol_idx].frame ? SPR_KORNDY_F1 : SPR_KORNDY_F0;
-            fol_pal   = OPAL_KORNDY;
-        }
-
+        /* 6. Assemble all 4 actors and Y-sort by foot_y descending (CGB OAM 0 = front) */
+        fol_idx = (uint8_t)(trail_head + 1);
+        if (fol_idx >= TRAIL_LEN) fol_idx = 0;
         npc_ticks++;
-        ph_frame = (npc_ticks & 0x40) ? SPR_PILLOWHEAD_F1 : SPR_PILLOWHEAD_F0;
-        hh_frame = (npc_ticks & 0x20) ? SPR_HEDGEHOG_F1   : SPR_HEDGEHOG_F0;
+
+        actors[0].kind   = (lead_char == CHAR_KORNDY) ? ACTOR_KORNDY : ACTOR_PORKY;
+        actors[0].sx     = lead_x - cam_x;
+        actors[0].sy     = lead_y - cam_y;
+        actors[0].foot_y = lead_y + 15;
+        actors[0].dir    = lead_dir;
+        actors[0].frame  = lead_frame;
+
+        actors[1].kind   = (lead_char == CHAR_KORNDY) ? ACTOR_PORKY : ACTOR_KORNDY;
+        actors[1].sx     = trail[fol_idx].x - cam_x;
+        actors[1].sy     = trail[fol_idx].y - cam_y;
+        actors[1].foot_y = trail[fol_idx].y + 15;
+        actors[1].dir    = trail[fol_idx].dir;
+        actors[1].frame  = moved ? trail[fol_idx].frame : 0;
+
+        actors[2].kind   = ACTOR_PILLOWHEAD;
+        actors[2].sx     = PILLOWHEAD_X - cam_x;
+        actors[2].sy     = PILLOWHEAD_Y - cam_y;
+        actors[2].foot_y = PILLOWHEAD_Y + 15;
+        actors[2].dir    = DIR_DOWN;
+        actors[2].frame  = (npc_ticks & 0x40) ? 1 : 0;
+
+        actors[3].kind   = ACTOR_HEDGEHOG;
+        actors[3].sx     = HEDGEHOG_X - cam_x;
+        actors[3].sy     = HEDGEHOG_Y - cam_y;
+        actors[3].foot_y = HEDGEHOG_Y + 14;
+        actors[3].dir    = DIR_DOWN;
+        actors[3].frame  = (npc_ticks & 0x20) ? 1 : 0;
+
+        sort_actors_by_foot_y_desc(actors, 4);
 
         /* 7. VSync & Hardware Update */
         vsync();
         move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 
-        /* Draw Lead (OAM 0..3), Follower (OAM 4..7), Pillowhead (8..11), Hedgehog (12..15) */
-        draw_16x16_sprite(0,  lead_tile, lead_pal,
-                          lead_x - cam_x, lead_y - cam_y, lead_flip);
-        draw_16x16_sprite(4,  fol_tile,  fol_pal,
-                          trail[fol_idx].x - cam_x, trail[fol_idx].y - cam_y,
-                          trail[fol_idx].flip_x);
-        draw_16x16_sprite(8,  ph_frame,  OPAL_PILLOWHEAD,
-                          PILLOWHEAD_X - cam_x, PILLOWHEAD_Y - cam_y, 0);
-        draw_16x16_sprite(12, hh_frame,  OPAL_HEDGEHOG,
-                          HEDGEHOG_X - cam_x, HEDGEHOG_Y - cam_y, 0);
+        oam = 0;
+        for (i = 0; i < 4; i++) {
+            switch (actors[i].kind) {
+                case ACTOR_KORNDY:
+                    oam = draw_korndy(oam, actors[i].sx, actors[i].sy,
+                                      actors[i].dir, actors[i].frame);
+                    break;
+                case ACTOR_PORKY:
+                    oam = draw_porky(oam, actors[i].sx, actors[i].sy,
+                                     actors[i].dir, actors[i].frame);
+                    break;
+                case ACTOR_PILLOWHEAD:
+                    oam = draw_16x16_npc(oam,
+                        (uint8_t)(SPR_PILLOWHEAD_BASE + actors[i].frame * 4),
+                        OPAL_PILLOWHEAD, actors[i].sx, actors[i].sy);
+                    break;
+                case ACTOR_HEDGEHOG:
+                    oam = draw_16x16_npc(oam,
+                        (uint8_t)(SPR_HEDGEHOG_BASE + actors[i].frame * 4),
+                        OPAL_HEDGEHOG, actors[i].sx, actors[i].sy);
+                    break;
+            }
+        }
+        hide_sprites_from(oam);
     }
 }
 
 void main(void) {
     DISPLAY_OFF;
     sound_init();
-
-    set_bkg_palette(0, 8, bg_palettes);
-    set_sprite_palette(0, 4, spr_palettes);
-    set_bkg_data(0, BG_TILE_COUNT, bg_tiles);
-    set_sprite_data(0, SPR_TILE_COUNT, spr_tiles);
+    tiles_load_all_vram();
     SPRITES_8x8;
 
     run_title_screen();
