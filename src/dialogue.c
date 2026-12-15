@@ -254,6 +254,18 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
         case INTERACT_BED:
             run_dialogue(dlg_bed, 1);
             break;
+        case INTERACT_EMPTY_CRATE:
+            run_dialogue(dlg_empty_crate, 1);
+            break;
+        case INTERACT_RIFT_PATCH:
+            run_dialogue(dlg_rift_patch, 1);
+            break;
+        case INTERACT_BRIDGE_SIGN:
+            run_dialogue(dlg_bridge_sign, 1);
+            break;
+        case INTERACT_BRAMBLOS_SIGN:
+            run_dialogue(dlg_bramblos_sign, 1);
+            break;
         default:
             break;
     }

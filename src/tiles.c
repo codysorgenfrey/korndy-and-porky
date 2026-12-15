@@ -56,11 +56,11 @@ void tiles_load_vram_data(void) {
     set_sprite_data(SPR_PORKY_BASE,      54, porky_tiles);
     set_sprite_data(SPR_PILLOWHEAD_BASE, 16, npcs_tiles);
 
-    /* VRAM Bank 1: Milestone 2 Overworld Sprites (0x8000) + Portraits (0x9000) */
+    /* VRAM Bank 1: Overworld Sprites (0x8000) + Portraits (0x9000) */
     VBK_REG = VBK_BANK_1;
     set_sprite_data(SPR1_FLUFFY_BASE,    18, fluffy_spr_tiles);
     set_sprite_data(SPR1_PASTERICK_BASE, 18, market_npcs_tiles);
-    set_sprite_data(SPR1_DISG_TAXI,       5, disguises_tiles);
+    set_sprite_data(SPR1_DISG_TAXI,       9, disguises_tiles);
     set_bkg_data(0, PORTRAIT_TILE_COUNT, portraits_tiles);
     VBK_REG = VBK_BANK_0;
 }

@@ -105,7 +105,23 @@
 #define TILE_PASTE_CRATE    138
 #define TILE_PASTE_MAILBOX  139
 
-#define BG_TILE_COUNT       140
+/* Milestone 3: Baseline Rift, Overturned Booth & Burrowen Bridge (VRAM Bank 0: 140..153) */
+#define TILE_RIFT_L         140
+#define TILE_RIFT_M         141
+#define TILE_RIFT_R         142
+#define TILE_RIFT_PATCH     143
+#define TILE_WRECK_TL       144
+#define TILE_WRECK_TM       145
+#define TILE_WRECK_TR       146
+#define TILE_WRECK_BL       147
+#define TILE_WRECK_BM       148
+#define TILE_WRECK_BR       149
+#define TILE_EMPTY_CRATE    150
+#define TILE_BRIDGE_PLANK   151
+#define TILE_BRIDGE_RAIL_L  152
+#define TILE_BRIDGE_RAIL_R  153
+
+#define BG_TILE_COUNT       154
 
 /* Sprite VRAM Bank 0 Layout (0..109 = 110 tiles) */
 #define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */
@@ -122,6 +138,10 @@
 #define SPR1_DISG_DUCK_S    56   /*  1 tile: 8x8 Orange Duck Beak (side) */
 #define SPR1_DISG_PENCIL    57   /*  1 tile: 8x8 Giant Pink Pencil Eraser */
 #define SPR1_DISG_BANANA    58   /*  1 tile: 8x8 Banana Peel + Sticker */
+#define SPR1_PORKER         59   /*  1 tile: 8x8 Glistening Bacon Sandwich ("Porker") */
+#define SPR1_BOOTH_L        60   /*  1 tile: 8x8 Carried PASTE Booth Left */
+#define SPR1_BOOTH_M        61   /*  1 tile: 8x8 Carried PASTE Booth Mid */
+#define SPR1_BOOTH_R        62   /*  1 tile: 8x8 Carried PASTE Booth Right */
 
 /* Portrait VRAM Layout (VRAM Bank 1: 0..79 = 5 x 16 tiles) */
 #define PORTRAIT_TILE_COUNT 80

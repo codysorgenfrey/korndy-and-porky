@@ -12,6 +12,7 @@
 #include "conv_hedgehog.h"
 #include "conv_fluffy.h"
 #include "conv_pasterick.h"
+#include "conv_porky_front.h"
 #include "tiles.h"
 #include "map_burrowen.h"
 #include "sound.h"
@@ -156,6 +157,8 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
         set_bkg_data(NPC_TILE_BASE, 49, conv_fluffy_tiles);
     } else if (npc_id == CONV_NPC_PASTERICK) {
         set_bkg_data(NPC_TILE_BASE, 49, conv_pasterick_tiles);
+    } else if (npc_id == CONV_NPC_PORKY) {
+        set_bkg_data(NPC_TILE_BASE, 49, conv_porky_front_tiles);
     } else {
         set_bkg_data(NPC_TILE_BASE, 49, conv_pillowhead_tiles);
     }

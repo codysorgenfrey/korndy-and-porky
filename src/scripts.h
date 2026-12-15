@@ -54,6 +54,27 @@ extern const DialoguePage dlg_stall_brew[1];
 extern const DialoguePage dlg_stall_knits[1];
 extern const DialoguePage dlg_stall_jam[1];
 extern const DialoguePage dlg_stall_corn[1];
-extern const DialoguePage dlg_pasterick_booth[7];
+extern const DialoguePage dlg_pasterick_booth[6];
+
+/* Scene 4: The Baseline(TM) Rift & Mr. Porky Joins */
+extern const DialoguePage dlg_rift_tear[3];
+extern const DialoguePage dlg_porky_joins[5];
+
+/* Scene 5: PASTE(TM) Clean-Up, TV Confiscation & Organic Deadlift Tutorial */
+extern const DialoguePage dlg_cleanup_chaos[4];
+extern const DialoguePage dlg_pillowhead_tv_gone[4];
+extern const DialoguePage dlg_rollout_schedule[4];
+extern const DialoguePage dlg_booth_too_heavy[2];
+extern const DialoguePage dlg_booth_deadlift[2];
+extern const DialoguePage dlg_booth_cleared[1];
+extern const DialoguePage dlg_empty_crate[1];
+extern const DialoguePage dlg_rift_patch[1];
+
+/* Scene 6: Burrowen Bridge & Fluffy's Bridge Charge */
+extern const DialoguePage dlg_bridge_sign[1];
+extern const DialoguePage dlg_bramblos_sign[1];
+extern const DialoguePage dlg_fluffy_bridge_intro[4];
+extern const DialoguePage dlg_fluffy_boss_ko[3];
+extern const DialoguePage dlg_fluffy_victory[5];
 
 #endif

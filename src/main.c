@@ -7,11 +7,7 @@
 #include "scripts.h"
 #include "conv_view.h"
 #include "sound.h"
-
-#define DIR_DOWN   0
-#define DIR_UP     1
-#define DIR_LEFT   2
-#define DIR_RIGHT  3
+#include "boss_fluffy.h"
 
 #define TRAIL_LEN  20
 
@@ -43,301 +39,8 @@ typedef struct {
 
 static TrailNode trail[TRAIL_LEN];
 static uint8_t trail_head = 0;
-
-static uint8_t dir_to_frame_index(uint8_t dir, uint8_t step) {
-    if (dir == DIR_DOWN) return step ? 1 : 0;
-    if (dir == DIR_UP)   return step ? 3 : 2;
-    return step ? 5 : 4;
-}
-
-static uint8_t draw_16x16_npc(uint8_t oam, uint8_t base_tile, uint8_t prop,
-                              int16_t sx, int16_t sy) {
-    if (sx < -16 || sx >= 168 || sy < -16 || sy >= 152) {
-        return oam;
-    }
-    set_sprite_tile(oam + 0, base_tile + 0);
-    set_sprite_tile(oam + 1, base_tile + 1);
-    set_sprite_tile(oam + 2, base_tile + 2);
-    set_sprite_tile(oam + 3, base_tile + 3);
-    set_sprite_prop(oam + 0, prop);
-    set_sprite_prop(oam + 1, prop);
-    set_sprite_prop(oam + 2, prop);
-    set_sprite_prop(oam + 3, prop);
-    move_sprite(oam + 0, (uint8_t)(sx + 8),  (uint8_t)(sy + 16));
-    move_sprite(oam + 1, (uint8_t)(sx + 16), (uint8_t)(sy + 16));
-    move_sprite(oam + 2, (uint8_t)(sx + 8),  (uint8_t)(sy + 24));
-    move_sprite(oam + 3, (uint8_t)(sx + 16), (uint8_t)(sy + 24));
-    return (uint8_t)(oam + 4);
-}
-
-/* 24x24 Fluffy (Bengal Tiger in Black Tactical Vest, VRAM Bank 1) */
-static uint8_t draw_fluffy(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame) {
-    uint8_t base = (uint8_t)(SPR1_FLUFFY_BASE + frame * 9);
-    uint8_t r, c;
-    if (sx < -24 || sx >= 168 || sy < -24 || sy >= 152) {
-        return oam;
-    }
-    for (r = 0; r < 3; r++) {
-        for (c = 0; c < 3; c++) {
-            uint8_t pal = (r == 1 && c == 1) ? OPAL_KORNDY_SHOES : OPAL_EXTRA;
-            set_sprite_tile(oam, (uint8_t)(base + r * 3 + c));
-            set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | pal));
-            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16 + r * 8));
-            oam++;
-        }
-    }
-    return oam;
-}
-
-/* 24x24 Pasterick (Spiky Hedgehog Mullet + Charcoal Suit + PASTE Jar, VRAM Bank 1) */
-static uint8_t draw_pasterick(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame) {
-    uint8_t base = (uint8_t)(SPR1_PASTERICK_BASE + frame * 9);
-    uint8_t r, c;
-    if (sx < -24 || sx >= 168 || sy < -24 || sy >= 152) {
-        return oam;
-    }
-    for (r = 0; r < 3; r++) {
-        uint8_t pal = (r < 2) ? OPAL_HEDGEHOG : OPAL_KORNDY_SHOES;
-        uint8_t prop = (uint8_t)(OAM_BANK1 | pal);
-        for (c = 0; c < 3; c++) {
-            set_sprite_tile(oam, (uint8_t)(base + r * 3 + c));
-            set_sprite_prop(oam, prop);
-            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16 + r * 8));
-            oam++;
-        }
-    }
-    return oam;
-}
-
-/* 8x8 Collectible Disguise Ground Prop (VRAM Bank 1) */
-static uint8_t draw_ground_prop(uint8_t oam, uint8_t tile, uint8_t pal,
-                                int16_t sx, int16_t sy, uint8_t bob) {
-    if (sx < -8 || sx >= 168 || sy < -8 || sy >= 152) {
-        return oam;
-    }
-    set_sprite_tile(oam, tile);
-    set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | pal));
-    move_sprite(oam, (uint8_t)(sx + 8), (uint8_t)(sy + 16 - bob));
-    return (uint8_t)(oam + 1);
-}
-
-/*
- * Dual-palette 16x24 Korndy (2x3 tiles + 8x8 sneaker + optional 8x8 disguise = 7-8 OAMs)
- */
-static uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
-                           uint8_t step, uint8_t active_disguise) {
-    uint8_t flip_x = (dir == DIR_LEFT) ? 1 : 0;
-    uint8_t fidx = dir_to_frame_index(dir, step);
-    uint8_t base = (uint8_t)(SPR_KORNDY_BASE + fidx * 6);
-    uint8_t shoe_tile, r, c;
-    uint8_t p_shoe;
-    int16_t ky = sy - 8;
-
-    if (sx < -16 || sx >= 168 || ky < -24 || ky >= 152) {
-        return oam;
-    }
-
-    /* 0. Active Disguise 8x8 OAM Overlay (emitted FIRST for top OAM priority!) */
-    if (active_disguise != DISGUISE_NONE &&
-        !(active_disguise == DISGUISE_DUCK && dir == DIR_UP)) {
-        uint8_t dtile = SPR1_DISG_TAXI;
-        uint8_t dprop = (uint8_t)(OAM_BANK1 | OPAL_KORNDY_BODY);
-        int16_t dx = sx + 12;
-        int16_t dy = ky + 13;
-
-        if (active_disguise == DISGUISE_DUCK) {
-            dprop = (uint8_t)(OAM_BANK1 | OPAL_EXTRA);
-            if (dir == DIR_LEFT) {
-                dtile = SPR1_DISG_DUCK_S;
-                dprop |= S_FLIPX;
-                dx = sx + 7;
-                dy = ky + 24;
-            } else if (dir == DIR_RIGHT) {
-                dtile = SPR1_DISG_DUCK_S;
-                dx = sx + 17;
-                dy = ky + 24;
-            } else {
-                dtile = SPR1_DISG_DUCK_F;
-                dx = sx + 12;
-                dy = ky + 25;
-            }
-        } else if (active_disguise == DISGUISE_PENCIL) {
-            dtile = SPR1_DISG_PENCIL;
-            dprop = (uint8_t)(OAM_BANK1 | OPAL_PORKY_SKIN);
-        } else if (active_disguise == DISGUISE_BANANA) {
-            dtile = SPR1_DISG_BANANA;
-            dprop = (uint8_t)(OAM_BANK1 | OPAL_KORNDY_BODY);
-            if (flip_x) dprop |= S_FLIPX;
-        }
-        set_sprite_tile(oam, dtile);
-        set_sprite_prop(oam, dprop);
-        move_sprite(oam, (uint8_t)dx, (uint8_t)dy);
-        oam++;
-    }
-
-    if (dir == DIR_LEFT || dir == DIR_RIGHT) {
-        shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 2));
-    } else {
-        shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 0));
-    }
-
-    p_shoe = flip_x ? (uint8_t)(S_FLIPX | OPAL_KORNDY_SHOES) : OPAL_KORNDY_SHOES;
-
-    /* 1. White sneakers overlay (centered on Row 2 at sx+4, ky+16) */
-    set_sprite_tile(oam, shoe_tile);
-    set_sprite_prop(oam, p_shoe);
-    move_sprite(oam, (uint8_t)(sx + 12), (uint8_t)(ky + 32));
-    oam++;
-
-    /* 2. 16x24 Korndy: Row 0 corn tip, Row 1 peach face & hair, Row 2 corn suit */
-    for (r = 0; r < 3; r++) {
-        uint8_t pal = (r == 1) ? OPAL_KORNDY_HEAD : OPAL_KORNDY_BODY;
-        uint8_t prop = flip_x ? (uint8_t)(S_FLIPX | pal) : pal;
-        for (c = 0; c < 2; c++) {
-            uint8_t src_c = flip_x ? (uint8_t)(1 - c) : c;
-            set_sprite_tile(oam, (uint8_t)(base + r * 2 + src_c));
-            set_sprite_prop(oam, prop);
-            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(ky + 16 + r * 8));
-            oam++;
-        }
-    }
-    return oam;
-}
-
-/*
- * Dual-palette 24x24 Mr. Porky (3x3 tiles = 9 OAMs):
- * - Aligned to logical 16x16 foot box via (sx - 4, sy - 8)
- * - Rows 0 & 1: OPAL_PORKY_SKIN (2-tone muscular pink)
- * - Row 2:      OPAL_PORKY_PANTS (dark olive cargo joggers & hooves)
- */
-static uint8_t draw_porky(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir, uint8_t step) {
-    uint8_t flip_x = (dir == DIR_LEFT) ? 1 : 0;
-    uint8_t fidx = dir_to_frame_index(dir, step);
-    uint8_t base = (uint8_t)(SPR_PORKY_BASE + fidx * 9);
-    uint8_t r, c;
-    int16_t px = sx - 4;
-    int16_t py = sy - 8;
-
-    if (px < -24 || px >= 168 || py < -24 || py >= 152) {
-        return oam;
-    }
-
-    for (r = 0; r < 3; r++) {
-        uint8_t pal = (r < 2) ? OPAL_PORKY_SKIN : OPAL_PORKY_PANTS;
-        uint8_t prop = flip_x ? (uint8_t)(S_FLIPX | pal) : pal;
-        for (c = 0; c < 3; c++) {
-            uint8_t src_c = flip_x ? (uint8_t)(2 - c) : c;
-            set_sprite_tile(oam, (uint8_t)(base + r * 3 + src_c));
-            set_sprite_prop(oam, prop);
-            move_sprite(oam, (uint8_t)(px + 8 + c * 8), (uint8_t)(py + 16 + r * 8));
-            oam++;
-        }
-    }
-    return oam;
-}
-
-static void hide_sprites_from(uint8_t start_oam) {
-    uint8_t i;
-    for (i = start_oam; i < 40; i++) {
-        move_sprite(i, 0, 0);
-    }
-}
-
-static void bkg_print(uint8_t x, uint8_t y, const char *s, uint8_t pal) {
-    while (*s && x < 20) {
-        VBK_REG = VBK_TILES;
-        set_bkg_tile_xy(x, y, char_to_tile(*s));
-        VBK_REG = VBK_ATTRIBUTES;
-        set_bkg_tile_xy(x, y, pal);
-        x++;
-        s++;
-    }
-    VBK_REG = VBK_TILES;
-}
-
-static void run_title_screen(void) {
-    uint8_t x, y, tick = 0;
-    uint8_t keys, prev_keys;
-
-    DISPLAY_OFF;
-    HIDE_WIN;
-    hide_sprites_from(0);
-    move_bkg(0, 0);
-
-    /* Clear visible 20x18 screen with midnight title palette */
-    for (y = 0; y < 18; y++) {
-        for (x = 0; x < 20; x++) {
-            VBK_REG = VBK_TILES;
-            set_bkg_tile_xy(x, y, TILE_SPACE);
-            VBK_REG = VBK_ATTRIBUTES;
-            set_bkg_tile_xy(x, y, PAL_TITLE);
-        }
-    }
-
-    /* Decorative top and bottom accent stripes */
-    for (x = 0; x < 20; x++) {
-        VBK_REG = VBK_TILES;
-        set_bkg_tile_xy(x, 1, TILE_ACCENT);
-        set_bkg_tile_xy(x, 16, TILE_ACCENT);
-        VBK_REG = VBK_ATTRIBUTES;
-        set_bkg_tile_xy(x, 1, PAL_TITLE);
-        set_bkg_tile_xy(x, 16, PAL_TITLE);
-    }
-
-    /* Twinkling stars */
-    VBK_REG = VBK_TILES;
-    set_bkg_tile_xy(2, 3, TILE_STAR);
-    set_bkg_tile_xy(17, 3, TILE_STAR);
-    set_bkg_tile_xy(3, 10, TILE_STAR);
-    set_bkg_tile_xy(16, 10, TILE_STAR);
-
-    /* Title text */
-    bkg_print(1, 3, "KORNDY & MR. PORKY", PAL_TITLE);
-    bkg_print(3, 5, "STICK TOGETHER",     PAL_TITLE);
-    bkg_print(4, 7, "- BURROWEN -",       PAL_TITLE);
-
-    SHOW_BKG;
-    SHOW_SPRITES;
-    DISPLAY_ON;
-
-    prev_keys = joypad();
-    while (1) {
-        uint8_t f, oam;
-        vsync();
-        tick++;
-
-        /* Animated duo showcase: 16x16 Korndy & towering 24x24 Mr. Porky */
-        f = (tick >> 4) & 1;
-        oam = 0;
-        oam = draw_korndy(oam, 58, 78, DIR_DOWN, f, DISGUISE_NONE);
-        oam = draw_porky(oam,  88, 78, DIR_DOWN, (uint8_t)(1 - f));
-        hide_sprites_from(oam);
-
-        /* Blinking PRESS START prompt */
-        if ((tick & 0x1F) == 0) {
-            if (tick & 0x20) {
-                bkg_print(4, 13, "           ", PAL_TITLE);
-            } else {
-                bkg_print(4, 13, "PRESS START", PAL_TITLE);
-            }
-        }
-
-        keys = joypad();
-        if (((keys & (J_START | J_A)) != 0) && ((prev_keys & (J_START | J_A)) == 0)) {
-            sfx_start();
-            bkg_print(4, 13, "PRESS START", PAL_TITLE);
-            for (y = 0; y < 20; y++) {
-                vsync();
-            }
-            break;
-        }
-        prev_keys = keys;
-    }
-
-    while (joypad() & (J_START | J_A)) {
-        vsync();
-    }
-}
+static uint8_t cur_rift_state = RIFT_NONE;
+static uint8_t cur_boss_done  = 0;
 
 static uint8_t can_move_to(int16_t nx, int16_t ny) {
     /* 10x8 foot hitbox inside logical 16x16 character base */
@@ -379,50 +82,6 @@ static void sort_actors_by_foot_y_desc(ActorDraw *a, uint8_t n) {
         }
         a[j] = key;
     }
-}
-
-/* Temporary 4-color flash palettes for comedic half-second cuts */
-static const palette_color_t pal_sepia_pop[4] = {
-    RGB(31, 24, 14), RGB(29, 14, 6), RGB(18, 5, 3), RGB(5, 1, 1),
-};
-
-static const palette_color_t pal_metal_rage[4] = {
-    RGB(28, 3, 3), RGB(18, 1, 1), RGB(8, 0, 0), RGB(0, 0, 0),
-};
-
-static void fx_flash_shake(const palette_color_t *pal4, uint8_t frames,
-                           int16_t cam_x, int16_t cam_y) {
-    uint8_t i, p;
-    static const int8_t shake_x[4] = { -3, 3, -2, 2 };
-    static const int8_t shake_y[4] = {  2, -2, -3, 3 };
-
-    vsync();
-    for (p = 0; p < 8; p++) {
-        set_bkg_palette(p, 1, pal4);
-        set_sprite_palette(p, 1, pal4);
-    }
-
-    for (i = 0; i < frames; i++) {
-        vsync();
-        move_bkg((uint8_t)(cam_x + shake_x[i & 3]),
-                 (uint8_t)(cam_y + shake_y[i & 3]));
-    }
-
-    vsync();
-    set_bkg_palette(0, 8, bg_palettes);
-    set_sprite_palette(0, 8, spr_palettes);
-    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
-}
-
-static void fx_tremor(uint8_t frames, int16_t cam_x, int16_t cam_y) {
-    uint8_t i;
-    static const int8_t shake[4] = { -2, 2, -1, 1 };
-    for (i = 0; i < frames; i++) {
-        vsync();
-        move_bkg((uint8_t)(cam_x + shake[i & 3]), (uint8_t)cam_y);
-    }
-    vsync();
-    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 }
 
 static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
@@ -485,39 +144,51 @@ static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
         actors[count].frame  = (npc_ticks & 0x40) ? 1 : 0;
         count++;
 
-        /* Pasterick behind his PASTE(TM) Demo Booth */
-        actors[count].kind   = ACTOR_PASTERICK;
-        actors[count].sx     = PASTERICK_X - cam_x;
-        actors[count].sy     = PASTERICK_Y - cam_y;
-        actors[count].foot_y = PASTERICK_Y + 23;
-        actors[count].dir    = DIR_DOWN;
-        actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
-        count++;
+        if (cur_rift_state == RIFT_NONE) {
+            /* Pasterick behind his PASTE(TM) Demo Booth */
+            actors[count].kind   = ACTOR_PASTERICK;
+            actors[count].sx     = PASTERICK_X - cam_x;
+            actors[count].sy     = PASTERICK_Y - cam_y;
+            actors[count].foot_y = PASTERICK_Y + 23;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
+            count++;
 
-        /* 3 PASTE(TM) Show-Don't-Tell Townies */
-        actors[count].kind   = ACTOR_TOWNIE1;
-        actors[count].sx     = TOWNIE1_X - cam_x;
-        actors[count].sy     = TOWNIE1_Y - cam_y;
-        actors[count].foot_y = TOWNIE1_Y + 15;
-        actors[count].dir    = DIR_DOWN;
-        actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
-        count++;
+            /* 3 PASTE(TM) Show-Don't-Tell Townies */
+            actors[count].kind   = ACTOR_TOWNIE1;
+            actors[count].sx     = TOWNIE1_X - cam_x;
+            actors[count].sy     = TOWNIE1_Y - cam_y;
+            actors[count].foot_y = TOWNIE1_Y + 15;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
+            count++;
 
-        actors[count].kind   = ACTOR_TOWNIE2;
-        actors[count].sx     = TOWNIE2_X - cam_x;
-        actors[count].sy     = TOWNIE2_Y - cam_y;
-        actors[count].foot_y = TOWNIE2_Y + 15;
-        actors[count].dir    = DIR_DOWN;
-        actors[count].frame  = (npc_ticks & 0x40) ? 1 : 0;
-        count++;
+            actors[count].kind   = ACTOR_TOWNIE2;
+            actors[count].sx     = TOWNIE2_X - cam_x;
+            actors[count].sy     = TOWNIE2_Y - cam_y;
+            actors[count].foot_y = TOWNIE2_Y + 15;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (npc_ticks & 0x40) ? 1 : 0;
+            count++;
 
-        actors[count].kind   = ACTOR_TOWNIE3;
-        actors[count].sx     = TOWNIE3_X - cam_x;
-        actors[count].sy     = TOWNIE3_Y - cam_y;
-        actors[count].foot_y = TOWNIE3_Y + 15;
-        actors[count].dir    = DIR_DOWN;
-        actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
-        count++;
+            actors[count].kind   = ACTOR_TOWNIE3;
+            actors[count].sx     = TOWNIE3_X - cam_x;
+            actors[count].sy     = TOWNIE3_Y - cam_y;
+            actors[count].foot_y = TOWNIE3_Y + 15;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
+            count++;
+        }
+    } else if (map_current() == MAP_BRIDGE) {
+        if (!cur_boss_done) {
+            actors[count].kind   = ACTOR_FLUFFY;
+            actors[count].sx     = 116 - cam_x;
+            actors[count].sy     = 84 - cam_y;
+            actors[count].foot_y = 84 + 23;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
+            count++;
+        }
     } else {
         actors[count].kind   = ACTOR_PILLOWHEAD;
         actors[count].sx     = PILLOWHEAD_X - cam_x;
@@ -653,6 +324,7 @@ static void run_overworld(void) {
     uint8_t fluffy_met = 0;
     uint8_t fluffy_cleared = 0;
     uint8_t active_disguise = DISGUISE_NONE;
+    uint8_t schedule_read = 0;
     uint8_t walk_ticks = 0;
     uint8_t npc_ticks = 0;
     uint8_t keys, prev_keys = 0;
@@ -662,7 +334,10 @@ static void run_overworld(void) {
     HIDE_WIN;
     hide_sprites_from(0);
 
+    cur_rift_state = RIFT_NONE;
+    cur_boss_done  = 0;
     map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
+    map_set_m3_state(cur_rift_state, cur_boss_done);
     map_load(MAP_BUNGALOW);
     init_trail(lead_x, lead_y);
 
@@ -733,7 +408,7 @@ static void run_overworld(void) {
                                  active_disguise, &cam_x, &cam_y);
                     /* 0.5s black-and-red heavy-metal rage flash + screen shake */
                     sfx_rage();
-                    fx_flash_shake(pal_metal_rage, 28, cam_x, cam_y);
+                    fx_flash_shake_banked(1, 28, cam_x, cam_y);
                     dialogue_show_pages(dlg_toestub, 2);
                     stubbed_toe = 1;
                 }
@@ -779,6 +454,69 @@ static void run_overworld(void) {
                 prev_keys = joypad();
                 continue;
             }
+            /* North Market Exit -> Burrowen Bridge (once Deadlift cleared!) */
+            if ((keys & J_UP) && lead_y < 10 && lead_x >= 104 && lead_x <= 144 &&
+                cur_rift_state == RIFT_CLEARED) {
+                switch_map(MAP_BRIDGE, 120, 212, DIR_UP, lead_char, npc_ticks,
+                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                prev_keys = joypad();
+                continue;
+            }
+        } else if (map_current() == MAP_BRIDGE) {
+            /* South Bridge Exit -> Return cleanly to Market */
+            if ((keys & J_DOWN) && lead_y >= 228 && lead_x >= 104 && lead_x <= 144) {
+                switch_map(MAP_MARKET, 120, 18, DIR_DOWN, lead_char, npc_ticks,
+                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                prev_keys = joypad();
+                continue;
+            }
+            /* Scene 6: Trigger Fluffy's Bridge Charge Mini-Boss! */
+            if (!cur_boss_done && lead_y <= 164) {
+                uint8_t won;
+                conv_view_run(lead_char, CONV_NPC_FLUFFY, active_disguise, CONV_NO_RUMBLE,
+                              dlg_fluffy_bridge_intro, 4, cam_x, cam_y);
+                won = boss_fluffy_run();
+                if (won) {
+                    cur_boss_done = 1;
+                    map_set_m3_state(cur_rift_state, cur_boss_done);
+                    conv_view_run(lead_char, CONV_NPC_FLUFFY, active_disguise, CONV_NO_RUMBLE,
+                                  dlg_fluffy_victory, 5, cam_x, cam_y);
+                    act1_complete_screen_run();
+                    /* Restore Burrowen Bridge so player can keep exploring! */
+                    map_load(MAP_BRIDGE);
+                    lead_x = 120; lead_y = 44; lead_dir = DIR_DOWN;
+                    init_trail(lead_x, lead_y);
+                    render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                                 npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                                 active_disguise, &cam_x, &cam_y);
+                    SHOW_BKG; SHOW_SPRITES;
+                    screen_fade_in_black(bg_palettes, 8, spr_palettes, 8);
+                } else {
+                    dialogue_show_pages(dlg_fluffy_boss_ko, 3);
+                    switch_map(MAP_MARKET, 56, 172, DIR_DOWN, lead_char, npc_ticks,
+                               porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                               &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                    sfx_heal();
+                }
+                prev_keys = joypad();
+                continue;
+            }
+            /* North Bramblos Archway -> Replay Act 1 Complete screen anytime */
+            if (cur_boss_done && (keys & J_UP) && lead_y <= 12) {
+                act1_complete_screen_run();
+                map_load(MAP_BRIDGE);
+                lead_x = 120; lead_y = 32; lead_dir = DIR_DOWN;
+                init_trail(lead_x, lead_y);
+                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                             active_disguise, &cam_x, &cam_y);
+                SHOW_BKG; SHOW_SPRITES;
+                screen_fade_in_black(bg_palettes, 8, spr_palettes, 8);
+                prev_keys = joypad();
+                continue;
+            }
         }
 
         /* 4. Interact with A button */
@@ -803,7 +541,7 @@ static void run_overworld(void) {
                 /* Scorched Microwave Flashback POP! Gag */
                 dialogue_show_pages(dlg_microwave_pre, 2);
                 sfx_pop();
-                fx_flash_shake(pal_sepia_pop, 30, cam_x, cam_y);
+                fx_flash_shake_banked(0, 30, cam_x, cam_y);
                 dialogue_show_pages(dlg_microwave_post, 1);
                 keys = joypad();
             } else if (target == INTERACT_FLUFFY) {
@@ -856,13 +594,72 @@ static void run_overworld(void) {
                 dialogue_show_pages(ep, 1);
                 keys = joypad();
             } else if (target == INTERACT_PASTERICK) {
-                /* Scene 3: Pasterick's PASTE(TM) Demo Booth Perspective View + Scene 4 Rumble! */
+                /* Scene 3 -> Scene 4: Pasterick's PASTE(TM) Demo Booth -> Baseline(TM) Rift & Mr. Porky Joins! */
                 conv_view_run(lead_char, CONV_NPC_PASTERICK, active_disguise, 5,
-                              dlg_pasterick_booth, 7, cam_x, cam_y);
+                              dlg_pasterick_booth, 6, cam_x, cam_y);
+
+                /* Tear open the Baseline(TM) Rift in Market Plaza! */
+                cur_rift_state = RIFT_OPEN;
+                map_set_m3_state(cur_rift_state, cur_boss_done);
+                map_load(MAP_MARKET);
+                if (lead_y < 80) lead_y = 82;
+                render_scene(lead_x, lead_y, DIR_UP, lead_char, 0, 0,
+                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                             active_disguise, &cam_x, &cam_y);
+                scene4_rift_fx_banked(cam_x, cam_y);
+                dialogue_show_pages(dlg_rift_tear, 3);
+
+                /* Mr. Porky bursts out & joins the party! Disguise lost in the blast! */
+                porky_joined = 1;
+                active_disguise = DISGUISE_NONE;
+                map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
+                init_trail(lead_x, lead_y);
+                conv_view_run(CHAR_KORNDY, CONV_NPC_PORKY, DISGUISE_NONE, CONV_NO_RUMBLE,
+                              dlg_porky_joins, 5, cam_x, cam_y);
+                sfx_heal();
+
+                /* Scene 5: PASTE(TM) Clean-Up Crew spackles Rift, confiscates TV, tips booth over Bridge exit! */
+                dialogue_show_pages(dlg_cleanup_chaos, 4);
+                screen_fade_out_black(bg_palettes, 8, spr_palettes, 8);
+                cur_rift_state = RIFT_BLOCKED;
+                map_set_m3_state(cur_rift_state, cur_boss_done);
+                map_load(MAP_MARKET);
+                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                             active_disguise, &cam_x, &cam_y);
+                screen_fade_in_black(bg_palettes, 8, spr_palettes, 8);
                 keys = joypad();
-            } else if (target == INTERACT_PILLOWHEAD && lead_char == CHAR_KORNDY) {
+            } else if (target == INTERACT_WRECK_BOOTH) {
+                /* Scene 5: Organic Deadlift Tutorial on Overturned PASTE(TM) Demo Booth */
+                if (cur_rift_state == RIFT_BLOCKED) {
+                    if (lead_char == CHAR_KORNDY) {
+                        sfx_bump();
+                        dialogue_show_pages(dlg_booth_too_heavy, 2);
+                    } else {
+                        dialogue_show_pages(dlg_booth_deadlift, 2);
+                        deadlift_anim_banked(cam_x, cam_y,
+                                             (uint8_t)(lead_x - cam_x),
+                                             (uint8_t)(lead_y - cam_y));
+                        cur_rift_state = RIFT_CLEARED;
+                        map_set_m3_state(cur_rift_state, cur_boss_done);
+                        map_load(MAP_MARKET);
+                        render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                                     active_disguise, &cam_x, &cam_y);
+                    }
+                } else {
+                    dialogue_show_pages(dlg_booth_cleared, 1);
+                }
+                keys = joypad();
+            } else if (target == INTERACT_PILLOWHEAD && (lead_char == CHAR_KORNDY || (map_current() == MAP_MARKET && cur_rift_state >= RIFT_BLOCKED && !schedule_read))) {
                 uint8_t in_market = (map_current() == MAP_MARKET);
-                if (in_market) {
+                if (in_market && cur_rift_state >= RIFT_BLOCKED && !schedule_read) {
+                    /* Scene 5: Confiscated TV & PASTE(TM) Regional Rollout Schedule! */
+                    conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
+                                  dlg_pillowhead_tv_gone, 4, cam_x, cam_y);
+                    dialogue_show_pages(dlg_rollout_schedule, 4);
+                    schedule_read = 1;
+                } else if (in_market) {
                     /* Instant Pillowhead Couch-Teleport Gag in Farmers Market! */
                     conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
                                   dlg_market_pillowhead, 2, cam_x, cam_y);
@@ -909,7 +706,7 @@ static void run_overworld(void) {
                     map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
                     /* Megaphone Hook from the Burrowen Farmers Market! */
                     sfx_megaphone();
-                    fx_tremor(14, cam_x, cam_y);
+                    fx_tremor_banked(14, cam_x, cam_y);
                     dialogue_show_pages(dlg_megaphone, 5);
                 }
                 keys = joypad();
@@ -936,6 +733,6 @@ void main(void) {
     tiles_load_all_vram();
     SPRITES_8x8;
 
-    run_title_screen();
+    title_screen_run_banked();
     run_overworld();
 }

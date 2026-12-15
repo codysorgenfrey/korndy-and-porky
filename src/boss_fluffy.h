@@ -1,0 +1,34 @@
+#ifndef BOSS_FLUFFY_H
+#define BOSS_FLUFFY_H
+
+#include <gb/gb.h>
+#include <stdint.h>
+
+#define DIR_DOWN   0
+#define DIR_UP     1
+#define DIR_LEFT   2
+#define DIR_RIGHT  3
+
+/* Bank 6: Pure-OAM overworld sprite helpers */
+uint8_t draw_16x16_npc(uint8_t oam, uint8_t base_tile, uint8_t prop,
+                       int16_t sx, int16_t sy) BANKED;
+uint8_t draw_fluffy(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame) BANKED;
+uint8_t draw_pasterick(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame) BANKED;
+uint8_t draw_ground_prop(uint8_t oam, uint8_t tile, uint8_t pal,
+                         int16_t sx, int16_t sy, uint8_t bob) BANKED;
+uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
+                    uint8_t step, uint8_t active_disguise) BANKED;
+uint8_t draw_porky(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir, uint8_t step) BANKED;
+void hide_sprites_from(uint8_t start_oam) BANKED;
+
+/* Bank 6: Title Screen, FX, Fluffy's Bridge Charge Mini-Boss & Act 1 Complete Screen */
+void title_screen_run_banked(void) BANKED;
+void fx_flash_shake_banked(uint8_t is_metal, uint8_t frames,
+                           int16_t cam_x, int16_t cam_y) BANKED;
+void fx_tremor_banked(uint8_t frames, int16_t cam_x, int16_t cam_y) BANKED;
+void scene4_rift_fx_banked(int16_t cam_x, int16_t cam_y) BANKED;
+void deadlift_anim_banked(int16_t cam_x, int16_t cam_y, uint8_t porky_sx, uint8_t porky_sy) BANKED;
+uint8_t boss_fluffy_run(void) BANKED;
+void act1_complete_screen_run(void) BANKED;
+
+#endif

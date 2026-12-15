@@ -16,5 +16,10 @@ void sfx_megaphone(void) BANKED;
 void sfx_door(void) BANKED;
 void sfx_equip(void) BANKED;
 void sfx_rumble(void) BANKED;
+void sfx_rift(void) BANKED;
+void sfx_deadlift(void) BANKED;
+void sfx_toss(void) BANKED;
+void sfx_chomp(void) BANKED;
+void sfx_victory(void) BANKED;
 
 #endif

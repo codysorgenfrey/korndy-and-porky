@@ -7,8 +7,8 @@ GEN_DIR    = $(BUILD_DIR)/gen
 SRC_DIR    = src
 ROM        = $(BUILD_DIR)/stick-together.gbc
 
-# MBC5 Banked 128KB CGB-only ROM (-Wm-yt0x19 = MBC5, -Wm-yo8 = 8 ROM banks / 128KB, -Wm-yC = CGB-only)
-LCCFLAGS   = -Wa-l -Wl-m -Wl-j -Wm-yt0x19 -Wm-yo8 -Wm-yC -Wm-yn"STICKTOGETH"
+# MBC5 Banked 256KB CGB-only ROM (-Wm-yt0x19 = MBC5, -Wm-yo16 = 16 ROM banks / 256KB, -Wm-yC = CGB-only)
+LCCFLAGS   = -Wa-l -Wl-m -Wl-j -Wm-yt0x19 -Wm-yo16 -Wm-yC -Wm-yn"STICKTOGETH"
 CFLAGS     = -I$(SRC_DIR) -I$(GEN_DIR)
 P2A_FLAGS  = -map -tiles_only -keep_duplicate_tiles -noflip -keep_palette_order -no_palettes -max_palettes 1
 
@@ -28,6 +28,7 @@ CONV_SRCS  = $(GEN_DIR)/conv_stage.c \
              $(GEN_DIR)/conv_korndy_pencil.c \
              $(GEN_DIR)/conv_korndy_banana.c \
              $(GEN_DIR)/conv_porky_back.c \
+             $(GEN_DIR)/conv_porky_front.c \
              $(GEN_DIR)/conv_pillowhead.c \
              $(GEN_DIR)/conv_tv.c \
              $(GEN_DIR)/conv_hedgehog.c \
@@ -48,6 +49,7 @@ OBJS       = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS_B0)) \
              $(BUILD_DIR)/map_data.o \
              $(BUILD_DIR)/scripts.o \
              $(BUILD_DIR)/conv_meta.o \
+             $(BUILD_DIR)/boss_fluffy.o \
              $(patsubst $(GEN_DIR)/%.c,$(BUILD_DIR)/gen_%.o,$(GEN_SRCS)) \
              $(patsubst $(GEN_DIR)/%.c,$(BUILD_DIR)/gen_%.o,$(CONV_SRCS))
 
@@ -106,6 +108,9 @@ $(BUILD_DIR)/sound.o: $(SRC_DIR)/sound.c $(SRC_HDRS) | $(BUILD_DIR)
 
 $(BUILD_DIR)/conv_meta.o: $(SRC_DIR)/conv_meta.c $(SRC_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -Wf-bo5 -c -o $@ $<
+
+$(BUILD_DIR)/boss_fluffy.o: $(SRC_DIR)/boss_fluffy.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
+	$(LCC) $(CFLAGS) -Wf-bo6 -c -o $@ $<
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -c -o $@ $<

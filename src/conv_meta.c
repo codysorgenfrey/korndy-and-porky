@@ -44,6 +44,7 @@ void conv_draw_stage_banked(uint8_t lead_char, uint8_t npc_id,
     else if (npc_id == CONV_NPC_HEDGEHOG)  npc_attrs = conv_attr_hedgehog;
     else if (npc_id == CONV_NPC_FLUFFY)    npc_attrs = conv_attr_fluffy;
     else if (npc_id == CONV_NPC_PASTERICK) npc_attrs = conv_attr_pasterick;
+    else if (npc_id == CONV_NPC_PORKY)     npc_attrs = conv_attr_porky_front;
     else                                   npc_attrs = conv_attr_pillowhead;
 
     /* Fill upper stage (20x11) with bright warm-cream backdrop (VRAM Bank 1, Pal 1) */
@@ -107,6 +108,7 @@ void conv_fill_palettes_banked(uint8_t lead_char, uint8_t npc_id,
     else if (npc_id == CONV_NPC_HEDGEHOG)  npc_pals = conv_pal_hedgehog;
     else if (npc_id == CONV_NPC_FLUFFY)    npc_pals = conv_pal_fluffy;
     else if (npc_id == CONV_NPC_PASTERICK) npc_pals = conv_pal_pasterick;
+    else if (npc_id == CONV_NPC_PORKY)     npc_pals = conv_pal_porky_front;
     else                                   npc_pals = conv_pal_pillowhead;
     for (i = 0; i < 12; i++) {
         conv_pals[4 * 4 + i] = npc_pals[i];         /* Pal 4..6: NPC Front */
