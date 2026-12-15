@@ -476,7 +476,7 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
         if (t >= TILE_STALL_AWN_L && t <= TILE_STALL_CTR_R) {
             if (ty <= 10) return INTERACT_STALL_CORN;
             if (ty >= 20) return INTERACT_STALL_JAM;
-            return (tx < 16) ? INTERACT_STALL_BREAD : INTERACT_STALL_KNITS;
+            return (tx < 16) ? INTERACT_STALL_BREW : INTERACT_STALL_KNITS;
         }
         if ((t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) || t == TILE_COFFEE) {
             return INTERACT_PILLOWHEAD;

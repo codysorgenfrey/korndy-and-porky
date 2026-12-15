@@ -195,8 +195,8 @@ const DialoguePage dlg_paste_mailbox[1] = {
     { "MAILBOX", PORTRAIT_NONE, "FRESHLY COATED IN PASTE. ODDLY SMOOTH." },
 };
 
-const DialoguePage dlg_stall_bread[1] = {
-    { "BREAD STAND", PORTRAIT_NONE, "SOURDOUGH! THE STARTER IS OLDER THAN THE MAYOR." },
+const DialoguePage dlg_stall_brew[1] = {
+    { "BREWERY STAND", PORTRAIT_NONE, "MEXICAN CORN LAGER ON TAP! KORNDY FEELS CONFLICTED." },
 };
 
 const DialoguePage dlg_stall_knits[1] = {

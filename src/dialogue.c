@@ -227,8 +227,8 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
         case INTERACT_MAILBOX:
             run_dialogue(dlg_paste_mailbox, 1);
             break;
-        case INTERACT_STALL_BREAD:
-            run_dialogue(dlg_stall_bread, 1);
+        case INTERACT_STALL_BREW:
+            run_dialogue(dlg_stall_brew, 1);
             break;
         case INTERACT_STALL_KNITS:
             run_dialogue(dlg_stall_knits, 1);
