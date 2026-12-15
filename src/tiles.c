@@ -45,14 +45,16 @@ void tiles_load_all_vram(void) {
     set_bkg_palette(0, 8, bg_palettes);
     set_sprite_palette(0, 7, spr_palettes);
 
-    /* VRAM Bank 0: BG/Font/UI tiles + all Character & NPC Sprites */
+    SWITCH_ROM(1);
+
+    /* VRAM Bank 0: BG/Font/UI tiles + all Character & NPC Sprites (ROM Bank 1) */
     VBK_REG = VBK_BANK_0;
     set_bkg_data(0, BG_TILE_COUNT, bg_tileset_tiles);
     set_sprite_data(SPR_KORNDY_BASE,     40, korndy_tiles);
     set_sprite_data(SPR_PORKY_BASE,      54, porky_tiles);
     set_sprite_data(SPR_PILLOWHEAD_BASE, 16, npcs_tiles);
 
-    /* VRAM Bank 1: Five 32x32 Expressive Close-Up Dialogue Portraits */
+    /* VRAM Bank 1: Five 32x32 Expressive Close-Up Dialogue Portraits (ROM Bank 1) */
     VBK_REG = VBK_BANK_1;
     set_bkg_data(0, PORTRAIT_TILE_COUNT, portraits_tiles);
     VBK_REG = VBK_BANK_0;

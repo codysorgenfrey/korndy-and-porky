@@ -50,19 +50,19 @@ $(BUILD_DIR) $(GEN_DIR):
 	mkdir -p $@
 
 $(GEN_DIR)/bg_tileset.c $(GEN_DIR)/bg_tileset.h: assets/tiles/bg_tileset.png | $(GEN_DIR)
-	$(PNG2ASSET) $< $(P2A_FLAGS) -o $(GEN_DIR)/bg_tileset.c
+	$(PNG2ASSET) $< $(P2A_FLAGS) -b 1 -o $(GEN_DIR)/bg_tileset.c
 
 $(GEN_DIR)/korndy.c $(GEN_DIR)/korndy.h: assets/sprites/korndy.png | $(GEN_DIR)
-	$(PNG2ASSET) $< $(P2A_FLAGS) -o $(GEN_DIR)/korndy.c
+	$(PNG2ASSET) $< $(P2A_FLAGS) -b 1 -o $(GEN_DIR)/korndy.c
 
 $(GEN_DIR)/porky.c $(GEN_DIR)/porky.h: assets/sprites/porky.png | $(GEN_DIR)
-	$(PNG2ASSET) $< $(P2A_FLAGS) -o $(GEN_DIR)/porky.c
+	$(PNG2ASSET) $< $(P2A_FLAGS) -b 1 -o $(GEN_DIR)/porky.c
 
 $(GEN_DIR)/npcs.c $(GEN_DIR)/npcs.h: assets/sprites/npcs.png | $(GEN_DIR)
-	$(PNG2ASSET) $< $(P2A_FLAGS) -o $(GEN_DIR)/npcs.c
+	$(PNG2ASSET) $< $(P2A_FLAGS) -b 1 -o $(GEN_DIR)/npcs.c
 
 $(GEN_DIR)/portraits.c $(GEN_DIR)/portraits.h: assets/portraits/portraits.png | $(GEN_DIR)
-	$(PNG2ASSET) $< $(P2A_FLAGS) -o $(GEN_DIR)/portraits.c
+	$(PNG2ASSET) $< $(P2A_FLAGS) -b 1 -o $(GEN_DIR)/portraits.c
 
 $(GEN_DIR)/conv_%.c $(GEN_DIR)/conv_%.h: assets/conv/conv_%.png | $(GEN_DIR)
 	$(PNG2ASSET) $< $(P2A_FLAGS) -b 2 -o $(GEN_DIR)/conv_$*.c
@@ -71,7 +71,7 @@ $(BUILD_DIR)/gen_conv_%.o: $(GEN_DIR)/conv_%.c | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -Wf-bo2 -c -o $@ $<
 
 $(BUILD_DIR)/gen_%.o: $(GEN_DIR)/%.c | $(BUILD_DIR)
-	$(LCC) $(CFLAGS) -c -o $@ $<
+	$(LCC) $(CFLAGS) -Wf-bo1 -c -o $@ $<
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c $(GEN_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -c -o $@ $<
