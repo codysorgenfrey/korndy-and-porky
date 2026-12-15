@@ -1193,6 +1193,193 @@ WORLD_TILES = [
         "00321300",
         "00333300",
     ],
+    # 107: TILE_INT_FLOOR (BG Pal 2: warm wood plank interior floor)
+    [
+        "11111112",
+        "00000001",
+        "00000001",
+        "22222222",
+        "11121111",
+        "00010000",
+        "00010000",
+        "22222222",
+    ],
+    # 108: TILE_INT_WALL (BG Pal 3: cozy cream wallpaper + wainscot)
+    [
+        "00000000",
+        "00100010",
+        "00000000",
+        "00000000",
+        "22222222",
+        "10101010",
+        "10101010",
+        "33333333",
+    ],
+    # 109: TILE_INT_WALL_TOP (BG Pal 0: dark interior wall border)
+    [
+        "33333333",
+        "32222223",
+        "32111123",
+        "32111123",
+        "32111123",
+        "32111123",
+        "32222223",
+        "33333333",
+    ],
+    # 110: TILE_RUG (BG Pal 7: loud bright yellow rug with woven pattern)
+    [
+        "11111111",
+        "13111131",
+        "11122111",
+        "11211211",
+        "11211211",
+        "11122111",
+        "13111131",
+        "11111111",
+    ],
+    # 111: TILE_BED_TL (BG Pal 4: bed headboard & pillow left)
+    [
+        "33333333",
+        "32222222",
+        "32000000",
+        "32000001",
+        "32000001",
+        "32111111",
+        "31111111",
+        "31111111",
+    ],
+    # 112: TILE_BED_TR (BG Pal 4: bed headboard & pillow right)
+    [
+        "33333333",
+        "22222223",
+        "00000023",
+        "10000023",
+        "10000023",
+        "11111123",
+        "11111113",
+        "11111113",
+    ],
+    # 113: TILE_BED_BL (BG Pal 4: bed blanket bottom-left)
+    [
+        "31111111",
+        "32222222",
+        "31111111",
+        "31111111",
+        "32111111",
+        "32222222",
+        "33333333",
+        "33000000",
+    ],
+    # 114: TILE_BED_BR (BG Pal 4: bed blanket bottom-right)
+    [
+        "11111113",
+        "22222223",
+        "11111113",
+        "11111113",
+        "11111123",
+        "22222223",
+        "33333333",
+        "00000033",
+    ],
+    # 115: TILE_POSTER_L (BG Pal 7: framed heavy metal poster left)
+    [
+        "33333333",
+        "30000000",
+        "30101010",
+        "30313131",
+        "30133310",
+        "30202020",
+        "30000000",
+        "33333333",
+    ],
+    # 116: TILE_POSTER_R (BG Pal 7: framed heavy metal poster right)
+    [
+        "33333333",
+        "00000003",
+        "01010103",
+        "13131303",
+        "01333103",
+        "02020203",
+        "00000003",
+        "33333333",
+    ],
+    # 117: TILE_NIGHTSTAND (BG Pal 2: nightstand with framed cornfield photo)
+    [
+        "03333330",
+        "03101030",
+        "03121230",
+        "33333333",
+        "31111113",
+        "31233213",
+        "31111113",
+        "33333333",
+    ],
+    # 118: TILE_COUNTER (BG Pal 3: kitchen counter)
+    [
+        "33333333",
+        "30000003",
+        "31111113",
+        "33333333",
+        "32111123",
+        "32133123",
+        "32111123",
+        "33333333",
+    ],
+    # 119: TILE_MICROWAVE (BG Pal 5: scorched microwave with taped popcorn button)
+    [
+        "33333333",
+        "32222013",
+        "32332013",
+        "32332003",
+        "32222013",
+        "33333333",
+        "32000023",
+        "33333333",
+    ],
+    # 120: TILE_TABLE_L (BG Pal 2: kitchen table left)
+    [
+        "33333333",
+        "30000000",
+        "31111111",
+        "31111111",
+        "32222222",
+        "33333333",
+        "03200000",
+        "03200000",
+    ],
+    # 121: TILE_TABLE_R (BG Pal 2: kitchen table right)
+    [
+        "33333333",
+        "00000003",
+        "11111113",
+        "11111113",
+        "22222223",
+        "33333333",
+        "00000230",
+        "00000230",
+    ],
+    # 122: TILE_DOORMAT (BG Pal 3: front door exit mat)
+    [
+        "33333333",
+        "31111113",
+        "31000013",
+        "31022013",
+        "31022013",
+        "31000013",
+        "31111113",
+        "33333333",
+    ],
+    # 123: TILE_BLACK (BG Pal 7: solid dark void outside interior room)
+    [
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+    ],
 ]
 
 # =============================================================================
@@ -1826,9 +2013,9 @@ def build_bg_tileset():
         tiles.append(FONT_GLYPHS[ch])
     tiles.extend(UI_TILES)
     tiles.extend(WORLD_TILES)
-    assert len(tiles) == 107, f"Expected 107 BG tiles, got {len(tiles)}"
+    assert len(tiles) == 124, f"Expected 124 BG tiles, got {len(tiles)}"
 
-    img = make_indexed_img(128, 56)
+    img = make_indexed_img(128, 64)
     for i, t in enumerate(tiles):
         blit_tile(img, i % 16, i // 16, t)
     out = os.path.join(ROOT, "assets", "tiles", "bg_tileset.png")

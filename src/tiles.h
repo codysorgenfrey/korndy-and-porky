@@ -68,7 +68,26 @@
 #define TILE_MAILBOX   105
 #define TILE_CHIMNEY   106
 
-#define BG_TILE_COUNT  107
+/* Korndy's Bungalow Interior Tile Indices (VRAM Bank 0: 107..123) */
+#define TILE_INT_FLOOR    107
+#define TILE_INT_WALL     108
+#define TILE_INT_WALL_TOP 109
+#define TILE_RUG          110
+#define TILE_BED_TL       111
+#define TILE_BED_TR       112
+#define TILE_BED_BL       113
+#define TILE_BED_BR       114
+#define TILE_POSTER_L     115
+#define TILE_POSTER_R     116
+#define TILE_NIGHTSTAND   117
+#define TILE_COUNTER      118
+#define TILE_MICROWAVE    119
+#define TILE_TABLE_L      120
+#define TILE_TABLE_R      121
+#define TILE_DOORMAT      122
+#define TILE_BLACK        123
+
+#define BG_TILE_COUNT  124
 
 /* Sprite VRAM Layout (VRAM Bank 0: 0..109 = 110 tiles) */
 #define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */

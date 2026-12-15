@@ -49,3 +49,67 @@ void sfx_bump(void) {
     NR43_REG = 0x52;
     NR44_REG = 0xC0;
 }
+
+void sfx_pop(void) {
+    /* Loud violent microwave POP! bang on Noise Channel 4 + punch on Channel 1 */
+    NR41_REG = 0x00;
+    NR42_REG = 0xF4; /* Max volume, punchy decay */
+    NR43_REG = 0x45; /* Crisp explosive popcorn crack */
+    NR44_REG = 0x80;
+
+    NR10_REG = 0x3D; /* Fast downward punch sweep */
+    NR11_REG = 0x80;
+    NR12_REG = 0xF2;
+    NR13_REG = 0x40;
+    NR14_REG = 0x85;
+}
+
+void sfx_rage(void) {
+    /* Heavy-metal toe-stub rage buzz (low distorted square + crunchy noise) */
+    NR10_REG = 0x19;
+    NR11_REG = 0x00; /* 12.5% buzzy duty */
+    NR12_REG = 0xF3;
+    NR13_REG = 0x20;
+    NR14_REG = 0x82;
+
+    NR41_REG = 0x08;
+    NR42_REG = 0xD2;
+    NR43_REG = 0x67; /* Low gritty metallic rumble */
+    NR44_REG = 0x80;
+}
+
+void sfx_heal(void) {
+    /* Warm cozy couch-snuggle rest/save chime (3-note rising arpeggio) */
+    uint8_t i;
+    static const uint8_t lo[3] = { 0x83, 0xC1, 0x06 };
+    static const uint8_t hi[3] = { 0x85, 0x86, 0x87 };
+    for (i = 0; i < 3; i++) {
+        NR21_REG = 0x81;
+        NR22_REG = 0xE2;
+        NR23_REG = lo[i];
+        NR24_REG = hi[i];
+        vsync(); vsync(); vsync(); vsync(); vsync(); vsync();
+    }
+}
+
+void sfx_megaphone(void) {
+    /* Blaring brassy megaphone announcement horn */
+    NR10_REG = 0x00;
+    NR11_REG = 0x40; /* 25% brassy duty */
+    NR12_REG = 0xF4;
+    NR13_REG = 0xD0;
+    NR14_REG = 0x85;
+
+    NR21_REG = 0x40;
+    NR22_REG = 0xC4;
+    NR23_REG = 0xA0;
+    NR24_REG = 0x85;
+}
+
+void sfx_door(void) {
+    /* Crisp two-step doorway transition */
+    NR21_REG = 0x81;
+    NR22_REG = 0xA1;
+    NR23_REG = 0x40;
+    NR24_REG = 0x85;
+}

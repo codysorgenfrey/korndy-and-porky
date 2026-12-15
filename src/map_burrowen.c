@@ -4,6 +4,7 @@
 #include <gb/cgb.h>
 
 static uint8_t burrowen_map[MAP_W * MAP_H];
+static uint8_t active_map = MAP_BUNGALOW;
 
 static void set_tile(uint8_t x, uint8_t y, uint8_t t) {
     if (x < MAP_W && y < MAP_H) {
@@ -34,22 +35,73 @@ static uint8_t tile_palette(uint8_t t) {
         t == TILE_FENCE_H || t == TILE_FENCE_POST ||
         t == TILE_DOOR_TOP || t == TILE_DOOR_BOT ||
         t == TILE_PORCH || t == TILE_COFFEE ||
-        t == TILE_SIGN || t == TILE_ARCH_L || t == TILE_ARCH_R) {
+        t == TILE_SIGN || t == TILE_ARCH_L || t == TILE_ARCH_R ||
+        t == TILE_INT_FLOOR || t == TILE_NIGHTSTAND ||
+        t == TILE_TABLE_L || t == TILE_TABLE_R) {
         return PAL_WOOD;
     }
     if ((t >= TILE_ROOF_L && t <= TILE_WALL_R) ||
-        t == TILE_MAILBOX || t == TILE_CHIMNEY) {
+        t == TILE_MAILBOX || t == TILE_CHIMNEY ||
+        t == TILE_INT_WALL || t == TILE_COUNTER || t == TILE_DOORMAT) {
         return PAL_HOUSE;
     }
     if (t == TILE_WINDOW || (t >= TILE_WATER && t <= TILE_LILYPAD)) {
         return PAL_WATER;
     }
-    if (t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) return PAL_COUCH;
-    if (t >= TILE_TV_TL && t <= TILE_TV_BR) return PAL_TV;
+    if ((t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) ||
+        (t >= TILE_BED_TL && t <= TILE_BED_BR)) {
+        return PAL_COUCH;
+    }
+    if ((t >= TILE_TV_TL && t <= TILE_TV_BR) || t == TILE_MICROWAVE) {
+        return PAL_TV;
+    }
+    if (t == TILE_RUG || t == TILE_POSTER_L || t == TILE_POSTER_R || t == TILE_BLACK) {
+        return PAL_TITLE;
+    }
     return PAL_UI;
 }
 
-void map_burrowen_init(void) {
+static void map_bungalow_init(void) {
+    /* 1. Outer black void (entire 32x32 map) */
+    map_fill_rect(0, 0, MAP_W, MAP_H, TILE_BLACK);
+
+    /* 2. Cozy 16x14 room walls & warm wood plank floor (x=2..17, y=2..15) */
+    map_fill_rect(2, 2, 16, 14, TILE_INT_WALL_TOP);
+    map_fill_rect(3, 3, 14, 2,  TILE_INT_WALL);
+    map_fill_rect(3, 5, 14, 10, TILE_INT_FLOOR);
+
+    /* 3. Back wall decor: Sunny Window + Framed Heavy Metal Poster */
+    set_tile(9,  3, TILE_WINDOW);
+    set_tile(10, 3, TILE_WINDOW);
+    set_tile(6,  4, TILE_POSTER_L);
+    set_tile(7,  4, TILE_POSTER_R);
+
+    /* 4. Korndy's Bed (x=3..4, y=5..6) & Nightstand with Cornfield Photo (x=5, y=5) */
+    set_tile(3, 5, TILE_BED_TL);
+    set_tile(4, 5, TILE_BED_TR);
+    set_tile(3, 6, TILE_BED_BL);
+    set_tile(4, 6, TILE_BED_BR);
+    set_tile(5, 5, TILE_NIGHTSTAND);
+
+    /* 5. Kitchen Counter (x=12..16, y=5) with Scorched Microwave (x=14, y=5) */
+    map_fill_rect(12, 5, 5, 1, TILE_COUNTER);
+    set_tile(14, 5, TILE_MICROWAVE);
+
+    /* 6. Loud Bright Yellow Rug (x=7..12, y=8..11) */
+    map_fill_rect(7, 8, 6, 4, TILE_RUG);
+
+    /* 7. Kitchen Table (x=13..14, y=10) - Tiny Hedgehog sprite sits on top! */
+    set_tile(13, 10, TILE_TABLE_L);
+    set_tile(14, 10, TILE_TABLE_R);
+
+    /* 8. Front Door Exit Mat (x=9..10, y=14..15) */
+    set_tile(9,  14, TILE_DOORMAT);
+    set_tile(10, 14, TILE_DOORMAT);
+    set_tile(9,  15, TILE_DOORMAT);
+    set_tile(10, 15, TILE_DOORMAT);
+}
+
+static void map_burrowen_init(void) {
     uint8_t x, y;
 
     /* 1. Base sunny grass with subtle natural clover/tuft variation */
@@ -199,7 +251,7 @@ void map_burrowen_init(void) {
     set_tile(17, 20, TILE_HEDGE);
 }
 
-void map_burrowen_upload_vram(void) {
+static void map_upload_vram(void) {
     uint8_t attr_row[MAP_W];
     uint8_t x, y;
 
@@ -216,11 +268,27 @@ void map_burrowen_upload_vram(void) {
     VBK_REG = VBK_TILES;
 }
 
+void map_load(uint8_t map_id) {
+    active_map = map_id;
+    if (map_id == MAP_BUNGALOW) {
+        map_bungalow_init();
+    } else {
+        map_burrowen_init();
+    }
+    map_upload_vram();
+}
+
+uint8_t map_current(void) {
+    return active_map;
+}
+
 uint8_t map_is_solid_tile(uint8_t tx, uint8_t ty) {
     uint8_t t;
     if (tx >= MAP_W || ty >= MAP_H) return 1;
     t = burrowen_map[(uint16_t)ty * MAP_W + tx];
-    if ((t >= TILE_GRASS && t <= TILE_COBBLE) || t == TILE_PORCH) {
+    if ((t >= TILE_GRASS && t <= TILE_COBBLE) ||
+        t == TILE_PORCH || t == TILE_INT_FLOOR ||
+        t == TILE_RUG || t == TILE_DOORMAT) {
         return 0;
     }
     return 1;
@@ -230,8 +298,9 @@ uint8_t map_is_solid_px(int16_t px, int16_t py) {
     uint8_t tx, ty;
     if (px < 0 || py < 0 || px >= MAP_W * 8 || py >= MAP_H * 8) return 1;
 
-    /* Hedgehog NPC foot hitbox (allows walking behind its upper quills cleanly) */
-    if (px >= HEDGEHOG_X + 2 && px < HEDGEHOG_X + 14 &&
+    /* Outdoor Hedgehog NPC foot hitbox (allows walking behind its upper quills) */
+    if (active_map == MAP_BURROWEN &&
+        px >= HEDGEHOG_X + 2 && px < HEDGEHOG_X + 14 &&
         py >= HEDGEHOG_Y + 7 && py < HEDGEHOG_Y + 14) {
         return 1;
     }
@@ -247,15 +316,29 @@ uint8_t map_check_interact(int16_t px, int16_t py) {
         return INTERACT_NONE;
     }
 
-    /* Check Hedgehog sprite proximity */
+    tx = (uint8_t)(px >> 3);
+    ty = (uint8_t)(py >> 3);
+    t = burrowen_map[(uint16_t)ty * MAP_W + tx];
+
+    if (active_map == MAP_BUNGALOW) {
+        if ((tx == 6 || tx == 7) && (ty == 3 || ty == 4)) return INTERACT_POSTER;
+        if (t == TILE_POSTER_L || t == TILE_POSTER_R) return INTERACT_POSTER;
+        if (t == TILE_NIGHTSTAND) return INTERACT_PHOTO;
+        if (t == TILE_MICROWAVE)  return INTERACT_MICROWAVE;
+        if (t == TILE_TABLE_L || t == TILE_TABLE_R ||
+            (px >= HEDGEHOG_INT_X - 4 && px <= HEDGEHOG_INT_X + 20 &&
+             py >= HEDGEHOG_INT_Y - 2 && py <= HEDGEHOG_INT_Y + 20)) {
+            return INTERACT_TABLE_HEDGEHOG;
+        }
+        if (t >= TILE_BED_TL && t <= TILE_BED_BR) return INTERACT_BED;
+        return INTERACT_NONE;
+    }
+
+    /* Burrowen Overworld: check outdoor Hedgehog sprite proximity */
     if (px >= HEDGEHOG_X - 4 && px <= HEDGEHOG_X + 20 &&
         py >= HEDGEHOG_Y - 2 && py <= HEDGEHOG_Y + 18) {
         return INTERACT_HEDGEHOG;
     }
-
-    tx = (uint8_t)(px >> 3);
-    ty = (uint8_t)(py >> 3);
-    t = burrowen_map[(uint16_t)ty * MAP_W + tx];
 
     if (t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) return INTERACT_PILLOWHEAD;
     if (t == TILE_COFFEE) return INTERACT_PILLOWHEAD;

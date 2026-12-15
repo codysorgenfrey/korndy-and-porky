@@ -10,13 +10,6 @@
 
 /* --- Character-Specific & World Dialogue Scripts (with 32x32 Portraits) --- */
 
-static const DialoguePage dlg_pillowhead_korndy[] = {
-    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "HEY KORNDY! GRAB A SEAT & COFFEE." },
-    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "MY TV HONEY SAYS HI!" },
-    { "KORNDY",     PORTRAIT_KORNDY,     "MORNIN' PAL! PURE GOLDEN CHARISMA!" },
-    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "FREE SAMPLES UP NORTH AT THE MARKET!" },
-};
-
 static const DialoguePage dlg_pillowhead_porky[] = {
     { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "OH. COOL. SO YOU TWO ARE A 'DUO' NOW." },
     { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "NEAT. I'VE BEEN HIS PAL SINCE '98." },
@@ -24,8 +17,8 @@ static const DialoguePage dlg_pillowhead_porky[] = {
 };
 
 static const DialoguePage dlg_tv_korndy[] = {
-    { "PINK PILLOW", PORTRAIT_TV, "HI KORNDY! * HIS COFFEE IS COLD!" },
-    { "PINK PILLOW", PORTRAIT_TV, "WE'RE OFF TO THE MARKET SOON! *" },
+    { "PINK PILLOW", PORTRAIT_TV, "HI KORNDY! * DON'T LET HIM FORGET..." },
+    { "PINK PILLOW", PORTRAIT_TV, "TO UNPLUG ME IF IT RAINS!" },
 };
 
 static const DialoguePage dlg_tv_porky[] = {
@@ -46,17 +39,39 @@ static const DialoguePage dlg_hedgehog_porky[] = {
 static const DialoguePage dlg_signpost[] = {
     { "BURROWEN SIGN", PORTRAIT_NONE, "BURROWEN - QUILVANE'S COZIEST STARTER HUB!" },
     { "BURROWEN SIGN", PORTRAIT_NONE, "NORTH: MARKET, BRAMBLOS, URCHMERE & SNOUTIA." },
-    { "DUO TIP",       PORTRAIT_NONE, "PRESS SELECT TO SWAP KORNDY & MR. PORKY!" },
 };
 
-static const DialoguePage dlg_house[] = {
-    { "KORNDY'S HOME", PORTRAIT_NONE, "KORNDY'S BUNGALOW. METAL MUSIC ECHOES INSIDE." },
-    { "DOOR NOTE",     PORTRAIT_NONE, "'NEVER PRESS THE POPCORN BUTTON. EVER.'" },
+static const DialoguePage dlg_mailbox[] = {
+    { "MAILBOX", PORTRAIT_NONE, "KORNDY'S BUNGALOW. FULL OF METAL ZINES." },
 };
 
-static const DialoguePage dlg_north_exit[] = {
-    { "NORTH TRAIL", PORTRAIT_NONE, "NORTH TO BURROWEN FARMERS MARKET!" },
-    { "NORTH TRAIL", PORTRAIT_NONE, "FLUFFY'S GATE & PASTERICK COMING SOON!" },
+static const DialoguePage dlg_north_before_coffee[] = {
+    { "KORNDY", PORTRAIT_KORNDY, "SHOULD GRAB COFFEE WITH PILLOWHEAD!" },
+};
+
+static const DialoguePage dlg_north_after_megaphone[] = {
+    { "NORTH TRAIL", PORTRAIT_NONE, "BURROWEN FARMERS MARKET - FLUFFY'S GATE UP NEXT!" },
+};
+
+/* Scene 1: Korndy's Bungalow Interior Props */
+static const DialoguePage dlg_poster[] = {
+    { "METAL POSTER", PORTRAIT_NONE, "CRUSHING SKULLS TOUR '99!" },
+    { "METAL POSTER", PORTRAIT_NONE, "YOUR FAVORITE WORKOUT ALBUM." },
+};
+
+static const DialoguePage dlg_photo[] = {
+    { "NIGHTSTAND", PORTRAIT_NONE, "A FRAMED PHOTO OF A CORNFIELD." },
+    { "NIGHTSTAND", PORTRAIT_NONE, "THE WHOLE FAMILY?" },
+};
+
+static const DialoguePage dlg_table_hedgehog[] = {
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "..." },
+    { "KORNDY",   PORTRAIT_KORNDY,   "MORNING, LITTLE KING!" },
+    { "KORNDY",   PORTRAIT_KORNDY,   "LOOKING SHARP!" },
+};
+
+static const DialoguePage dlg_bed[] = {
+    { "KORNDY'S BED", PORTRAIT_NONE, "UNMADE & RADIATING POSITIVE VIBES." },
 };
 
 static uint8_t win_buf[WIN_W * WIN_H];
@@ -235,12 +250,14 @@ static void run_dialogue(const DialoguePage *pages, uint8_t count) {
     }
 }
 
-void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char) {
+void dialogue_show_pages(const DialoguePage *pages, uint8_t count) {
+    run_dialogue(pages, count);
+}
+
+void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char, uint8_t megaphone_heard) {
     switch (interact_id) {
         case INTERACT_PILLOWHEAD:
-            if (lead_char == CHAR_KORNDY) {
-                run_dialogue(dlg_pillowhead_korndy, 4);
-            } else {
+            if (lead_char == CHAR_PORKY) {
                 run_dialogue(dlg_pillowhead_porky, 3);
             }
             break;
@@ -259,13 +276,29 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char) {
             }
             break;
         case INTERACT_SIGNPOST:
-            run_dialogue(dlg_signpost, 3);
+            run_dialogue(dlg_signpost, 2);
             break;
         case INTERACT_HOUSE:
-            run_dialogue(dlg_house, 2);
+            run_dialogue(dlg_mailbox, 1);
             break;
         case INTERACT_NORTH_EXIT:
-            run_dialogue(dlg_north_exit, 2);
+            if (megaphone_heard) {
+                run_dialogue(dlg_north_after_megaphone, 1);
+            } else {
+                run_dialogue(dlg_north_before_coffee, 1);
+            }
+            break;
+        case INTERACT_POSTER:
+            run_dialogue(dlg_poster, 2);
+            break;
+        case INTERACT_PHOTO:
+            run_dialogue(dlg_photo, 2);
+            break;
+        case INTERACT_TABLE_HEDGEHOG:
+            run_dialogue(dlg_table_hedgehog, 3);
+            break;
+        case INTERACT_BED:
+            run_dialogue(dlg_bed, 1);
             break;
         default:
             break;

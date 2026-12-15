@@ -289,40 +289,265 @@ static void sort_actors_by_foot_y_desc(ActorDraw *a, uint8_t n) {
     }
 }
 
+/* --- Opening Scene 1 & Scene 2 Scripted Sequences --- */
+static const DialoguePage dlg_wakeup[] = {
+    { "KORNDY", PORTRAIT_KORNDY, "MORNIN', QUILVANE! TIME TO..." },
+    { "KORNDY", PORTRAIT_KORNDY, "RADIATE HIGH-FRUCTOSE CHARISMA!" },
+};
+
+static const DialoguePage dlg_microwave_pre[] = {
+    { "MICROWAVE", PORTRAIT_NONE, "THE 'POPCORN' BUTTON IS TAPED OVER: NEVER AGAIN." },
+};
+
+static const DialoguePage dlg_microwave_post[] = {
+    { "KORNDY", PORTRAIT_KORNDY, "WHEW! STILL SMELLS LIKE '04 IN HERE!" },
+};
+
+static const DialoguePage dlg_toestub[] = {
+    { "KORNDY", PORTRAIT_KORNDY, "HAHA! TOTALLY FINE!" },
+    { "KORNDY", PORTRAIT_KORNDY, "LOVE THAT DOORFRAME!" },
+};
+
+static const DialoguePage dlg_pillowhead_first[] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "WHOA, HEARD THAT DOORFRAME!" },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "PULL UP A CUSHION, MAN." },
+};
+
+static const DialoguePage dlg_pillowhead_repeat[] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "PULL UP A CUSHION ANYTIME, MAN." },
+};
+
+static const DialoguePage dlg_couch_save_first[] = {
+    { "REST & SAVE", PORTRAIT_NONE, "TOES UN-STUBBED! HP RESTORED & GAME SAVED." },
+};
+
+static const DialoguePage dlg_couch_save_repeat[] = {
+    { "REST & SAVE", PORTRAIT_NONE, "HP RESTORED & GAME SAVED." },
+};
+
+static const DialoguePage dlg_megaphone[] = {
+    { "MEGAPHONE",  PORTRAIT_NONE,       "FREE SAMPLES! COME GET YOUR FREE SAMPLES..." },
+    { "MEGAPHONE",  PORTRAIT_NONE,       "AT THE BURROWEN FARMERS MARKET!" },
+    { "KORNDY",     PORTRAIT_KORNDY,     "FREE SAMPLES! SAY LESS, BESTIE!" },
+    { "KORNDY",     PORTRAIT_KORNDY,     "HEADING NORTH!" },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "HAVE FUN, MAN! DON'T GET BOILED." },
+};
+
+/* Temporary 4-color flash palettes for comedic half-second cuts */
+static const palette_color_t pal_sepia_pop[4] = {
+    RGB(31, 24, 14), RGB(29, 14, 6), RGB(18, 5, 3), RGB(5, 1, 1),
+};
+
+static const palette_color_t pal_metal_rage[4] = {
+    RGB(28, 3, 3), RGB(18, 1, 1), RGB(8, 0, 0), RGB(0, 0, 0),
+};
+
+static void fx_flash_shake(const palette_color_t *pal4, uint8_t frames,
+                           int16_t cam_x, int16_t cam_y) {
+    uint8_t i, p;
+    static const int8_t shake_x[4] = { -3, 3, -2, 2 };
+    static const int8_t shake_y[4] = {  2, -2, -3, 3 };
+
+    vsync();
+    for (p = 0; p < 8; p++) {
+        set_bkg_palette(p, 1, pal4);
+    }
+    for (p = 0; p < 7; p++) {
+        set_sprite_palette(p, 1, pal4);
+    }
+
+    for (i = 0; i < frames; i++) {
+        vsync();
+        move_bkg((uint8_t)(cam_x + shake_x[i & 3]),
+                 (uint8_t)(cam_y + shake_y[i & 3]));
+    }
+
+    vsync();
+    set_bkg_palette(0, 8, bg_palettes);
+    set_sprite_palette(0, 7, spr_palettes);
+    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+}
+
+static void fx_tremor(uint8_t frames, int16_t cam_x, int16_t cam_y) {
+    uint8_t i;
+    static const int8_t shake[4] = { -2, 2, -1, 1 };
+    for (i = 0; i < frames; i++) {
+        vsync();
+        move_bkg((uint8_t)(cam_x + shake[i & 3]), (uint8_t)cam_y);
+    }
+    vsync();
+    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+}
+
+static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
+                         uint8_t lead_char, uint8_t lead_frame,
+                         uint8_t moved, uint8_t npc_ticks, uint8_t porky_joined,
+                         int16_t *out_cam_x, int16_t *out_cam_y) {
+    int16_t cam_x, cam_y;
+    uint8_t count = 0, i, oam;
+    ActorDraw actors[4];
+
+    if (map_current() == MAP_BUNGALOW) {
+        cam_x = 0;
+        cam_y = 0;
+    } else {
+        cam_x = lead_x - 72;
+        cam_y = lead_y - 64;
+        if (cam_x < 0) cam_x = 0;
+        if (cam_x > 96) cam_x = 96;
+        if (cam_y < 0) cam_y = 0;
+        if (cam_y > 112) cam_y = 112;
+    }
+
+    actors[count].kind   = (lead_char == CHAR_KORNDY) ? ACTOR_KORNDY : ACTOR_PORKY;
+    actors[count].sx     = lead_x - cam_x;
+    actors[count].sy     = lead_y - cam_y;
+    actors[count].foot_y = lead_y + 15;
+    actors[count].dir    = lead_dir;
+    actors[count].frame  = lead_frame;
+    count++;
+
+    if (porky_joined) {
+        uint8_t fol_idx = (uint8_t)(trail_head + 1);
+        if (fol_idx >= TRAIL_LEN) fol_idx = 0;
+        actors[count].kind   = (lead_char == CHAR_KORNDY) ? ACTOR_PORKY : ACTOR_KORNDY;
+        actors[count].sx     = trail[fol_idx].x - cam_x;
+        actors[count].sy     = trail[fol_idx].y - cam_y;
+        actors[count].foot_y = trail[fol_idx].y + 15;
+        actors[count].dir    = trail[fol_idx].dir;
+        actors[count].frame  = moved ? trail[fol_idx].frame : 0;
+        count++;
+    }
+
+    if (map_current() == MAP_BUNGALOW) {
+        /* Tiny calm hedgehog sitting on the kitchen table */
+        actors[count].kind   = ACTOR_HEDGEHOG;
+        actors[count].sx     = HEDGEHOG_INT_X - cam_x;
+        actors[count].sy     = HEDGEHOG_INT_Y - cam_y;
+        actors[count].foot_y = HEDGEHOG_INT_Y + 14;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
+        count++;
+    } else {
+        actors[count].kind   = ACTOR_PILLOWHEAD;
+        actors[count].sx     = PILLOWHEAD_X - cam_x;
+        actors[count].sy     = PILLOWHEAD_Y - cam_y;
+        actors[count].foot_y = PILLOWHEAD_Y + 15;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (npc_ticks & 0x40) ? 1 : 0;
+        count++;
+
+        actors[count].kind   = ACTOR_HEDGEHOG;
+        actors[count].sx     = HEDGEHOG_X - cam_x;
+        actors[count].sy     = HEDGEHOG_Y - cam_y;
+        actors[count].foot_y = HEDGEHOG_Y + 14;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
+        count++;
+    }
+
+    sort_actors_by_foot_y_desc(actors, count);
+
+    vsync();
+    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+
+    oam = 0;
+    for (i = 0; i < count; i++) {
+        switch (actors[i].kind) {
+            case ACTOR_KORNDY:
+                oam = draw_korndy(oam, actors[i].sx, actors[i].sy,
+                                  actors[i].dir, actors[i].frame);
+                break;
+            case ACTOR_PORKY:
+                oam = draw_porky(oam, actors[i].sx, actors[i].sy,
+                                 actors[i].dir, actors[i].frame);
+                break;
+            case ACTOR_PILLOWHEAD:
+                oam = draw_16x16_npc(oam,
+                    (uint8_t)(SPR_PILLOWHEAD_BASE + actors[i].frame * 4),
+                    OPAL_PILLOWHEAD, actors[i].sx, actors[i].sy);
+                break;
+            case ACTOR_HEDGEHOG:
+                oam = draw_16x16_npc(oam,
+                    (uint8_t)(SPR_HEDGEHOG_BASE + actors[i].frame * 4),
+                    OPAL_HEDGEHOG, actors[i].sx, actors[i].sy);
+                break;
+        }
+    }
+    hide_sprites_from(oam);
+
+    *out_cam_x = cam_x;
+    *out_cam_y = cam_y;
+}
+
+static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
+                       uint8_t spawn_dir, int16_t *lead_x, int16_t *lead_y,
+                       uint8_t *lead_dir) {
+    sfx_door();
+    DISPLAY_OFF;
+    HIDE_WIN;
+    hide_sprites_from(0);
+    map_load(next_map);
+    *lead_x = spawn_x;
+    *lead_y = spawn_y;
+    *lead_dir = spawn_dir;
+    init_trail(spawn_x, spawn_y);
+    SHOW_BKG;
+    SHOW_SPRITES;
+    DISPLAY_ON;
+}
+
 static void run_overworld(void) {
-    int16_t lead_x = 120;
-    int16_t lead_y = 128;
-    uint8_t lead_dir = DIR_UP;
+    /* Scene 1: Start solo as Korndy inside his loudly decorated bungalow */
+    int16_t lead_x = 48;
+    int16_t lead_y = 64;
+    int16_t cam_x = 0, cam_y = 0;
+    uint8_t lead_dir = DIR_DOWN;
     uint8_t lead_char = CHAR_KORNDY;
+    uint8_t porky_joined = 0;
+    uint8_t stubbed_toe = 0;
+    uint8_t had_coffee = 0;
+    uint8_t megaphone_heard = 0;
     uint8_t walk_ticks = 0;
     uint8_t npc_ticks = 0;
     uint8_t keys, prev_keys = 0;
+    uint8_t i;
 
     DISPLAY_OFF;
     HIDE_WIN;
     hide_sprites_from(0);
 
-    map_burrowen_init();
-    map_burrowen_upload_vram();
+    map_load(MAP_BUNGALOW);
     init_trail(lead_x, lead_y);
 
     SHOW_BKG;
     SHOW_SPRITES;
     DISPLAY_ON;
 
+    /* Opening Wake-Up Beat */
+    for (i = 0; i < 12; i++) {
+        npc_ticks++;
+        render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                     npc_ticks, porky_joined, &cam_x, &cam_y);
+    }
+    dialogue_show_pages(dlg_wakeup, 2);
+    prev_keys = joypad();
+
     while (1) {
         int16_t dx = 0, dy = 0;
-        int16_t cam_x, cam_y;
         uint8_t moved = 0;
-        uint8_t lead_frame, fol_idx, i, oam;
-        ActorDraw actors[4];
+        uint8_t lead_frame;
 
         keys = joypad();
 
-        /* 1. Duo Swap on SELECT */
+        /* 1. Duo Swap on SELECT (gated behind porky_joined) */
         if ((keys & J_SELECT) && !(prev_keys & J_SELECT)) {
-            lead_char = (lead_char == CHAR_KORNDY) ? CHAR_PORKY : CHAR_KORNDY;
-            sfx_swap(lead_char == CHAR_PORKY);
+            if (porky_joined) {
+                lead_char = (lead_char == CHAR_KORNDY) ? CHAR_PORKY : CHAR_KORNDY;
+                sfx_swap(lead_char == CHAR_PORKY);
+            } else {
+                sfx_bump();
+            }
         }
 
         /* 2. 4-Way Movement & Directional Facing */
@@ -349,12 +574,38 @@ static void run_overworld(void) {
             lead_frame = 0;
         }
 
-        /* 3. North Farmers Market Exit Teaser */
-        if (lead_y < 14 && lead_x >= 104 && lead_x <= 144) {
-            sfx_bump();
-            dialogue_show_interaction(INTERACT_NORTH_EXIT, lead_char);
-            lead_y = 18;
-            keys = joypad();
+        /* 3. Door Transitions & Map Triggers */
+        if (map_current() == MAP_BUNGALOW) {
+            /* Stepping onto front exit doormat -> Burrowen porch */
+            if (lead_y >= 106 && lead_x >= 66 && lead_x <= 82) {
+                switch_map(MAP_BURROWEN, 52, 72, DIR_DOWN, &lead_x, &lead_y, &lead_dir);
+                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                             npc_ticks, porky_joined, &cam_x, &cam_y);
+                if (!stubbed_toe) {
+                    /* Doorframe Toe-Stub Gag: 0.5s black-and-red heavy-metal rage! */
+                    sfx_rage();
+                    fx_flash_shake(pal_metal_rage, 28, cam_x, cam_y);
+                    dialogue_show_pages(dlg_toestub, 2);
+                    stubbed_toe = 1;
+                }
+                prev_keys = joypad();
+                continue;
+            }
+        } else {
+            /* Re-enter Korndy's Bungalow by walking up into the front door */
+            if ((keys & J_UP) && lead_y <= 68 && lead_x >= 46 && lead_x <= 60) {
+                switch_map(MAP_BUNGALOW, 72, 92, DIR_UP, &lead_x, &lead_y, &lead_dir);
+                prev_keys = joypad();
+                continue;
+            }
+
+            /* North Farmers Market Exit */
+            if (lead_y < 14 && lead_x >= 104 && lead_x <= 144) {
+                sfx_bump();
+                dialogue_show_interaction(INTERACT_NORTH_EXIT, lead_char, megaphone_heard);
+                lead_y = 18;
+                keys = joypad();
+            }
         }
 
         /* 4. Interact with A button */
@@ -369,85 +620,68 @@ static void run_overworld(void) {
             else                            probe_x += 12;
 
             target = map_check_interact(probe_x, probe_y);
-            if (target != INTERACT_NONE) {
-                dialogue_show_interaction(target, lead_char);
+            if (target == INTERACT_MICROWAVE) {
+                /* Scorched Microwave Flashback POP! Gag */
+                dialogue_show_pages(dlg_microwave_pre, 1);
+                sfx_pop();
+                fx_flash_shake(pal_sepia_pop, 30, cam_x, cam_y);
+                dialogue_show_pages(dlg_microwave_post, 1);
+                keys = joypad();
+            } else if (target == INTERACT_PILLOWHEAD && lead_char == CHAR_KORNDY) {
+                /* Scene 2, Errand #1: Coffee with Pillowhead + Couch-Snuggle Save */
+                if (!had_coffee) {
+                    dialogue_show_pages(dlg_pillowhead_first, 2);
+                } else {
+                    dialogue_show_pages(dlg_pillowhead_repeat, 1);
+                }
+
+                /* Hop onto couch cushion beside Pillowhead for cozy snuggle */
+                lead_x = 180;
+                lead_y = 70;
+                lead_dir = DIR_DOWN;
+                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                             npc_ticks, porky_joined, &cam_x, &cam_y);
+                sfx_heal();
+                for (i = 0; i < 32; i++) {
+                    npc_ticks++;
+                    render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                                 npc_ticks, porky_joined, &cam_x, &cam_y);
+                }
+
+                if (!had_coffee) {
+                    dialogue_show_pages(dlg_couch_save_first, 1);
+                } else {
+                    dialogue_show_pages(dlg_couch_save_repeat, 1);
+                }
+
+                /* Hop back onto porch deck */
+                lead_x = 176;
+                lead_y = 84;
+                lead_dir = DIR_UP;
+                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                             npc_ticks, porky_joined, &cam_x, &cam_y);
+
+                if (!had_coffee) {
+                    had_coffee = 1;
+                    megaphone_heard = 1;
+                    /* Megaphone Hook from the Burrowen Farmers Market! */
+                    sfx_megaphone();
+                    fx_tremor(14, cam_x, cam_y);
+                    dialogue_show_pages(dlg_megaphone, 5);
+                }
+                keys = joypad();
+            } else if (target != INTERACT_NONE) {
+                dialogue_show_interaction(target, lead_char, megaphone_heard);
                 keys = joypad();
             }
         }
 
         prev_keys = keys;
-
-        /* 5. Camera centered on lead, clamped to 32x32 map bounds */
-        cam_x = lead_x - 72;
-        cam_y = lead_y - 64;
-        if (cam_x < 0) cam_x = 0;
-        if (cam_x > 96) cam_x = 96;
-        if (cam_y < 0) cam_y = 0;
-        if (cam_y > 112) cam_y = 112;
-
-        /* 6. Assemble all 4 actors and Y-sort by foot_y descending (CGB OAM 0 = front) */
-        fol_idx = (uint8_t)(trail_head + 1);
-        if (fol_idx >= TRAIL_LEN) fol_idx = 0;
         npc_ticks++;
 
-        actors[0].kind   = (lead_char == CHAR_KORNDY) ? ACTOR_KORNDY : ACTOR_PORKY;
-        actors[0].sx     = lead_x - cam_x;
-        actors[0].sy     = lead_y - cam_y;
-        actors[0].foot_y = lead_y + 15;
-        actors[0].dir    = lead_dir;
-        actors[0].frame  = lead_frame;
-
-        actors[1].kind   = (lead_char == CHAR_KORNDY) ? ACTOR_PORKY : ACTOR_KORNDY;
-        actors[1].sx     = trail[fol_idx].x - cam_x;
-        actors[1].sy     = trail[fol_idx].y - cam_y;
-        actors[1].foot_y = trail[fol_idx].y + 15;
-        actors[1].dir    = trail[fol_idx].dir;
-        actors[1].frame  = moved ? trail[fol_idx].frame : 0;
-
-        actors[2].kind   = ACTOR_PILLOWHEAD;
-        actors[2].sx     = PILLOWHEAD_X - cam_x;
-        actors[2].sy     = PILLOWHEAD_Y - cam_y;
-        actors[2].foot_y = PILLOWHEAD_Y + 15;
-        actors[2].dir    = DIR_DOWN;
-        actors[2].frame  = (npc_ticks & 0x40) ? 1 : 0;
-
-        actors[3].kind   = ACTOR_HEDGEHOG;
-        actors[3].sx     = HEDGEHOG_X - cam_x;
-        actors[3].sy     = HEDGEHOG_Y - cam_y;
-        actors[3].foot_y = HEDGEHOG_Y + 14;
-        actors[3].dir    = DIR_DOWN;
-        actors[3].frame  = (npc_ticks & 0x20) ? 1 : 0;
-
-        sort_actors_by_foot_y_desc(actors, 4);
-
-        /* 7. VSync & Hardware Update */
-        vsync();
-        move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
-
-        oam = 0;
-        for (i = 0; i < 4; i++) {
-            switch (actors[i].kind) {
-                case ACTOR_KORNDY:
-                    oam = draw_korndy(oam, actors[i].sx, actors[i].sy,
-                                      actors[i].dir, actors[i].frame);
-                    break;
-                case ACTOR_PORKY:
-                    oam = draw_porky(oam, actors[i].sx, actors[i].sy,
-                                     actors[i].dir, actors[i].frame);
-                    break;
-                case ACTOR_PILLOWHEAD:
-                    oam = draw_16x16_npc(oam,
-                        (uint8_t)(SPR_PILLOWHEAD_BASE + actors[i].frame * 4),
-                        OPAL_PILLOWHEAD, actors[i].sx, actors[i].sy);
-                    break;
-                case ACTOR_HEDGEHOG:
-                    oam = draw_16x16_npc(oam,
-                        (uint8_t)(SPR_HEDGEHOG_BASE + actors[i].frame * 4),
-                        OPAL_HEDGEHOG, actors[i].sx, actors[i].sy);
-                    break;
-            }
-        }
-        hide_sprites_from(oam);
+        /* 5. Y-Sorted Render & Hardware Update */
+        render_scene(lead_x, lead_y, lead_dir, lead_char, lead_frame, moved,
+                     npc_ticks, porky_joined, &cam_x, &cam_y);
     }
 }
 
