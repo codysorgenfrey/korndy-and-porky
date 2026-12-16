@@ -21,7 +21,7 @@ const DialoguePage dlg_microwave_post[1] = {
 
 const DialoguePage dlg_toestub[2] = {
     { "KORNDY", PORTRAIT_KORNDY, "BONK! OW!! STUBBED MY TOE ON THE DOORFRAME!!" },
-    { "KORNDY", PORTRAIT_KORNDY, "HAHA! TOTALLY FINE! LOVE THAT DOORFRAME!" },
+    { "KORNDY", PORTRAIT_KORNDY, "HUSK MY LIFE!!!" },
 };
 
 const DialoguePage dlg_pillowhead_first[2] = {
