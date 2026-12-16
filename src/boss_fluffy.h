@@ -9,6 +9,14 @@
 #define DIR_LEFT   2
 #define DIR_RIGHT  3
 
+/* Scene start presets (returned by title_screen_run_banked; 0 = normal start) */
+#define SCENE_PRESET_S1_BUNGALOW 0
+#define SCENE_PRESET_S2_BURROWEN 1
+#define SCENE_PRESET_S3_MARKET   2
+#define SCENE_PRESET_S5_DEADLIFT 3
+#define SCENE_PRESET_S6_BRIDGE   4
+#define SCENE_PRESET_COUNT       5
+
 /* Bank 6: Pure-OAM overworld sprite helpers */
 uint8_t draw_16x16_npc(uint8_t oam, uint8_t base_tile, uint8_t prop,
                        int16_t sx, int16_t sy) BANKED;
@@ -22,7 +30,7 @@ uint8_t draw_porky(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir, uint8_t ste
 void hide_sprites_from(uint8_t start_oam) BANKED;
 
 /* Bank 6: Title Screen, FX, Fluffy's Bridge Charge Mini-Boss & Act 1 Complete Screen */
-void title_screen_run_banked(void) BANKED;
+uint8_t title_screen_run_banked(void) BANKED;
 void fx_flash_shake_banked(uint8_t is_metal, uint8_t frames,
                            int16_t cam_x, int16_t cam_y) BANKED;
 void fx_tremor_banked(uint8_t frames, int16_t cam_x, int16_t cam_y) BANKED;

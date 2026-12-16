@@ -7,9 +7,11 @@ GEN_DIR    = $(BUILD_DIR)/gen
 SRC_DIR    = src
 ROM        = $(BUILD_DIR)/stick-together.gbc
 
+DEV_BUILD  ?= 1
+
 # MBC5 Banked 256KB CGB-only ROM (-Wm-yt0x19 = MBC5, -Wm-yo16 = 16 ROM banks / 256KB, -Wm-yC = CGB-only)
 LCCFLAGS   = -Wa-l -Wl-m -Wl-j -Wm-yt0x19 -Wm-yo16 -Wm-yC -Wm-yn"STICKTOGETH"
-CFLAGS     = -I$(SRC_DIR) -I$(GEN_DIR)
+CFLAGS     = -I$(SRC_DIR) -I$(GEN_DIR) -DDEV_BUILD=$(DEV_BUILD)
 P2A_FLAGS  = -map -tiles_only -keep_duplicate_tiles -noflip -keep_palette_order -no_palettes -max_palettes 1
 
 GEN_SRCS   = $(GEN_DIR)/bg_tileset.c \

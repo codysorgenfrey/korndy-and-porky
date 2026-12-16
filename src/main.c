@@ -310,8 +310,9 @@ static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
     screen_fade_in_black(bg_palettes, 8, spr_palettes, 8);
 }
 
-static void run_overworld(void) {
-    /* Scene 1: Start solo as Korndy inside his loudly decorated bungalow */
+static void run_overworld(uint8_t scene_preset) {
+    /* Default Scene 1: Start solo as Korndy inside his loudly decorated bungalow */
+    uint8_t start_map = MAP_BUNGALOW;
     int16_t lead_x = 48;
     int16_t lead_y = 64;
     int16_t cam_x = 0, cam_y = 0;
@@ -330,29 +331,64 @@ static void run_overworld(void) {
     uint8_t keys, prev_keys = 0;
     uint8_t i;
 
+    cur_rift_state = RIFT_NONE;
+    cur_boss_done  = 0;
+
+#if DEV_BUILD
+    if (scene_preset == SCENE_PRESET_S2_BURROWEN) {
+        start_map = MAP_BURROWEN;
+        lead_x = 176; lead_y = 84; lead_dir = DIR_UP;
+        stubbed_toe = 1; had_coffee = 1; megaphone_heard = 1; fluffy_met = 1;
+    } else if (scene_preset == SCENE_PRESET_S3_MARKET) {
+        start_map = MAP_MARKET;
+        lead_x = 120; lead_y = 68; lead_dir = DIR_UP;
+        stubbed_toe = 1; had_coffee = 1; megaphone_heard = 1;
+        fluffy_met = 1; fluffy_cleared = 1;
+        active_disguise = DISGUISE_TAXI;
+    } else if (scene_preset == SCENE_PRESET_S5_DEADLIFT) {
+        start_map = MAP_MARKET;
+        lead_x = 120; lead_y = 44; lead_dir = DIR_UP;
+        porky_joined = 1; stubbed_toe = 1; had_coffee = 1; megaphone_heard = 1;
+        fluffy_met = 1; fluffy_cleared = 1; schedule_read = 1;
+        cur_rift_state = RIFT_BLOCKED;
+    } else if (scene_preset == SCENE_PRESET_S6_BRIDGE) {
+        start_map = MAP_BRIDGE;
+        lead_x = 120; lead_y = 196; lead_dir = DIR_UP;
+        porky_joined = 1; stubbed_toe = 1; had_coffee = 1; megaphone_heard = 1;
+        fluffy_met = 1; fluffy_cleared = 1; schedule_read = 1;
+        cur_rift_state = RIFT_CLEARED;
+    }
+#else
+    (void)scene_preset;
+#endif
+
     DISPLAY_OFF;
     HIDE_WIN;
     hide_sprites_from(0);
 
-    cur_rift_state = RIFT_NONE;
-    cur_boss_done  = 0;
     map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
     map_set_m3_state(cur_rift_state, cur_boss_done);
-    map_load(MAP_BUNGALOW);
+    map_load(start_map);
     init_trail(lead_x, lead_y);
 
     SHOW_BKG;
     SHOW_SPRITES;
     DISPLAY_ON;
 
-    /* Opening Wake-Up Beat */
-    for (i = 0; i < 12; i++) {
-        npc_ticks++;
+    /* Opening Wake-Up Beat (Scene 1 fresh start only) */
+    if (scene_preset == SCENE_PRESET_S1_BUNGALOW) {
+        for (i = 0; i < 12; i++) {
+            npc_ticks++;
+            render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                         npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                         active_disguise, &cam_x, &cam_y);
+        }
+        dialogue_show_pages(dlg_wakeup, 2);
+    } else {
         render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                      npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                      active_disguise, &cam_x, &cam_y);
     }
-    dialogue_show_pages(dlg_wakeup, 2);
     prev_keys = joypad();
 
     while (1) {
@@ -728,11 +764,13 @@ static void run_overworld(void) {
 }
 
 void main(void) {
+    uint8_t scene_preset;
+
     DISPLAY_OFF;
     sound_init();
     tiles_load_all_vram();
     SPRITES_8x8;
 
-    title_screen_run_banked();
-    run_overworld();
+    scene_preset = title_screen_run_banked();
+    run_overworld(scene_preset);
 }

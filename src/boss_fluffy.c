@@ -716,9 +716,8 @@ void fx_tremor_banked(uint8_t frames, int16_t cam_x, int16_t cam_y) BANKED {
     move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 }
 
-void title_screen_run_banked(void) BANKED {
-    uint8_t x, y, tick = 0;
-    uint8_t keys, prev_keys;
+static void draw_title_bg_b6(void) {
+    uint8_t x, y;
 
     DISPLAY_OFF;
     HIDE_WIN;
@@ -752,10 +751,108 @@ void title_screen_run_banked(void) BANKED {
     put_bg_str(1, 3, "KORNDY & MR. PORKY", PAL_TITLE);
     put_bg_str(3, 5, "STICK TOGETHER",     PAL_TITLE);
     put_bg_str(4, 7, "- BURROWEN -",       PAL_TITLE);
+#if DEV_BUILD
+    put_bg_str(1, 15, "SELECT: SCENE JUMP", PAL_UI);
+#endif
 
     SHOW_BKG;
     SHOW_SPRITES;
     DISPLAY_ON;
+}
+
+#if DEV_BUILD
+static const char *const dev_scene_labels[SCENE_PRESET_COUNT] = {
+    "1.S1: BUNGALOW",
+    "2.S2: BURROWEN",
+    "3.S3: MARKET",
+    "4.S5: DEADLIFT",
+    "5.S6: BRIDGE BOSS",
+};
+
+static uint8_t dev_scene_select_run_b6(void) {
+    uint8_t x, y, t, i;
+    uint8_t sel = 0;
+    uint8_t keys, prev_keys;
+
+    while (joypad() & J_SELECT) vsync();
+
+    DISPLAY_OFF;
+    HIDE_WIN;
+    hide_sprites_from(0);
+    move_bkg(0, 0);
+
+    for (y = 0; y < 18; y++) {
+        for (x = 0; x < 20; x++) {
+            if (y == 0 && x == 0) t = TILE_BOX_TL;
+            else if (y == 0 && x == 19) t = TILE_BOX_TR;
+            else if (y == 17 && x == 0) t = TILE_BOX_BL;
+            else if (y == 17 && x == 19) t = TILE_BOX_BR;
+            else if (y == 0) t = TILE_BOX_T;
+            else if (y == 17) t = TILE_BOX_B;
+            else if (x == 0) t = TILE_BOX_L;
+            else if (x == 19) t = TILE_BOX_R;
+            else t = TILE_SPACE;
+            VBK_REG = VBK_TILES;
+            set_bkg_tile_xy(x, y, t);
+            VBK_REG = VBK_ATTRIBUTES;
+            set_bkg_tile_xy(x, y, PAL_UI);
+        }
+    }
+    VBK_REG = VBK_TILES;
+
+    put_bg_str(2, 2, "DEV SCENE SELECT", PAL_TITLE);
+    for (i = 0; i < SCENE_PRESET_COUNT; i++) {
+        uint8_t row = (uint8_t)(5 + i * 2);
+        put_bg_str(1, row, (i == sel) ? ">" : " ", PAL_TITLE);
+        put_bg_str(2, row, dev_scene_labels[i], (i == sel) ? PAL_TITLE : PAL_UI);
+    }
+    put_bg_str(2, 15, "A:GO    B:TITLE", PAL_UI);
+
+    SHOW_BKG;
+    HIDE_SPRITES;
+    DISPLAY_ON;
+
+    prev_keys = joypad();
+    while (1) {
+        uint8_t prev_sel = sel;
+        vsync();
+        keys = joypad();
+
+        if ((keys & J_UP) && !(prev_keys & J_UP)) {
+            sel = (sel == 0) ? (uint8_t)(SCENE_PRESET_COUNT - 1) : (uint8_t)(sel - 1);
+            sfx_talk();
+        } else if ((keys & J_DOWN) && !(prev_keys & J_DOWN)) {
+            sel = (sel + 1 >= SCENE_PRESET_COUNT) ? 0 : (uint8_t)(sel + 1);
+            sfx_talk();
+        } else if ((keys & (J_A | J_START)) && !(prev_keys & (J_A | J_START))) {
+            sfx_start();
+            while (joypad() & (J_A | J_START)) vsync();
+            return sel;
+        } else if ((keys & J_B) && !(prev_keys & J_B)) {
+            sfx_bump();
+            while (joypad() & J_B) vsync();
+            return 0xFF;
+        }
+
+        if (sel != prev_sel) {
+            uint8_t old_row = (uint8_t)(5 + prev_sel * 2);
+            uint8_t new_row = (uint8_t)(5 + sel * 2);
+            put_bg_str(1, old_row, " ", PAL_UI);
+            put_bg_str(2, old_row, dev_scene_labels[prev_sel], PAL_UI);
+            put_bg_str(1, new_row, ">", PAL_TITLE);
+            put_bg_str(2, new_row, dev_scene_labels[sel], PAL_TITLE);
+        }
+
+        prev_keys = keys;
+    }
+}
+#endif
+
+uint8_t title_screen_run_banked(void) BANKED {
+    uint8_t y, tick = 0;
+    uint8_t keys, prev_keys;
+
+    draw_title_bg_b6();
 
     prev_keys = joypad();
     while (1) {
@@ -778,6 +875,20 @@ void title_screen_run_banked(void) BANKED {
         }
 
         keys = joypad();
+#if DEV_BUILD
+        if ((keys & J_SELECT) && !(prev_keys & J_SELECT)) {
+            uint8_t chosen;
+            sfx_talk();
+            chosen = dev_scene_select_run_b6();
+            if (chosen != 0xFF) {
+                return chosen;
+            }
+            draw_title_bg_b6();
+            tick = 0;
+            prev_keys = joypad();
+            continue;
+        }
+#endif
         if (((keys & (J_START | J_A)) != 0) && ((prev_keys & (J_START | J_A)) == 0)) {
             sfx_start();
             put_bg_str(4, 13, "PRESS START", PAL_TITLE);
@@ -792,4 +903,5 @@ void title_screen_run_banked(void) BANKED {
     while (joypad() & (J_START | J_A)) {
         vsync();
     }
+    return SCENE_PRESET_S1_BUNGALOW;
 }
