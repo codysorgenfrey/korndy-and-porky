@@ -329,9 +329,9 @@ const DialoguePage dlg_fluffy_boss_ko[3] = {
 };
 
 const DialoguePage dlg_fluffy_victory[5] = {
-    { "FLUFFY", PORTRAIT_NONE, "HFF... HFF... SO MUCH... BACON..." },
-    { "FLUFFY", PORTRAIT_NONE, "MY HEART... CAN'T TAKE ANOTHER PORKER!" },
-    { "FLUFFY", PORTRAIT_NONE, "FINE!! CROSS THE BRIDGE, YOU TWO!" },
-    { "KORNDY", PORTRAIT_KORNDY, "WE DID IT! NEXT STOP: BRAMBLOS!" },
+    { "FLUFFY", PORTRAIT_NONE, "GHK... TOO MUCH... BACON..." },
+    { "FLUFFY", PORTRAIT_NONE, "MY... CHOLESTEROL..." },
+    { "", PORTRAIT_NONE, "FLUFFY KEELS OVER IN CARDIAC ARREST!" },
+    { "KORNDY", PORTRAIT_KORNDY, "WHOA! WELL... THE BRIDGE IS CLEAR!" },
     { "MR. PORKY", PORTRAIT_PORKY, "..." },
 };

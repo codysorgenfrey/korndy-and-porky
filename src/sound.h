@@ -20,6 +20,7 @@ void sfx_rift(void) BANKED;
 void sfx_deadlift(void) BANKED;
 void sfx_toss(void) BANKED;
 void sfx_chomp(void) BANKED;
+void sfx_flatline(void) BANKED;
 void sfx_victory(void) BANKED;
 
 #endif

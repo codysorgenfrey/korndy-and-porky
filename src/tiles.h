@@ -142,6 +142,7 @@
 #define SPR1_BOOTH_L        60   /*  1 tile: 8x8 Carried PASTE Booth Left */
 #define SPR1_BOOTH_M        61   /*  1 tile: 8x8 Carried PASTE Booth Mid */
 #define SPR1_BOOTH_R        62   /*  1 tile: 8x8 Carried PASTE Booth Right */
+#define SPR1_TV_BASE        64   /*  4 tiles: 16x16 Pink Pillow TV copied from bg_tileset */
 
 /* Portrait VRAM Layout (VRAM Bank 1: 0..79 = 5 x 16 tiles) */
 #define PORTRAIT_TILE_COUNT 80

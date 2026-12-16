@@ -183,6 +183,14 @@ void sfx_chomp(void) BANKED {
     NR42_REG = 0xF1;
     NR43_REG = 0x32;
     NR44_REG = 0x80;
+}
+
+void sfx_flatline(void) BANKED {
+    /* Dramatic EKG hospital flatline tone! */
+    NR21_REG = 0x80;
+    NR22_REG = 0xC4;
+    NR23_REG = 0xA0;
+    NR24_REG = 0x86;
 
     NR21_REG = 0x80;
     NR22_REG = 0xC1;

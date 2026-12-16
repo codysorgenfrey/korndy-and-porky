@@ -289,6 +289,191 @@ void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
 }
 
 /* =========================================================================
+ * 1b. SCENE 5: CAMERA PAN, PINK PILLOW TV CONFISCATION & BOOTH BLOCKAGE
+ * ========================================================================= */
+static void set_bg_tile_attr_b6(uint8_t tx, uint8_t ty, uint8_t tile, uint8_t pal) {
+    VBK_REG = VBK_TILES;
+    set_bkg_tile_xy(tx, ty, tile);
+    VBK_REG = VBK_ATTRIBUTES;
+    set_bkg_tile_xy(tx, ty, pal);
+    VBK_REG = VBK_TILES;
+}
+
+static uint8_t draw_tv_sprite_b6(uint8_t oam, int16_t sx, int16_t sy) {
+    uint8_t r, c;
+    if (sx < -16 || sx >= 168 || sy < -16 || sy >= 152) return oam;
+    for (r = 0; r < 2; r++) {
+        for (c = 0; c < 2; c++) {
+            set_sprite_tile(oam, (uint8_t)(SPR1_TV_BASE + r * 2 + c));
+            set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | OPAL_PORKY_SKIN));
+            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16 + r * 8));
+            oam++;
+        }
+    }
+    return oam;
+}
+
+static uint8_t draw_wreck_booth_sprite_b6(uint8_t oam, int16_t sx, int16_t sy) {
+    static const uint8_t top_t[4] = { TILE_WRECK_TL, TILE_WRECK_TM, TILE_WRECK_TM, TILE_WRECK_TR };
+    static const uint8_t bot_t[4] = { TILE_WRECK_BL, TILE_WRECK_BM, TILE_WRECK_BM, TILE_WRECK_BR };
+    uint8_t c;
+    if (sx < -32 || sx >= 168 || sy < -16 || sy >= 152) return oam;
+    for (c = 0; c < 4; c++) {
+        set_sprite_tile(oam, top_t[c]);
+        set_sprite_prop(oam, OPAL_KORNDY_SHOES);
+        move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16));
+        oam++;
+    }
+    for (c = 0; c < 4; c++) {
+        set_sprite_tile(oam, bot_t[c]);
+        set_sprite_prop(oam, OPAL_KORNDY_SHOES);
+        move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 24));
+        oam++;
+    }
+    return oam;
+}
+
+static uint8_t draw_scene5_actors_b6(int16_t cx, int16_t cy,
+                                     int16_t korndy_x, int16_t korndy_y,
+                                     uint8_t korndy_dir, uint8_t tick) {
+    uint8_t oam = 0;
+    oam = draw_korndy(oam, korndy_x - cx, korndy_y - cy, korndy_dir, 0, DISGUISE_NONE);
+    oam = draw_porky(oam, (korndy_x - 18) - cx, korndy_y - cy, DIR_DOWN, 0);
+    oam = draw_16x16_npc(oam, (uint8_t)(SPR_PILLOWHEAD_BASE + (((tick >> 4) & 1) ? 4 : 0)),
+                         OPAL_PILLOWHEAD,
+                         MARKET_PILLOWHEAD_X - cx, MARKET_PILLOWHEAD_Y - cy);
+    return oam;
+}
+
+static void pan_camera_b6(int16_t cx, int16_t cy, int16_t tx, int16_t ty,
+                          int16_t korndy_x, int16_t korndy_y, uint8_t korndy_dir) {
+    uint8_t tick = 0;
+    while (cx != tx || cy != ty) {
+        if (cx < tx) { cx += 2; if (cx > tx) cx = tx; }
+        else if (cx > tx) { cx -= 2; if (cx < tx) cx = tx; }
+        if (cy < ty) { cy += 2; if (cy > ty) cy = ty; }
+        else if (cy > ty) { cy -= 2; if (cy < ty) cy = ty; }
+        vsync();
+        move_bkg((uint8_t)cx, (uint8_t)cy);
+        hide_sprites_from(draw_scene5_actors_b6(cx, cy, korndy_x, korndy_y, korndy_dir, tick++));
+    }
+}
+
+void scene5_pan_to_tv_banked(int16_t start_cx, int16_t start_cy,
+                             int16_t korndy_x, int16_t korndy_y) BANKED {
+    int16_t cx = 0, cy = 112;
+    int16_t crew_x, tv_y;
+    uint8_t f, oam;
+
+    /* 1. Smoothly pan camera to Pillowhead's couch & Pink Pillow TV */
+    pan_camera_b6(start_cx, start_cy, cx, cy, korndy_x, korndy_y, DIR_DOWN);
+
+    /* 2. PASTE(TM) Clean-Up Crew marches in from the right up to the TV */
+    for (crew_x = 160; crew_x >= 84; crew_x -= 2) {
+        vsync();
+        oam = draw_scene5_actors_b6(cx, cy, korndy_x, korndy_y, DIR_DOWN, (uint8_t)crew_x);
+        oam = draw_pasterick(oam, crew_x - cx, 152 - cy, (uint8_t)((crew_x >> 3) & 1));
+        hide_sprites_from(oam);
+    }
+
+    /* 3. Yoink! Replace BG TV tiles with empty crate + grass and lift TV sprite! */
+    sfx_bump();
+    vsync();
+    set_bg_tile_attr_b6(9,  20, TILE_EMPTY_CRATE, PAL_WOOD);
+    set_bg_tile_attr_b6(9,  21, TILE_EMPTY_CRATE, PAL_WOOD);
+    set_bg_tile_attr_b6(10, 20, TILE_GRASS,       PAL_GRASS);
+    set_bg_tile_attr_b6(10, 21, TILE_GRASS,       PAL_GRASS);
+
+    for (f = 0; f < 10; f++) {
+        tv_y = (int16_t)(160 - f);
+        vsync();
+        if (f < 4) move_bkg((uint8_t)(cx + ((f & 1) ? 1 : -1)), (uint8_t)cy);
+        else       move_bkg((uint8_t)cx, (uint8_t)cy);
+        oam = draw_scene5_actors_b6(cx, cy, korndy_x, korndy_y, DIR_DOWN, f);
+        oam = draw_tv_sprite_b6(oam, 74 - cx, tv_y - cy);
+        oam = draw_pasterick(oam, 84 - cx, 152 - cy, 1);
+        hide_sprites_from(oam);
+    }
+    move_bkg((uint8_t)cx, (uint8_t)cy);
+}
+
+void scene5_haul_tv_and_block_exit_banked(int16_t korndy_x, int16_t korndy_y) BANKED {
+    int16_t cx = 0, cy = 112;
+    int16_t crew_x, booth_x;
+    uint8_t f, oam, x;
+
+    /* 1. Crew hauls the protesting Pink Pillow TV off-screen right! */
+    for (crew_x = 84; crew_x <= 176; crew_x += 2) {
+        int8_t bob = (crew_x & 4) ? -1 : 1;
+        vsync();
+        oam = draw_scene5_actors_b6(cx, cy, korndy_x, korndy_y, DIR_DOWN, (uint8_t)crew_x);
+        oam = draw_tv_sprite_b6(oam, (crew_x - 10) - cx, (150 + bob) - cy);
+        oam = draw_pasterick(oam, crew_x - cx, 152 - cy, (uint8_t)((crew_x >> 3) & 1));
+        hide_sprites_from(oam);
+    }
+
+    /* 2. Pan camera up to the North Market Exit */
+    pan_camera_b6(cx, cy, 48, 0, korndy_x, korndy_y, DIR_UP);
+    cx = 48;
+    cy = 0;
+
+    /* 3. Spackle the rift beige, open the north arch, and clear old booth spot */
+    vsync();
+    for (x = 14; x <= 17; x++) {
+        set_bg_tile_attr_b6(x, 7, TILE_RIFT_PATCH, PAL_UI);
+        set_bg_tile_attr_b6(x, 8, TILE_RIFT_PATCH, PAL_UI);
+        set_bg_tile_attr_b6(x, 4, TILE_COBBLE,     PAL_WOOD);
+        set_bg_tile_attr_b6(x, 5, TILE_COBBLE,     PAL_WOOD);
+    }
+    set_bg_tile_attr_b6(13, 2, TILE_ARCH_L, PAL_WOOD);
+    set_bg_tile_attr_b6(18, 2, TILE_ARCH_R, PAL_WOOD);
+
+    /* 4. Crew shoves the overturned wrecked PASTE(TM) booth across the North Bridge exit! */
+    for (booth_x = 160; booth_x >= 112; booth_x -= 2) {
+        vsync();
+        oam = draw_scene5_actors_b6(cx, cy, korndy_x, korndy_y, DIR_UP, (uint8_t)booth_x);
+        oam = draw_wreck_booth_sprite_b6(oam, booth_x - cx, 24 - cy);
+        oam = draw_pasterick(oam, (booth_x + 28) - cx, 20 - cy, (uint8_t)((booth_x >> 3) & 1));
+        hide_sprites_from(oam);
+    }
+
+    /* 5. Heavy THUD! Lock wrecked booth into BG tiles (14..17, 3..4) + screen shake */
+    vsync();
+    set_bg_tile_attr_b6(14, 3, TILE_WRECK_TL, PAL_UI);
+    set_bg_tile_attr_b6(15, 3, TILE_WRECK_TM, PAL_UI);
+    set_bg_tile_attr_b6(16, 3, TILE_WRECK_TM, PAL_UI);
+    set_bg_tile_attr_b6(17, 3, TILE_WRECK_TR, PAL_UI);
+    set_bg_tile_attr_b6(14, 4, TILE_WRECK_BL, PAL_UI);
+    set_bg_tile_attr_b6(15, 4, TILE_WRECK_BM, PAL_UI);
+    set_bg_tile_attr_b6(16, 4, TILE_WRECK_BM, PAL_UI);
+    set_bg_tile_attr_b6(17, 4, TILE_WRECK_BR, PAL_UI);
+    sfx_bump();
+
+    for (f = 0; f < 10; f++) {
+        vsync();
+        move_bkg((uint8_t)(cx + ((f & 1) ? 2 : -2)),
+                 (uint8_t)(cy + ((f & 2) ? 1 : 0)));
+        oam = draw_scene5_actors_b6(cx, cy, korndy_x, korndy_y, DIR_UP, f);
+        oam = draw_pasterick(oam, 140 - cx, 20 - cy, 0);
+        hide_sprites_from(oam);
+    }
+    move_bkg((uint8_t)cx, (uint8_t)cy);
+
+    /* 6. Clean-Up Crew zips off-screen right, leaving the blocked exit in frame */
+    for (crew_x = 140; crew_x <= 216; crew_x += 3) {
+        vsync();
+        oam = draw_scene5_actors_b6(cx, cy, korndy_x, korndy_y, DIR_UP, (uint8_t)crew_x);
+        oam = draw_pasterick(oam, crew_x - cx, 20 - cy, (uint8_t)((crew_x >> 3) & 1));
+        hide_sprites_from(oam);
+    }
+}
+
+void scene5_pan_back_banked(int16_t end_cx, int16_t end_cy,
+                            int16_t korndy_x, int16_t korndy_y) BANKED {
+    pan_camera_b6(48, 0, end_cx, end_cy, korndy_x, korndy_y, DIR_UP);
+}
+
+/* =========================================================================
  * 2. SCENE 5: ORGANIC DEADLIFT OVERHEAD BOOTH HEAVE ANIMATION
  * ========================================================================= */
 void deadlift_anim_banked(int16_t cam_x, int16_t cam_y, uint8_t porky_sx, uint8_t porky_sy) BANKED {
@@ -344,7 +529,7 @@ void deadlift_anim_banked(int16_t cam_x, int16_t cam_y, uint8_t porky_sx, uint8_
 /* =========================================================================
  * 3. SCENE 6: FLUFFY'S BRIDGE CHARGE MINI-BOSS (Rapid-Fire Porker Toss!)
  * ========================================================================= */
-#define BOSS_MAX_HP      12
+#define BOSS_MAX_HP       8
 #define DUO_MAX_HP        3
 #define MAX_PORKERS       4
 #define ARENA_CAM_X      48
@@ -359,55 +544,39 @@ typedef struct {
     int16_t y;
 } PorkerProj;
 
-static void write_win_text(uint8_t x, uint8_t y, const char *s) {
-    uint8_t buf[20];
+/* Ultra-clean 1-row peripheral-vision HUD (WY=136, midnight-navy PAL_TITLE):
+ *   Left:  "***" (3 hearts)
+ *   Right: "FLUFFY [8 solid bar segments]" shrinking 1-to-1 per Porker hit */
+static void draw_boss_hud(uint8_t duo_hp, uint8_t boss_hp) {
+    uint8_t tiles[20];
     uint8_t attrs[20];
-    uint8_t len = 0;
-    while (s[len] && len < 20) {
-        buf[len] = char_to_tile(s[len]);
-        attrs[len] = PAL_UI;
-        len++;
-    }
-    VBK_REG = VBK_TILES;
-    set_win_tiles(x, y, len, 1, buf);
-    VBK_REG = VBK_ATTRIBUTES;
-    set_win_tiles(x, y, len, 1, attrs);
-    VBK_REG = VBK_TILES;
-}
-
-static void draw_boss_hud(uint8_t duo_hp, uint8_t boss_hp, uint8_t phase) {
-    char row0[21];
-    char row1[21];
     uint8_t i;
 
     for (i = 0; i < 20; i++) {
-        row0[i] = ' ';
-        row1[i] = ' ';
+        tiles[i] = TILE_SPACE;
+        attrs[i] = PAL_TITLE;
     }
-    row0[20] = '\0';
-    row1[20] = '\0';
 
-    /* Row 0: "DUO:***   FLUFFY:12 " */
-    row0[0] = 'D'; row0[1] = 'U'; row0[2] = 'O'; row0[3] = ':';
     for (i = 0; i < DUO_MAX_HP; i++) {
-        row0[4 + i] = (i < duo_hp) ? '*' : '-';
-    }
-    row0[10] = 'F'; row0[11] = 'L'; row0[12] = 'U';
-    row0[13] = 'F'; row0[14] = 'F'; row0[15] = 'Y'; row0[16] = ':';
-    row0[17] = (boss_hp >= 10) ? '1' : ' ';
-    row0[18] = (char)('0' + (boss_hp % 10));
-
-    /* Row 1: "A:PORKER TOSS  P1/3 " */
-    {
-        const char *hint = "A:PORKER TOSS  P";
-        for (i = 0; hint[i]; i++) row1[i] = hint[i];
-        row1[16] = (char)('0' + phase);
-        row1[17] = '/';
-        row1[18] = '3';
+        tiles[i] = (i < duo_hp) ? TILE_HEART : char_to_tile('-');
     }
 
-    write_win_text(0, 0, row0);
-    write_win_text(0, 1, row1);
+    tiles[5]  = char_to_tile('F');
+    tiles[6]  = char_to_tile('L');
+    tiles[7]  = char_to_tile('U');
+    tiles[8]  = char_to_tile('F');
+    tiles[9]  = char_to_tile('F');
+    tiles[10] = char_to_tile('Y');
+
+    for (i = 0; i < BOSS_MAX_HP; i++) {
+        tiles[12 + i] = (i < boss_hp) ? TILE_ACCENT : char_to_tile('-');
+    }
+
+    VBK_REG = VBK_TILES;
+    set_win_tiles(0, 0, 20, 1, tiles);
+    VBK_REG = VBK_ATTRIBUTES;
+    set_win_tiles(0, 0, 20, 1, attrs);
+    VBK_REG = VBK_TILES;
 }
 
 static void draw_boss_porky(uint8_t sx, uint8_t sy, uint8_t step, uint8_t invuln) {
@@ -444,13 +613,14 @@ static void draw_boss_korndy(uint8_t sx, uint8_t sy, uint8_t anim, uint8_t invul
     }
 }
 
-static void draw_boss_fluffy(uint8_t sx, uint8_t sy, uint8_t frame, uint8_t flash) {
+static void draw_boss_fluffy(uint8_t sx, uint8_t sy, uint8_t frame, uint8_t flash, uint8_t flip_y) {
     uint8_t base = (uint8_t)(SPR1_FLUFFY_BASE + (frame ? 9 : 0));
-    uint8_t prop = (uint8_t)((flash ? OPAL_KORNDY_SHOES : OPAL_EXTRA) | OAM_BANK1);
+    uint8_t prop = (uint8_t)((flash ? OPAL_KORNDY_SHOES : OPAL_EXTRA) | OAM_BANK1 | (flip_y ? S_FLIPY : 0));
     uint8_t r, c, idx = 15;
     for (r = 0; r < 3; r++) {
+        uint8_t src_r = flip_y ? (uint8_t)(2 - r) : r;
         for (c = 0; c < 3; c++) {
-            set_sprite_tile(idx, (uint8_t)(base + r * 3 + c));
+            set_sprite_tile(idx, (uint8_t)(base + src_r * 3 + c));
             set_sprite_prop(idx, prop);
             move_sprite(idx, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16 + r * 8));
             idx++;
@@ -483,9 +653,9 @@ uint8_t boss_fluffy_run(void) BANKED {
     /* Lock camera cleanly onto Burrowen Bridge arena */
     move_bkg(ARENA_CAM_X, ARENA_CAM_Y);
 
-    /* Show bottom 2-row Window HUD (WY=128 -> rows 16..17 of screen) */
-    move_win(7, 128);
-    draw_boss_hud(duo_hp, boss_hp, phase);
+    /* Show ultra-clean 1-row peripheral-vision HUD (WY=136 -> bottom row 17) */
+    move_win(7, 136);
+    draw_boss_hud(duo_hp, boss_hp);
     SHOW_WIN;
     SHOW_SPRITES;
 
@@ -519,9 +689,9 @@ uint8_t boss_fluffy_run(void) BANKED {
         }
         prev_keys = keys;
 
-        /* 3. Update phase from Fluffy HP */
-        if (boss_hp <= 4) phase = 3;
-        else if (boss_hp <= 8) phase = 2;
+        /* 3. Update phase from Fluffy HP (8-segment bar: P1=8..6, P2=5..3, P3=2..1) */
+        if (boss_hp <= 2) phase = 3;
+        else if (boss_hp <= 5) phase = 2;
         else phase = 1;
 
         /* 4. Fluffy AI state machine */
@@ -541,14 +711,14 @@ uint8_t boss_fluffy_run(void) BANKED {
             if (f_timer > 0) f_timer--;
             else {
                 f_state = 1;
-                f_timer = (phase == 1) ? 24 : ((phase == 2) ? 18 : 14);
+                f_timer = (phase == 1) ? 26 : ((phase == 2) ? 20 : 16);
                 sfx_rage();
             }
         } else if (f_state == 1) {
-            /* Telegraph pause + shake before charging! */
+            /* Clear visual telegraph pause + flash at top of bridge before charging */
             if (f_timer > 0) {
                 f_timer--;
-                f_flash = (uint8_t)(f_timer & 2);
+                f_flash = (uint8_t)((f_timer & 4) ? 1 : 0);
             } else {
                 f_state = 2;
             }
@@ -568,7 +738,7 @@ uint8_t boss_fluffy_run(void) BANKED {
                     invuln = 48;
                     shake = 12;
                     sfx_rage();
-                    draw_boss_hud(duo_hp, boss_hp, phase);
+                    draw_boss_hud(duo_hp, boss_hp);
                 }
                 f_state = 3;
             }
@@ -603,16 +773,18 @@ uint8_t boss_fluffy_run(void) BANKED {
                 porkers[i].active = 0;
                 move_sprite(slot, 0, 0);
                 if (boss_hp > 0) boss_hp--;
-                f_flash = 8;
+                f_flash = 10;
                 shake = 6;
                 sfx_chomp();
-                /* Knock Fluffy back slightly during a charge! */
-                if (f_state == 2 && fy > 22) {
-                    fy -= 10;
+                /* Crisp pushback right on Fluffy! */
+                if (f_state == 2 && fy > 20) {
+                    fy -= 12;
+                } else if (fy > 12) {
+                    fy -= 3;
                 }
-                draw_boss_hud(duo_hp, boss_hp, phase);
+                draw_boss_hud(duo_hp, boss_hp);
                 /* Crisp 3-frame GBC hit-stop! */
-                draw_boss_fluffy(fx, (uint8_t)fy, (anim >> 3) & 1, 1);
+                draw_boss_fluffy(fx, (uint8_t)fy, (anim >> 3) & 1, 1, 0);
                 vsync(); vsync(); vsync();
                 continue;
             }
@@ -634,19 +806,57 @@ uint8_t boss_fluffy_run(void) BANKED {
         /* 7. Render Duo + Fluffy sprites */
         {
             uint8_t kx = (px > 70) ? (uint8_t)(px - 14) : (uint8_t)(px + 20);
+            uint8_t f_draw_x = (f_state == 1) ? (uint8_t)(fx + ((f_timer & 2) ? 1 : -1)) : fx;
             draw_boss_porky(px, DUO_Y, (anim >> 3) & 1, invuln);
             draw_boss_korndy(kx, (uint8_t)(DUO_Y + 2), anim, invuln);
-            draw_boss_fluffy(fx, (uint8_t)fy, (anim >> 3) & 1, f_flash);
+            draw_boss_fluffy(f_draw_x, (uint8_t)fy, (anim >> 3) & 1, f_flash, 0);
         }
     }
 
-    /* End-of-fight dramatic finish */
+    /* End-of-fight dramatic finish: Canon Cardiac Arrest! */
     if (boss_hp == 0) {
-        sfx_pop();
-        for (i = 0; i < 24; i++) {
+        /* Clear active projectiles */
+        for (i = 0; i < MAX_PORKERS; i++) move_sprite((uint8_t)(24 + i), 0, 0);
+        move_bkg(ARENA_CAM_X, ARENA_CAM_Y);
+
+        /* Dramatic thump-thump heartbeat clutching chest */
+        sfx_bump();
+        for (i = 0; i < 14; i++) {
             vsync();
-            draw_boss_fluffy(fx, (uint8_t)fy, i & 1, i & 2);
-            move_bkg((uint8_t)(ARENA_CAM_X + ((i & 1) ? 3 : -3)), ARENA_CAM_Y);
+            draw_boss_fluffy((uint8_t)(fx + ((i & 1) ? 1 : -1)), (uint8_t)fy, 0, (i < 4) ? 1 : 0, 0);
+        }
+        sfx_bump();
+        for (i = 0; i < 14; i++) {
+            vsync();
+            draw_boss_fluffy((uint8_t)(fx + ((i & 1) ? 2 : -2)), (uint8_t)fy, 1, (i < 6) ? 1 : 0, 0);
+        }
+
+        /* EKG flatline + Fluffy keels over upside-down onto the bridge! */
+        sfx_flatline();
+        for (i = 0; i < 20; i++) {
+            vsync();
+            draw_boss_fluffy(fx, (uint8_t)(fy + (i >> 1)), 0, (i & 2) ? 1 : 0, (i >= 8) ? 1 : 0);
+        }
+
+        /* Heavy collapse thud + screen shake */
+        sfx_bump();
+        for (i = 0; i < 8; i++) {
+            vsync();
+            move_bkg((uint8_t)(ARENA_CAM_X + ((i & 1) ? 3 : -3)),
+                     (uint8_t)(ARENA_CAM_Y + ((i & 2) ? 2 : -2)));
+            draw_boss_fluffy(fx, (uint8_t)(fy + 10), 0, 0, 1);
+        }
+        move_bkg(ARENA_CAM_X, ARENA_CAM_Y);
+
+        /* Blink out collapsed Fluffy so the bridge is visibly cleared */
+        for (i = 0; i < 16; i++) {
+            vsync();
+            if (i & 2) {
+                draw_boss_fluffy(fx, (uint8_t)(fy + 10), 0, 0, 1);
+            } else {
+                uint8_t s;
+                for (s = 15; s < 24; s++) move_sprite(s, 0, 0);
+            }
         }
         move_bkg(ARENA_CAM_X, ARENA_CAM_Y);
         sfx_victory();

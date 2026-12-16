@@ -665,16 +665,19 @@ static void run_overworld(uint8_t scene_preset) {
                 sfx_heal();
                 dialogue_show_pages(dlg_porky_banner, 1);
 
-                /* Scene 5: PASTE(TM) Clean-Up Crew spackles Rift, confiscates TV, tips booth over Bridge exit! */
-                dialogue_show_pages(dlg_cleanup_chaos, 4);
-                screen_fade_out_black(bg_palettes, 8, spr_palettes, 8);
+                /* Scene 5: Visible camera pan -> Pink Pillow TV heist -> North Exit booth shove! */
+                dialogue_show_pages(&dlg_cleanup_chaos[0], 1);
+                scene5_pan_to_tv_banked(cam_x, cam_y, lead_x, lead_y);
+                dialogue_show_pages(&dlg_cleanup_chaos[1], 2);
+                scene5_haul_tv_and_block_exit_banked(lead_x, lead_y);
+                dialogue_show_pages(&dlg_cleanup_chaos[3], 1);
+                scene5_pan_back_banked(cam_x, cam_y, lead_x, lead_y);
                 cur_rift_state = RIFT_BLOCKED;
                 map_set_m3_state(cur_rift_state, cur_boss_done);
                 map_load(MAP_MARKET);
                 render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                              npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                              active_disguise, &cam_x, &cam_y);
-                screen_fade_in_black(bg_palettes, 8, spr_palettes, 8);
                 keys = joypad();
             } else if (target == INTERACT_WRECK_BOOTH) {
                 /* Scene 5: Organic Deadlift Tutorial on Overturned PASTE(TM) Demo Booth */
