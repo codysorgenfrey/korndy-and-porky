@@ -58,7 +58,9 @@ extern const DialoguePage dlg_pasterick_booth[6];
 
 /* Scene 4: The Baseline(TM) Rift & Mr. Porky Joins */
 extern const DialoguePage dlg_rift_tear[2];
-extern const DialoguePage dlg_porky_joins[4];
+extern const DialoguePage dlg_hedgehog_rescue[4];
+extern const DialoguePage dlg_porky_joins[5];
+extern const DialoguePage dlg_porky_banner[1];
 
 /* Scene 5: PASTE(TM) Clean-Up, TV Confiscation & Organic Deadlift Tutorial */
 extern const DialoguePage dlg_cleanup_chaos[4];

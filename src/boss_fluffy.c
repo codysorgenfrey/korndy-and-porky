@@ -245,6 +245,7 @@ void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
         oam = 0;
         /* Korndy is further south (closer), so draw Korndy first for Y-sorting */
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, 140 - cam_x, 68 - cam_y);
         oam = draw_porky(oam, px - cam_x, (int16_t)(py + hop_arc[f]) - cam_y, DIR_DOWN, (f >> 2) & 1);
         hide_sprites_from(oam);
     }
@@ -258,27 +259,30 @@ void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
                  (uint8_t)(cam_y + ((f & 2) ? 1 : -1)));
         oam = 0;
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, 140 - cam_x, 68 - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, 0);
         hide_sprites_from(oam);
     }
     move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 
-    /* Phase 2: Step out onto the market square next to Korndy */
+    /* Phase 2: Step out onto the market square next to Korndy (hedgehog unfazed on edge!) */
     for (f = 0; f < 20; f++) {
         if (px > korndy_x - 18) px--;
         if (py < korndy_y)      py++;
         vsync();
         oam = 0;
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, 140 - cam_x, 68 - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, (f >> 2) & 1);
         hide_sprites_from(oam);
     }
 
-    /* Brief deadpan pause standing side-by-side */
+    /* Brief deadpan pause standing side-by-side over the unbothered hedgehog */
     for (f = 0; f < 18; f++) {
         vsync();
         oam = 0;
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_LEFT, 0, DISGUISE_NONE);
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, 140 - cam_x, 68 - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, 0);
         hide_sprites_from(oam);
     }

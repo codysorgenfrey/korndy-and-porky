@@ -649,15 +649,21 @@ static void run_overworld(uint8_t scene_preset) {
                 scene4_rift_fx_banked(cam_x, cam_y);
                 dialogue_show_pages(dlg_rift_tear, 2);
 
-                /* Animate Mr. Porky climbing out of the rift hole onto Market Square! */
+                /* Animate huge silent pig climbing out of the rift hole beside an unfazed hedgehog! */
                 scene4_porky_emerge_banked(cam_x, cam_y, lead_x, lead_y);
 
-                /* Mr. Porky silently joins the party! */
+                /* Hedgehog-Rescue Bonding Beat (tiny involuntary POP! spark + one-arm stall lift) */
+                sfx_pop();
+                fx_flash_shake_banked(0, 12, cam_x, cam_y);
+                dialogue_show_pages(dlg_hedgehog_rescue, 4);
+
+                /* First Meeting & Korndy christens him "MR. PORKY" on the spot! */
                 porky_joined = 1;
                 init_trail(lead_x, lead_y);
                 conv_view_run(CHAR_KORNDY, CONV_NPC_PORKY, DISGUISE_NONE, CONV_NO_RUMBLE,
-                              dlg_porky_joins, 4, cam_x, cam_y);
+                              dlg_porky_joins, 5, cam_x, cam_y);
                 sfx_heal();
+                dialogue_show_pages(dlg_porky_banner, 1);
 
                 /* Scene 5: PASTE(TM) Clean-Up Crew spackles Rift, confiscates TV, tips booth over Bridge exit! */
                 dialogue_show_pages(dlg_cleanup_chaos, 4);
