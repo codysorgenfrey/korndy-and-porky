@@ -123,12 +123,13 @@
 
 #define BG_TILE_COUNT       154
 
-/* Sprite VRAM Bank 0 Layout (0..109 = 110 tiles) */
+/* Sprite VRAM Bank 0 Layout (0..115 = 116 tiles) */
 #define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */
 #define SPR_KORNDY_SHOES    36   /* 36=stand, 37=step, 38=side */
 #define SPR_PORKY_BASE      40   /* 54 tiles: 6 frames x 9 tiles (24x24) */
 #define SPR_PILLOWHEAD_BASE 94   /*  8 tiles: 2 frames x 4 tiles (16x16) */
 #define SPR_HEDGEHOG_BASE  102   /*  8 tiles: 2 frames x 4 tiles (16x16) */
+#define SPR_KORNDY_POPPED  110   /*  6 tiles: 1 frame x 6 tiles (16x24 Popped Korndy) */
 
 /* Sprite VRAM Bank 1 Layout (0..58 = 59 tiles, selected via OAMF_BANK1 / 0x08) */
 #define SPR1_FLUFFY_BASE     0   /* 18 tiles: 2 frames x 9 tiles (24x24) */
@@ -142,7 +143,7 @@
 #define SPR1_BOOTH_L        60   /*  1 tile: 8x8 Carried PASTE Booth Left */
 #define SPR1_BOOTH_M        61   /*  1 tile: 8x8 Carried PASTE Booth Mid */
 #define SPR1_BOOTH_R        62   /*  1 tile: 8x8 Carried PASTE Booth Right */
-#define SPR1_TV_BASE        64   /*  4 tiles: 16x16 Pink Pillow TV copied from bg_tileset */
+#define SPR1_TV_BASE        63   /*  4 tiles: 16x16 Opaque Carried Pink Pillow TV Sprite */
 
 /* Portrait VRAM Layout (VRAM Bank 1: 0..79 = 5 x 16 tiles) */
 #define PORTRAIT_TILE_COUNT 80
@@ -182,6 +183,7 @@
 #define DISGUISE_DUCK    2  /* Orange Rubber Duck Beak (Valid) */
 #define DISGUISE_PENCIL  3  /* Giant Pink Pencil Eraser (Valid) */
 #define DISGUISE_BANANA  4  /* Banana Sticker / Peel (Decoy Gag) */
+#define DISGUISE_POPPED  0xFFU /* Popped Korndy transformation state */
 
 extern const palette_color_t bg_palettes[8 * 4];
 extern const palette_color_t spr_palettes[8 * 4];

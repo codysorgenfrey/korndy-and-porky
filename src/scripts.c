@@ -335,3 +335,7 @@ const DialoguePage dlg_fluffy_victory[5] = {
     { "KORNDY", PORTRAIT_KORNDY, "WHOA! WELL... THE BRIDGE IS CLEAR!" },
     { "MR. PORKY", PORTRAIT_PORKY, "..." },
 };
+
+const DialoguePage dlg_fluffy_ko[1] = {
+    { "", PORTRAIT_NONE, "OUT COLD. SMELLS LIKE BACON." },
+};

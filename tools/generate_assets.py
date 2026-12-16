@@ -1914,6 +1914,37 @@ KORNDY_SHOES_SIDE = [
     ".322223.",
 ]
 
+# Popped Korndy (16x24): Exploded white & buttery-gold popcorn puff!
+# Row 0 (y=0..7):  OPAL_EXTRA (1=pure white popcorn puff, 2=golden butter crease, 3=black outline)
+# Row 1 (y=8..15): OPAL_KORNDY_HEAD (furious scowling face + blown-out hair/puff)
+# Row 2 (y=16..23):OPAL_EXTRA (puffy white popcorn body + toasted golden kernel crevices)
+KORNDY_POPPED = [
+    "...333....333...",
+    "..311133331113..",
+    ".31111122111113.",
+    "3111112112111113",
+    "3112111111112113",
+    ".31122111122113.",
+    "3111112222111113",
+    "3112111111112113",
+    ".32223222232223.",
+    ".32111322311123.",
+    "..311311113113..",
+    "..311311113113..",
+    "..311133331113..",
+    "...3132222313...",
+    "....33333333....",
+    "..331122221133..",
+    ".31111211211113.",
+    "3112111111112113",
+    "3111122112211113",
+    ".31111122111113.",
+    "..331111111133..",
+    "...3112332113...",
+    "....333..333....",
+    "................",
+]
+
 # =============================================================================
 # 5. MR. PORKY 24x24 (3x3 TILES) DUAL-PALETTE 4-WAY SPRITES
 # =============================================================================
@@ -2678,6 +2709,51 @@ SPR_BOOTH_R = [
     "32..32..",
 ]
 
+# 63..66: 16x16 Opaque Carried Pink Pillow TV Sprite (OPAL_PORKY_SKIN: 1=pastel pink screen, 2=blush/trim, 3=dark CRT bezel/face)
+SPR_TV_TL = [
+    "..3.....",
+    "...33333",
+    "33333333",
+    "33333333",
+    "33111111",
+    "33111311",
+    "33112111",
+    "33111113",
+]
+
+SPR_TV_TR = [
+    ".....3..",
+    "33333...",
+    "33333333",
+    "33333333",
+    "11111133",
+    "11311133",
+    "11121133",
+    "31111133",
+]
+
+SPR_TV_BL = [
+    "33111111",
+    "33333333",
+    "33222222",
+    "33333333",
+    "..33....",
+    "..33....",
+    "........",
+    "........",
+]
+
+SPR_TV_BR = [
+    "11111133",
+    "33333333",
+    "22222233",
+    "33333333",
+    "....33..",
+    "....33..",
+    "........",
+    "........",
+]
+
 
 def build_bg_tileset():
     tiles = []
@@ -2701,16 +2777,17 @@ def build_korndy_sheet():
         KORNDY_UP_0,   KORNDY_UP_1,
         KORNDY_SIDE_0, KORNDY_SIDE_1,
     ]
-    img = make_indexed_img(16, 160)
+    img = make_indexed_img(16, 184)
     for idx, fr in enumerate(frames):
         blit_block(img, 0, idx * 24, fr, 16, 24)
     blit_tile(img, 0, 18, KORNDY_SHOES_STAND)
     blit_tile(img, 1, 18, KORNDY_SHOES_STEP)
     blit_tile(img, 0, 19, KORNDY_SHOES_SIDE)
     blit_tile(img, 1, 19, KORNDY_SHOES_STAND)
+    blit_block(img, 0, 160, KORNDY_POPPED, 16, 24)
     out = os.path.join(ROOT, "assets", "sprites", "korndy.png")
     img.save(out)
-    print(f"Wrote {out} (40 tiles)")
+    print(f"Wrote {out} (46 tiles)")
 
 
 def build_porky_sheet():
@@ -2775,6 +2852,7 @@ def build_disguises_sheet():
     tiles = [
         DISG_TAXI, DISG_DUCK_FRONT, DISG_DUCK_SIDE, DISG_PENCIL, DISG_BANANA,
         SPR_PORKER, SPR_BOOTH_L, SPR_BOOTH_M, SPR_BOOTH_R,
+        SPR_TV_TL, SPR_TV_TR, SPR_TV_BL, SPR_TV_BR,
     ]
     img = make_indexed_img(8, 8 * len(tiles))
     for i, t in enumerate(tiles):

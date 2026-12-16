@@ -53,6 +53,7 @@ void tiles_load_vram_data(void) {
     VBK_REG = VBK_BANK_0;
     set_bkg_data(0, BG_TILE_COUNT, bg_tileset_tiles);
     set_sprite_data(SPR_KORNDY_BASE,     40, korndy_tiles);
+    set_sprite_data(SPR_KORNDY_POPPED,    6, korndy_tiles + (40U * 16U));
     set_sprite_data(SPR_PORKY_BASE,      54, porky_tiles);
     set_sprite_data(SPR_PILLOWHEAD_BASE, 16, npcs_tiles);
 
@@ -60,8 +61,7 @@ void tiles_load_vram_data(void) {
     VBK_REG = VBK_BANK_1;
     set_sprite_data(SPR1_FLUFFY_BASE,    18, fluffy_spr_tiles);
     set_sprite_data(SPR1_PASTERICK_BASE, 18, market_npcs_tiles);
-    set_sprite_data(SPR1_DISG_TAXI,       9, disguises_tiles);
-    set_sprite_data(SPR1_TV_BASE,         4, bg_tileset_tiles + ((uint16_t)TILE_TV_TL * 16U));
+    set_sprite_data(SPR1_DISG_TAXI,      13, disguises_tiles);
     set_bkg_data(0, PORTRAIT_TILE_COUNT, portraits_tiles);
     VBK_REG = VBK_BANK_0;
 }

@@ -79,5 +79,6 @@ extern const DialoguePage dlg_bramblos_sign[1];
 extern const DialoguePage dlg_fluffy_bridge_intro[5];
 extern const DialoguePage dlg_fluffy_boss_ko[3];
 extern const DialoguePage dlg_fluffy_victory[5];
+extern const DialoguePage dlg_fluffy_ko[1];
 
 #endif

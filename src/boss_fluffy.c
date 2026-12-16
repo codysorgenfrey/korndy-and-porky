@@ -41,16 +41,18 @@ uint8_t draw_16x16_npc(uint8_t oam, uint8_t base_tile, uint8_t prop,
 }
 
 uint8_t draw_fluffy(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame) BANKED {
-    uint8_t base = (uint8_t)(SPR1_FLUFFY_BASE + frame * 9);
+    uint8_t ko = (frame == 2) ? 1 : 0;
+    uint8_t base = (uint8_t)(SPR1_FLUFFY_BASE + (ko ? 0 : (frame * 9)));
     uint8_t r, c;
     if (sx < -24 || sx >= 168 || sy < -24 || sy >= 152) {
         return oam;
     }
     for (r = 0; r < 3; r++) {
+        uint8_t src_r = ko ? (uint8_t)(2 - r) : r;
         for (c = 0; c < 3; c++) {
-            uint8_t pal = (r == 1 && c == 1) ? OPAL_KORNDY_SHOES : OPAL_EXTRA;
-            set_sprite_tile(oam, (uint8_t)(base + r * 3 + c));
-            set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | pal));
+            uint8_t pal = (src_r == 1 && c == 1) ? OPAL_KORNDY_SHOES : OPAL_EXTRA;
+            set_sprite_tile(oam, (uint8_t)(base + src_r * 3 + c));
+            set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | pal | (ko ? S_FLIPY : 0)));
             move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16 + r * 8));
             oam++;
         }
@@ -90,9 +92,10 @@ uint8_t draw_ground_prop(uint8_t oam, uint8_t tile, uint8_t pal,
 
 uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
                     uint8_t step, uint8_t active_disguise) BANKED {
-    uint8_t flip_x = (dir == DIR_LEFT) ? 1 : 0;
+    uint8_t popped = (active_disguise == DISGUISE_POPPED);
+    uint8_t flip_x = (!popped && dir == DIR_LEFT) ? 1 : 0;
     uint8_t fidx = dir_to_frame_index(dir, step);
-    uint8_t base = (uint8_t)(SPR_KORNDY_BASE + fidx * 6);
+    uint8_t base = popped ? SPR_KORNDY_POPPED : (uint8_t)(SPR_KORNDY_BASE + fidx * 6);
     uint8_t shoe_tile, r, c;
     uint8_t p_shoe;
     int16_t ky = sy - 8;
@@ -101,7 +104,7 @@ uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
         return oam;
     }
 
-    if (active_disguise != DISGUISE_NONE &&
+    if (!popped && active_disguise != DISGUISE_NONE &&
         !(active_disguise == DISGUISE_DUCK && dir == DIR_UP)) {
         uint8_t dtile = SPR1_DISG_TAXI;
         uint8_t dprop = (uint8_t)(OAM_BANK1 | OPAL_KORNDY_BODY);
@@ -138,7 +141,9 @@ uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
         oam++;
     }
 
-    if (dir == DIR_LEFT || dir == DIR_RIGHT) {
+    if (popped) {
+        shoe_tile = SPR_KORNDY_SHOES;
+    } else if (dir == DIR_LEFT || dir == DIR_RIGHT) {
         shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 2));
     } else {
         shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 0));
@@ -152,7 +157,7 @@ uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
     oam++;
 
     for (r = 0; r < 3; r++) {
-        uint8_t pal = (r == 1) ? OPAL_KORNDY_HEAD : OPAL_KORNDY_BODY;
+        uint8_t pal = (r == 1) ? OPAL_KORNDY_HEAD : (popped ? OPAL_EXTRA : OPAL_KORNDY_BODY);
         uint8_t prop = flip_x ? (uint8_t)(S_FLIPX | pal) : pal;
         for (c = 0; c < 2; c++) {
             uint8_t src_c = flip_x ? (uint8_t)(1 - c) : c;
@@ -265,24 +270,78 @@ void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
     }
     move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 
-    /* Phase 2: Step out onto the market square next to Korndy (hedgehog unfazed on edge!) */
-    for (f = 0; f < 20; f++) {
-        if (px > korndy_x - 18) px--;
-        if (py < korndy_y)      py++;
+    /* Phase 2: Step over to the hedgehog on the crumbling rift edge & carry it to safety! */
+    int16_t hx = 140;
+    int16_t hy = 68;
+    for (f = 0; f < 14; f++) {
+        if (px < 130) px++;
         vsync();
         oam = 0;
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
-        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, 140 - cam_x, 68 - cam_y);
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
+        oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_RIGHT, (f >> 2) & 1);
+        hide_sprites_from(oam);
+    }
+
+    /* Scoop up the calm hedgehog with a tiny lift */
+    sfx_equip();
+    for (f = 0; f < 10; f++) {
+        if (f < 6) hy--;
+        vsync();
+        oam = 0;
+        oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
+        oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, 0);
+        hide_sprites_from(oam);
+    }
+
+    /* Carry the hedgehog safely away from the rift crack onto solid cobblestone */
+    for (f = 0; f < 28; f++) {
+        if (px < 146) px++;
+        if (py < 92)  py++;
+        hx = px + 14;
+        hy = py - 4;
+        vsync();
+        oam = 0;
+        oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_RIGHT, 0, DISGUISE_NONE);
+        oam = draw_16x16_npc(oam, (uint8_t)(SPR_HEDGEHOG_BASE + (((f >> 3) & 1) * 4)),
+                             OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, (f >> 2) & 1);
         hide_sprites_from(oam);
     }
 
-    /* Brief deadpan pause standing side-by-side over the unbothered hedgehog */
+    /* Gently set the completely unbothered hedgehog down at (160, 96) */
+    hy = 96;
+    for (f = 0; f < 10; f++) {
+        vsync();
+        oam = 0;
+        oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_RIGHT, 0, DISGUISE_NONE);
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
+        oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_RIGHT, 0);
+        hide_sprites_from(oam);
+    }
+
+    /* Phase 3: Walk over to stand side-by-side next to Korndy */
+    for (f = 0; f < 36; f++) {
+        if (px > korndy_x - 18) px--;
+        else if (px < korndy_x - 18) px++;
+        if (py < korndy_y) py++;
+        else if (py > korndy_y) py--;
+        vsync();
+        oam = 0;
+        oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
+        oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_LEFT, (f >> 2) & 1);
+        hide_sprites_from(oam);
+        if (px == korndy_x - 18 && py == korndy_y) break;
+    }
+
+    /* Brief deadpan pause standing side-by-side with the safe hedgehog nearby */
     for (f = 0; f < 18; f++) {
         vsync();
         oam = 0;
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_LEFT, 0, DISGUISE_NONE);
-        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, 140 - cam_x, 68 - cam_y);
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, 0);
         hide_sprites_from(oam);
     }
@@ -569,7 +628,7 @@ static void draw_boss_hud(uint8_t duo_hp, uint8_t boss_hp) {
     tiles[10] = char_to_tile('Y');
 
     for (i = 0; i < BOSS_MAX_HP; i++) {
-        tiles[12 + i] = (i < boss_hp) ? TILE_ACCENT : char_to_tile('-');
+        tiles[12 + i] = (i >= (uint8_t)(BOSS_MAX_HP - boss_hp)) ? TILE_ACCENT : char_to_tile('-');
     }
 
     VBK_REG = VBK_TILES;
@@ -848,15 +907,10 @@ uint8_t boss_fluffy_run(void) BANKED {
         }
         move_bkg(ARENA_CAM_X, ARENA_CAM_Y);
 
-        /* Blink out collapsed Fluffy so the bridge is visibly cleared */
+        /* Leave upside-down KO'd Fluffy sprawled on the bridge */
         for (i = 0; i < 16; i++) {
             vsync();
-            if (i & 2) {
-                draw_boss_fluffy(fx, (uint8_t)(fy + 10), 0, 0, 1);
-            } else {
-                uint8_t s;
-                for (s = 15; s < 24; s++) move_sprite(s, 0, 0);
-            }
+            draw_boss_fluffy(fx, (uint8_t)(fy + 10), 0, 0, 1);
         }
         move_bkg(ARENA_CAM_X, ARENA_CAM_Y);
         sfx_victory();

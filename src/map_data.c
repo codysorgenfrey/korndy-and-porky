@@ -629,6 +629,9 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
         if (t == TILE_SIGN) {
             return (ty < 15) ? INTERACT_BRAMBLOS_SIGN : INTERACT_BRIDGE_SIGN;
         }
+        if (px >= 124 && px <= 162 && py >= 86 && py <= 120) {
+            return INTERACT_FLUFFY;
+        }
         return INTERACT_NONE;
     }
 

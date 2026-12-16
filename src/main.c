@@ -180,15 +180,22 @@ static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
             count++;
         }
     } else if (map_current() == MAP_BRIDGE) {
+        actors[count].kind   = ACTOR_FLUFFY;
         if (!cur_boss_done) {
-            actors[count].kind   = ACTOR_FLUFFY;
             actors[count].sx     = 116 - cam_x;
             actors[count].sy     = 84 - cam_y;
             actors[count].foot_y = 84 + 23;
             actors[count].dir    = DIR_DOWN;
             actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
-            count++;
+        } else {
+            /* Dead upside-down Fluffy left sprawled on the side of the bridge */
+            actors[count].sx     = 132 - cam_x;
+            actors[count].sy     = 92 - cam_y;
+            actors[count].foot_y = 92 + 23;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = 2;
         }
+        count++;
     } else {
         actors[count].kind   = ACTOR_PILLOWHEAD;
         actors[count].sx     = PILLOWHEAD_X - cam_x;
@@ -437,15 +444,37 @@ static void run_overworld(uint8_t scene_preset) {
             /* Stepping onto front exit doormat -> Toe-stub gag inside doorway, then exit */
             if (lead_y >= 106 && lead_x >= 66 && lead_x <= 82) {
                 if (!stubbed_toe) {
-                    /* BONK! Nudge Korndy back 3px from the doorframe */
-                    lead_y -= 3;
+                    /* BONK! Nudge Korndy back from the doorframe & POP into popcorn! */
+                    lead_y -= 4;
+                    lead_dir = DIR_DOWN;
                     render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                                  npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                 active_disguise, &cam_x, &cam_y);
+                                 DISGUISE_POPPED, &cam_x, &cam_y);
                     /* 0.5s black-and-red heavy-metal rage flash + screen shake */
                     sfx_rage();
                     fx_flash_shake_banked(1, 28, cam_x, cam_y);
+                    /* Hold Popped Korndy visibly fuming before dialogue box opens */
+                    for (i = 0; i < 24; i++) {
+                        npc_ticks++;
+                        render_scene(lead_x, (int16_t)(lead_y - ((i & 4) ? 1 : 0)),
+                                     lead_dir, lead_char, 0, 0,
+                                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                                     DISGUISE_POPPED, &cam_x, &cam_y);
+                    }
                     dialogue_show_pages(dlg_toestub, 2);
+                    /* Hold popped briefly after dialogue, then snap back to normal Korndy */
+                    for (i = 0; i < 18; i++) {
+                        npc_ticks++;
+                        render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                                     DISGUISE_POPPED, &cam_x, &cam_y);
+                    }
+                    for (i = 0; i < 14; i++) {
+                        npc_ticks++;
+                        render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                                     active_disguise, &cam_x, &cam_y);
+                    }
                     stubbed_toe = 1;
                 }
                 switch_map(MAP_BURROWEN, 52, 72, DIR_DOWN, lead_char, npc_ticks,
@@ -579,6 +608,9 @@ static void run_overworld(uint8_t scene_preset) {
                 sfx_pop();
                 fx_flash_shake_banked(0, 30, cam_x, cam_y);
                 dialogue_show_pages(dlg_microwave_post, 1);
+                keys = joypad();
+            } else if (target == INTERACT_FLUFFY && map_current() == MAP_BRIDGE) {
+                dialogue_show_pages(dlg_fluffy_ko, 1);
                 keys = joypad();
             } else if (target == INTERACT_FLUFFY) {
                 /* Scene 2 Part 2: Fluffy's Gate Zoomed-In Perspective View */
