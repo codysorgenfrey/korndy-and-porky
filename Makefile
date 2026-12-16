@@ -102,7 +102,8 @@ $(BUILD_DIR)/gen_%.o: $(GEN_DIR)/%.c | $(BUILD_DIR)
 $(BUILD_DIR)/map_data.o: $(SRC_DIR)/map_data.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -Wf-bo3 -c -o $@ $<
 
-$(BUILD_DIR)/scripts.o: $(SRC_DIR)/scripts.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
+$(BUILD_DIR)/scripts.o: $(SRC_DIR)/scripts.c $(SRC_HDRS) $(GEN_HDRS) tools/check_dialogue.py | $(BUILD_DIR)
+	python3 tools/check_dialogue.py $(SRC_DIR)/scripts.c
 	$(LCC) $(CFLAGS) -Wf-bo4 -c -o $@ $<
 
 $(BUILD_DIR)/sound.o: $(SRC_DIR)/sound.c $(SRC_HDRS) | $(BUILD_DIR)

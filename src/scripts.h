@@ -65,7 +65,7 @@ extern const DialoguePage dlg_porky_banner[1];
 /* Scene 5: PASTE(TM) Clean-Up, TV Confiscation & Organic Deadlift Tutorial */
 extern const DialoguePage dlg_cleanup_chaos[4];
 extern const DialoguePage dlg_pillowhead_tv_gone[3];
-extern const DialoguePage dlg_rollout_schedule[3];
+extern const DialoguePage dlg_rollout_schedule[4];
 extern const DialoguePage dlg_pillowhead_select_tip[2];
 extern const DialoguePage dlg_booth_too_heavy[2];
 extern const DialoguePage dlg_booth_deadlift[2];
@@ -76,7 +76,7 @@ extern const DialoguePage dlg_rift_patch[1];
 /* Scene 6: Burrowen Bridge & Fluffy's Bridge Charge */
 extern const DialoguePage dlg_bridge_sign[1];
 extern const DialoguePage dlg_bramblos_sign[1];
-extern const DialoguePage dlg_fluffy_bridge_intro[4];
+extern const DialoguePage dlg_fluffy_bridge_intro[5];
 extern const DialoguePage dlg_fluffy_boss_ko[3];
 extern const DialoguePage dlg_fluffy_victory[5];
 

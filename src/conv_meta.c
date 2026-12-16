@@ -82,9 +82,9 @@ void conv_fill_palettes_banked(uint8_t lead_char, uint8_t npc_id,
     uint8_t i;
 
     for (i = 0; i < 4; i++) {
-        conv_pals[0 * 4 + i] = bg_palettes[i];      /* Pal 0: Crisp Dialogue UI */
-        conv_pals[1 * 4 + i] = conv_pal_stage[i];   /* Pal 1: Stage & Platform */
-        conv_pals[7 * 4 + i] = bg_palettes[i];      /* Pal 7: Fallback */
+        conv_pals[0 * 4 + i] = bg_palettes[i];          /* Pal 0: Crisp Dialogue UI */
+        conv_pals[1 * 4 + i] = conv_pal_stage[i];       /* Pal 1: Stage & Platform */
+        conv_pals[7 * 4 + i] = bg_palettes[7 * 4 + i];  /* Pal 7: Narration Banner */
     }
 
     player_pals = (lead_char == CHAR_PORKY) ? conv_pal_porky : conv_pal_korndy;

@@ -512,7 +512,7 @@ static void run_overworld(uint8_t scene_preset) {
             if (!cur_boss_done && lead_y <= 164) {
                 uint8_t won;
                 conv_view_run(lead_char, CONV_NPC_FLUFFY, active_disguise, CONV_NO_RUMBLE,
-                              dlg_fluffy_bridge_intro, 4, cam_x, cam_y);
+                              dlg_fluffy_bridge_intro, 5, cam_x, cam_y);
                 won = boss_fluffy_run();
                 if (won) {
                     cur_boss_done = 1;
@@ -707,7 +707,7 @@ static void run_overworld(uint8_t scene_preset) {
                                   dlg_pillowhead_tv_gone, 3, cam_x, cam_y);
                     /* Beat 2: PASTE(TM) Regional Rollout & Supply Schedule ONLY */
                     sfx_equip();
-                    dialogue_show_pages(dlg_rollout_schedule, 3);
+                    dialogue_show_pages(dlg_rollout_schedule, 4);
                     /* Beat 3: Pillowhead teaches SELECT to swap leads ONLY */
                     dialogue_show_pages(dlg_pillowhead_select_tip, 2);
                     schedule_read = 1;

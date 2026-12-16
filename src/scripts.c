@@ -94,8 +94,8 @@ const DialoguePage dlg_poster[2] = {
 };
 
 const DialoguePage dlg_photo[2] = {
-    { "CORNFIELD PHOTO", PORTRAIT_NONE, "A FRAMED PHOTO OF A CORNFIELD." },
-    { "CORNFIELD PHOTO", PORTRAIT_NONE, "THE WHOLE FAMILY?" },
+    { "FAMILY PHOTO", PORTRAIT_NONE, "A FRAMED PHOTO OF A CORNFIELD." },
+    { "FAMILY PHOTO", PORTRAIT_NONE, "THE WHOLE FAMILY?" },
 };
 
 const DialoguePage dlg_table_hedgehog[3] = {
@@ -225,15 +225,15 @@ const DialoguePage dlg_pasterick_booth[6] = {
  * ========================================================================= */
 
 const DialoguePage dlg_rift_tear[2] = {
-    { "???", PORTRAIT_NONE, "CRACK!! A GRAY-BEIGE RIFT RIPS OPEN!" },
+    { "", PORTRAIT_NONE, "CRACK!! A GRAY-BEIGE RIFT RIPS OPEN!" },
     { "PASTERICK", PORTRAIT_NONE, "CODE BEIGE! CONTAIN THE BASELINE!" },
 };
 
 const DialoguePage dlg_hedgehog_rescue[4] = {
     { "KORNDY", PORTRAIT_KORNDY, "WAIT- THERE'S HEDGEHOGS ON THE EDGE!" },
     { "KORNDY", PORTRAIT_KORNDY, "PHEW! NOT A QUILL OUT OF PLACE, LITTLE KINGS!" },
-    { "???", PORTRAIT_NONE, "THE HUGE SILENT PIG ONE-ARM LIFTS A COLLAPSING STALL!" },
-    { "???", PORTRAIT_NONE, "THE LAST HEDGEHOG WADDLES SAFELY OUT." },
+    { "", PORTRAIT_NONE, "THE HUGE SILENT PIG ONE-ARM LIFTS A FALLING STALL!" },
+    { "", PORTRAIT_NONE, "THE LAST HEDGEHOG WADDLES SAFELY OUT." },
 };
 
 const DialoguePage dlg_porky_joins[5] = {
@@ -245,7 +245,7 @@ const DialoguePage dlg_porky_joins[5] = {
 };
 
 const DialoguePage dlg_porky_banner[1] = {
-    { "DUO!", PORTRAIT_PORKY, "MR. PORKY JOINED THE DUO!" },
+    { "", PORTRAIT_PORKY, "MR. PORKY JOINED THE DUO!" },
 };
 
 /* =========================================================================
@@ -267,9 +267,10 @@ const DialoguePage dlg_pillowhead_tv_gone[3] = {
 };
 
 /* Beat 2: PASTE(TM) Regional Rollout & Supply Schedule ONLY */
-const DialoguePage dlg_rollout_schedule[3] = {
-    { "SCHEDULE", PORTRAIT_NONE, "PILLOWHEAD HANDS YOU A DROPPED CLIPBOARD." },
-    { "SCHEDULE", PORTRAIT_NONE, "PASTE ROLLOUT: BURROWEN (DONE) -> BRAMBLOS -> URCHMERE -> SNOUTIA." },
+const DialoguePage dlg_rollout_schedule[4] = {
+    { "", PORTRAIT_NONE, "PILLOWHEAD HANDS YOU A DROPPED CLIPBOARD." },
+    { "SCHEDULE", PORTRAIT_NONE, "PASTE ROLLOUT: BURROWEN (DONE) -> BRAMBLOS..." },
+    { "SCHEDULE", PORTRAIT_NONE, "... -> URCHMERE -> SNOUTIA!" },
     { "KORNDY", PORTRAIT_KORNDY, "BRAMBLOS IS JUST OVER BURROWEN BRIDGE!" },
 };
 
@@ -290,7 +291,7 @@ const DialoguePage dlg_booth_deadlift[2] = {
 };
 
 const DialoguePage dlg_booth_cleared[1] = {
-    { "WRECKAGE", PORTRAIT_NONE, "MR. PORKY TOSSED IT LIKE A FOLDING CHAIR." },
+    { "", PORTRAIT_NONE, "MR. PORKY TOSSED IT LIKE A FOLDING CHAIR." },
 };
 
 const DialoguePage dlg_empty_crate[1] = {
@@ -313,11 +314,12 @@ const DialoguePage dlg_bramblos_sign[1] = {
     { "NORTH SIGN", PORTRAIT_NONE, "BRAMBLOS AHEAD! WALK NORTH TO CONTINUE." },
 };
 
-const DialoguePage dlg_fluffy_bridge_intro[4] = {
-    { "FLUFFY", PORTRAIT_NONE, "ROAAAR!! WAIT A SECOND..." },
-    { "FLUFFY", PORTRAIT_NONE, "NO DISGUISE?! YOU WERE CORN ALL ALONG!!" },
-    { "KORNDY", PORTRAIT_KORNDY, "OH NO! MR. PORKY, TOSS PORKERS WITH A!" },
-    { "TIP", PORTRAIT_NONE, "MOVE LEFT/RIGHT! PRESS A TO TOSS PORKERS!" },
+const DialoguePage dlg_fluffy_bridge_intro[5] = {
+    { "FLUFFY", PORTRAIT_NONE, "HALT! BRIDGE IS LOCKED DOWN! CRIME SCENE PERIMETER!" },
+    { "FLUFFY", PORTRAIT_NONE, "PUBLIC SAFETY FIRST! NOBODY CROSSES!" },
+    { "FLUFFY", PORTRAIT_NONE, "...WAIT A SECOND. WHY DO YOU SMELL LIKE FRESH BACON?!" },
+    { "KORNDY", PORTRAIT_KORNDY, "UH OH! MR. PORKY, TOSS PORKERS WITH A!" },
+    { "", PORTRAIT_NONE, "MOVE LEFT/RIGHT! PRESS A TO TOSS PORKERS!" },
 };
 
 const DialoguePage dlg_fluffy_boss_ko[3] = {
@@ -329,7 +331,7 @@ const DialoguePage dlg_fluffy_boss_ko[3] = {
 const DialoguePage dlg_fluffy_victory[5] = {
     { "FLUFFY", PORTRAIT_NONE, "HFF... HFF... SO MUCH... BACON..." },
     { "FLUFFY", PORTRAIT_NONE, "MY HEART... CAN'T TAKE ANOTHER PORKER!" },
-    { "FLUFFY", PORTRAIT_NONE, "FINE!! CROSS THE BRIDGE, CORN BOY!" },
+    { "FLUFFY", PORTRAIT_NONE, "FINE!! CROSS THE BRIDGE, YOU TWO!" },
     { "KORNDY", PORTRAIT_KORNDY, "WE DID IT! NEXT STOP: BRAMBLOS!" },
     { "MR. PORKY", PORTRAIT_PORKY, "..." },
 };
