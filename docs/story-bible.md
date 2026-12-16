@@ -34,6 +34,18 @@
   - **Popping *(On-Demand Duo Launch Move)*:** No formal "mode" name — Korndy simply **pops** on demand (short cooldown), triggered by Mr. Porky's rotating library of deadpan dark-comedy micro-animations (flicking a **Zippo lighter** under Korndy's corn head, delivering a **stone-faced haymaker**, focusing a **magnifying glass**, slapping a **pat of butter + match** on his head, or jamming **heavy-metal headphones** onto his ears at max volume). Popping **launches Mr. Porky** (or completely unbothered hedgehog NPCs) onto hard-to-reach ledges, across gaps, or onto distant switches before Korndy snaps right back to cheerful.
 - **Backstory:** *(See Act 2 — bio-engineered as a discontinued "endless good-vibes mascot.")*
 
+#### Korndy's Corn Profanities *(Voice & Dialogue Bank)*
+
+Use these for Korndy's sudden heavy-metal meltdowns, pratfalls, and startled reactions (before snapping right back to aggressively cheerful):
+
+- `"Husk my life!!!"` *(Used in Act 1, Scene 1 — Bungalow doorframe toe-stub gag)*
+- `"What the shuck?!"`
+- `"Mother husker!"`
+- `"Oh, for corn's sake!"`
+- `"Cob-dammit!"`
+- `"Well, kernel me sideways."`
+- `"Son of a cob"`
+
 ### Mr. Porky — *"BUFF. STOIC. SURVIVES."*
 
 ![Mr. Porky Concept Art](../assets/concept-art/mr-porky.png)
