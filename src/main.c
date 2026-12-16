@@ -349,7 +349,7 @@ static void run_overworld(uint8_t scene_preset) {
         start_map = MAP_MARKET;
         lead_x = 120; lead_y = 44; lead_dir = DIR_UP;
         porky_joined = 1; stubbed_toe = 1; had_coffee = 1; megaphone_heard = 1;
-        fluffy_met = 1; fluffy_cleared = 1; schedule_read = 1;
+        fluffy_met = 1; fluffy_cleared = 1; schedule_read = 0;
         cur_rift_state = RIFT_BLOCKED;
     } else if (scene_preset == SCENE_PRESET_S6_BRIDGE) {
         start_map = MAP_BRIDGE;
@@ -630,28 +630,33 @@ static void run_overworld(uint8_t scene_preset) {
                 dialogue_show_pages(ep, 1);
                 keys = joypad();
             } else if (target == INTERACT_PASTERICK) {
-                /* Scene 3 -> Scene 4: Pasterick's PASTE(TM) Demo Booth -> Baseline(TM) Rift & Mr. Porky Joins! */
+                /* Scene 3 -> Scene 4: Pasterick's PASTE(TM) Demo Booth -> Overworld Baseline(TM) Rift & Mr. Porky Emerges! */
                 conv_view_run(lead_char, CONV_NPC_PASTERICK, active_disguise, 5,
                               dlg_pasterick_booth, 6, cam_x, cam_y);
 
-                /* Tear open the Baseline(TM) Rift in Market Plaza! */
+                /* Tear open the Baseline(TM) Rift in the OVERWORLD Market Plaza! */
                 cur_rift_state = RIFT_OPEN;
+                active_disguise = DISGUISE_NONE;
+                map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
                 map_set_m3_state(cur_rift_state, cur_boss_done);
                 map_load(MAP_MARKET);
-                if (lead_y < 80) lead_y = 82;
+                lead_x = 120;
+                lead_y = 86;
+                lead_dir = DIR_UP;
                 render_scene(lead_x, lead_y, DIR_UP, lead_char, 0, 0,
                              npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                              active_disguise, &cam_x, &cam_y);
                 scene4_rift_fx_banked(cam_x, cam_y);
-                dialogue_show_pages(dlg_rift_tear, 3);
+                dialogue_show_pages(dlg_rift_tear, 2);
 
-                /* Mr. Porky bursts out & joins the party! Disguise lost in the blast! */
+                /* Animate Mr. Porky climbing out of the rift hole onto Market Square! */
+                scene4_porky_emerge_banked(cam_x, cam_y, lead_x, lead_y);
+
+                /* Mr. Porky silently joins the party! */
                 porky_joined = 1;
-                active_disguise = DISGUISE_NONE;
-                map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
                 init_trail(lead_x, lead_y);
                 conv_view_run(CHAR_KORNDY, CONV_NPC_PORKY, DISGUISE_NONE, CONV_NO_RUMBLE,
-                              dlg_porky_joins, 5, cam_x, cam_y);
+                              dlg_porky_joins, 4, cam_x, cam_y);
                 sfx_heal();
 
                 /* Scene 5: PASTE(TM) Clean-Up Crew spackles Rift, confiscates TV, tips booth over Bridge exit! */
@@ -690,11 +695,22 @@ static void run_overworld(uint8_t scene_preset) {
             } else if (target == INTERACT_PILLOWHEAD && (lead_char == CHAR_KORNDY || (map_current() == MAP_MARKET && cur_rift_state >= RIFT_BLOCKED && !schedule_read))) {
                 uint8_t in_market = (map_current() == MAP_MARKET);
                 if (in_market && cur_rift_state >= RIFT_BLOCKED && !schedule_read) {
-                    /* Scene 5: Confiscated TV & PASTE(TM) Regional Rollout Schedule! */
+                    /* Scene 5: Cleanly paced one beat at a time (no couch-snuggle mixed in) */
+                    /* Beat 1: TV Confiscation ONLY */
                     conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
-                                  dlg_pillowhead_tv_gone, 4, cam_x, cam_y);
-                    dialogue_show_pages(dlg_rollout_schedule, 4);
+                                  dlg_pillowhead_tv_gone, 3, cam_x, cam_y);
+                    /* Beat 2: PASTE(TM) Regional Rollout & Supply Schedule ONLY */
+                    sfx_equip();
+                    dialogue_show_pages(dlg_rollout_schedule, 3);
+                    /* Beat 3: Pillowhead teaches SELECT to swap leads ONLY */
+                    dialogue_show_pages(dlg_pillowhead_select_tip, 2);
                     schedule_read = 1;
+                    prev_keys = joypad();
+                    continue;
+                } else if (in_market && cur_rift_state == RIFT_BLOCKED) {
+                    /* Repeat SELECT swap reminder while booth is still blocking */
+                    conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
+                                  dlg_pillowhead_select_tip, 2, cam_x, cam_y);
                 } else if (in_market) {
                     /* Instant Pillowhead Couch-Teleport Gag in Farmers Market! */
                     conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,

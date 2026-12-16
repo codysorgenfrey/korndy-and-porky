@@ -226,6 +226,64 @@ void scene4_rift_fx_banked(int16_t cam_x, int16_t cam_y) BANKED {
     move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 }
 
+/* Overworld animation: Mr. Porky climbs/bursts out of the rift hole onto Market Square */
+void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
+                                int16_t korndy_x, int16_t korndy_y) BANKED {
+    static const int8_t hop_arc[20] = {
+         0, -3, -6, -9, -11, -13, -14, -15, -15, -14,
+        -12, -10, -7, -4, -1, 2, 4, 6, 7, 8
+    };
+    int16_t px = 120;
+    int16_t py = 58;
+    uint8_t f, oam;
+
+    sfx_pop();
+
+    /* Phase 1: Burst up out of the jagged rift hole (x=112..143, y=56..71) */
+    for (f = 0; f < 20; f++) {
+        vsync();
+        oam = 0;
+        /* Korndy is further south (closer), so draw Korndy first for Y-sorting */
+        oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
+        oam = draw_porky(oam, px - cam_x, (int16_t)(py + hop_arc[f]) - cam_y, DIR_DOWN, (f >> 2) & 1);
+        hide_sprites_from(oam);
+    }
+
+    /* Heavy landing thud on the south lip of the rift */
+    py = 66;
+    sfx_bump();
+    for (f = 0; f < 8; f++) {
+        vsync();
+        move_bkg((uint8_t)(cam_x + ((f & 1) ? 2 : -2)),
+                 (uint8_t)(cam_y + ((f & 2) ? 1 : -1)));
+        oam = 0;
+        oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
+        oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, 0);
+        hide_sprites_from(oam);
+    }
+    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+
+    /* Phase 2: Step out onto the market square next to Korndy */
+    for (f = 0; f < 20; f++) {
+        if (px > korndy_x - 18) px--;
+        if (py < korndy_y)      py++;
+        vsync();
+        oam = 0;
+        oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
+        oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, (f >> 2) & 1);
+        hide_sprites_from(oam);
+    }
+
+    /* Brief deadpan pause standing side-by-side */
+    for (f = 0; f < 18; f++) {
+        vsync();
+        oam = 0;
+        oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_LEFT, 0, DISGUISE_NONE);
+        oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, 0);
+        hide_sprites_from(oam);
+    }
+}
+
 /* =========================================================================
  * 2. SCENE 5: ORGANIC DEADLIFT OVERHEAD BOOTH HEAVE ANIMATION
  * ========================================================================= */

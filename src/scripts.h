@@ -57,13 +57,14 @@ extern const DialoguePage dlg_stall_corn[1];
 extern const DialoguePage dlg_pasterick_booth[6];
 
 /* Scene 4: The Baseline(TM) Rift & Mr. Porky Joins */
-extern const DialoguePage dlg_rift_tear[3];
-extern const DialoguePage dlg_porky_joins[5];
+extern const DialoguePage dlg_rift_tear[2];
+extern const DialoguePage dlg_porky_joins[4];
 
 /* Scene 5: PASTE(TM) Clean-Up, TV Confiscation & Organic Deadlift Tutorial */
 extern const DialoguePage dlg_cleanup_chaos[4];
-extern const DialoguePage dlg_pillowhead_tv_gone[4];
-extern const DialoguePage dlg_rollout_schedule[4];
+extern const DialoguePage dlg_pillowhead_tv_gone[3];
+extern const DialoguePage dlg_rollout_schedule[3];
+extern const DialoguePage dlg_pillowhead_select_tip[2];
 extern const DialoguePage dlg_booth_too_heavy[2];
 extern const DialoguePage dlg_booth_deadlift[2];
 extern const DialoguePage dlg_booth_cleared[1];

@@ -35,6 +35,8 @@ void fx_flash_shake_banked(uint8_t is_metal, uint8_t frames,
                            int16_t cam_x, int16_t cam_y) BANKED;
 void fx_tremor_banked(uint8_t frames, int16_t cam_x, int16_t cam_y) BANKED;
 void scene4_rift_fx_banked(int16_t cam_x, int16_t cam_y) BANKED;
+void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
+                                int16_t korndy_x, int16_t korndy_y) BANKED;
 void deadlift_anim_banked(int16_t cam_x, int16_t cam_y, uint8_t porky_sx, uint8_t porky_sy) BANKED;
 uint8_t boss_fluffy_run(void) BANKED;
 void act1_complete_screen_run(void) BANKED;

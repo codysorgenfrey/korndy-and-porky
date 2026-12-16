@@ -224,18 +224,16 @@ const DialoguePage dlg_pasterick_booth[6] = {
  * SCENE 4: THE BASELINE(TM) RIFT & MR. PORKY JOINS
  * ========================================================================= */
 
-const DialoguePage dlg_rift_tear[3] = {
+const DialoguePage dlg_rift_tear[2] = {
     { "???", PORTRAIT_NONE, "CRACK!! A GRAY-BEIGE RIFT RIPS OPEN!" },
     { "PASTERICK", PORTRAIT_NONE, "CODE BEIGE! CONTAIN THE BASELINE!" },
-    { "???", PORTRAIT_NONE, "A HUGE PINK SILHOUETTE BURSTS OUT!!" },
 };
 
-const DialoguePage dlg_porky_joins[5] = {
-    { "KORNDY", PORTRAIT_KORNDY, "MR. PORKY?! YOU FELL OUT OF A RIFT?!" },
-    { "MR. PORKY", PORTRAIT_PORKY, "...MY COUCH. MY CARDBOARD." },
-    { "MR. PORKY", PORTRAIT_PORKY, "THAT BEIGE GOO SPILLED ON MY FLOOR." },
-    { "KORNDY", PORTRAIT_KORNDY, "PASTERICK'S CREW JUST RAN THAT WAY!" },
-    { "DUO!", PORTRAIT_PORKY, "MR. PORKY JOINED! PRESS SELECT TO SWAP!" },
+const DialoguePage dlg_porky_joins[4] = {
+    { "KORNDY", PORTRAIT_KORNDY, "WHAT THE SHUCK?! MR. PORKY?!" },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
+    { "KORNDY", PORTRAIT_KORNDY, "HE CLIMBED RIGHT OUT OF THAT HOLE!" },
+    { "DUO!", PORTRAIT_PORKY, "MR. PORKY SILENTLY JOINS YOUR PARTY!" },
 };
 
 /* =========================================================================
@@ -249,28 +247,34 @@ const DialoguePage dlg_cleanup_chaos[4] = {
     { "KORNDY", PORTRAIT_KORNDY, "THEY TIPPED THEIR BOOTH OVER THE EXIT!" },
 };
 
-const DialoguePage dlg_pillowhead_tv_gone[4] = {
+/* Beat 1: TV Confiscation ONLY */
+const DialoguePage dlg_pillowhead_tv_gone[3] = {
     { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "THEY TOOK MY TV FOR 'STANDARDIZING'!" },
-    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "PASTERICK DROPPED THIS CLIPBOARD..." },
-    { "SCHEDULE", PORTRAIT_NONE, "PASTE ROLLOUT: BURROWEN (DONE) ->" },
-    { "SCHEDULE", PORTRAIT_NONE, "BRAMBLOS -> URCHMERE -> SNOUTIA!" },
+    { "KORNDY", PORTRAIT_KORNDY, "OH, FOR CORN'S SAKE! WE'LL GET IT BACK!" },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
 };
 
-const DialoguePage dlg_rollout_schedule[4] = {
-    { "KORNDY", PORTRAIT_KORNDY, "BRAMBLOS IS RIGHT OVER BURROWEN BRIDGE!" },
-    { "MR. PORKY", PORTRAIT_PORKY, "...WE GET THE TV BACK. WE STICK TOGETHER." },
-    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "MY COUCH IS ALWAYS OPEN FOR A REST!" },
-    { "TIP", PORTRAIT_NONE, "HEAD NORTH TO THE OVERTURNED BOOTH!" },
+/* Beat 2: PASTE(TM) Regional Rollout & Supply Schedule ONLY */
+const DialoguePage dlg_rollout_schedule[3] = {
+    { "SCHEDULE", PORTRAIT_NONE, "PILLOWHEAD HANDS YOU A DROPPED CLIPBOARD." },
+    { "SCHEDULE", PORTRAIT_NONE, "PASTE ROLLOUT: BURROWEN (DONE) -> BRAMBLOS -> URCHMERE -> SNOUTIA." },
+    { "KORNDY", PORTRAIT_KORNDY, "BRAMBLOS IS JUST OVER BURROWEN BRIDGE!" },
+};
+
+/* Beat 3: Pillowhead teaches SELECT to swap leads ONLY */
+const DialoguePage dlg_pillowhead_select_tip[2] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "THAT NORTH EXIT IS BLOCKED SOLID..." },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "TRY PRESSING SELECT TO SWAP LEADS!" },
 };
 
 const DialoguePage dlg_booth_too_heavy[2] = {
-    { "KORNDY", PORTRAIT_KORNDY, "HRNGH! THIS PASTE BOOTH WEIGHS A TON!" },
-    { "KORNDY", PORTRAIT_KORNDY, "PRESS SELECT TO SWAP TO MR. PORKY!" },
+    { "KORNDY", PORTRAIT_KORNDY, "HRNGH! THIS BOOTH WEIGHS A TON!" },
+    { "KORNDY", PORTRAIT_KORNDY, "NO WAY I CAN BUDGE THIS BY MYSELF..." },
 };
 
 const DialoguePage dlg_booth_deadlift[2] = {
-    { "MR. PORKY", PORTRAIT_PORKY, "...LIGHT WEIGHT." },
-    { "MR. PORKY", PORTRAIT_PORKY, "DEADLIFT!! HUP!!" },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
+    { "KORNDY", PORTRAIT_KORNDY, "WHOA! HE'S DEADLIFTING THE WHOLE BOOTH!" },
 };
 
 const DialoguePage dlg_booth_cleared[1] = {
@@ -307,7 +311,7 @@ const DialoguePage dlg_fluffy_bridge_intro[4] = {
 const DialoguePage dlg_fluffy_boss_ko[3] = {
     { "KORNDY", PORTRAIT_KORNDY, "WHOA! TOO MUCH TIGER!! RETREAT!!" },
     { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "REST UP ON MY COUCH! YOU GOT THIS!" },
-    { "MR. PORKY", PORTRAIT_PORKY, "...ROUND TWO." },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
 };
 
 const DialoguePage dlg_fluffy_victory[5] = {
@@ -315,5 +319,5 @@ const DialoguePage dlg_fluffy_victory[5] = {
     { "FLUFFY", PORTRAIT_NONE, "MY HEART... CAN'T TAKE ANOTHER PORKER!" },
     { "FLUFFY", PORTRAIT_NONE, "FINE!! CROSS THE BRIDGE, CORN BOY!" },
     { "KORNDY", PORTRAIT_KORNDY, "WE DID IT! NEXT STOP: BRAMBLOS!" },
-    { "MR. PORKY", PORTRAIT_PORKY, "...ONWARD." },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
 };
