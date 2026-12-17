@@ -115,19 +115,16 @@ const DialoguePage dlg_fluffy_no_disguise[2] = {
     { "FLUFFY", PORTRAIT_NONE, "YOU'LL MEET YOUR MAIZE-ER!" },
 };
 
-const DialoguePage dlg_fluffy_taxi[2] = {
-    { "FLUFFY", PORTRAIT_NONE, "WHOA, PARDON ME CABBIE! DIDN'T SEE..." },
-    { "FLUFFY", PORTRAIT_NONE, "YOUR METER RUNNING. HEAD RIGHT IN!" },
+const DialoguePage dlg_fluffy_taxi[1] = {
+    { "FLUFFY", PORTRAIT_NONE, "WATCH OUT, THE YELLOW ONES DON'T STOP!" },
 };
 
-const DialoguePage dlg_fluffy_duck[2] = {
-    { "FLUFFY", PORTRAIT_NONE, "A GIANT BATH TOY? DEFINITELY NOT..." },
-    { "FLUFFY", PORTRAIT_NONE, "PRODUCE. WELCOME!" },
+const DialoguePage dlg_fluffy_duck[1] = {
+    { "FLUFFY", PORTRAIT_NONE, "DON'T WORRY, I'LL PUT THE TRAFFIC STOP ON YOUR BILL." },
 };
 
-const DialoguePage dlg_fluffy_pencil[2] = {
-    { "FLUFFY", PORTRAIT_NONE, "AH, JUST AN ORDINARY HUMAN PENCIL." },
-    { "FLUFFY", PORTRAIT_NONE, "CARRY ON, CITIZEN." },
+const DialoguePage dlg_fluffy_pencil[1] = {
+    { "FLUFFY", PORTRAIT_NONE, "LOOKIN SHARP, GET THE LEAD OUT!" },
 };
 
 const DialoguePage dlg_fluffy_banana[2] = {

@@ -646,7 +646,7 @@ static void run_overworld(uint8_t scene_preset) {
                     else if (active_disguise == DISGUISE_PENCIL) fp = dlg_fluffy_pencil;
 
                     conv_view_run(lead_char, CONV_NPC_FLUFFY, active_disguise, CONV_NO_RUMBLE,
-                                  fp, 2, cam_x, cam_y);
+                                  fp, 1, cam_x, cam_y);
                     /* Fluffy approves the terrible disguise and steps aside! */
                     fluffy_cleared = 1;
                     sfx_heal();

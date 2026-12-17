@@ -30,9 +30,9 @@ extern const DialoguePage dlg_bed[1];
 
 /* Scene 2 Part 2: Fluffy's Gate & Terrible Yellow Disguises */
 extern const DialoguePage dlg_fluffy_no_disguise[2];
-extern const DialoguePage dlg_fluffy_taxi[2];
-extern const DialoguePage dlg_fluffy_duck[2];
-extern const DialoguePage dlg_fluffy_pencil[2];
+extern const DialoguePage dlg_fluffy_taxi[1];
+extern const DialoguePage dlg_fluffy_duck[1];
+extern const DialoguePage dlg_fluffy_pencil[1];
 extern const DialoguePage dlg_fluffy_banana[2];
 extern const DialoguePage dlg_fluffy_cleared[1];
 
