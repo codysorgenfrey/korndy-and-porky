@@ -52,6 +52,7 @@ OBJS       = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS_B0)) \
              $(BUILD_DIR)/scripts.o \
              $(BUILD_DIR)/conv_meta.o \
              $(BUILD_DIR)/boss_fluffy.o \
+             $(BUILD_DIR)/scene_render.o \
              $(patsubst $(GEN_DIR)/%.c,$(BUILD_DIR)/gen_%.o,$(GEN_SRCS)) \
              $(patsubst $(GEN_DIR)/%.c,$(BUILD_DIR)/gen_%.o,$(CONV_SRCS))
 
@@ -114,6 +115,9 @@ $(BUILD_DIR)/conv_meta.o: $(SRC_DIR)/conv_meta.c $(SRC_HDRS) | $(BUILD_DIR)
 
 $(BUILD_DIR)/boss_fluffy.o: $(SRC_DIR)/boss_fluffy.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -Wf-bo6 -c -o $@ $<
+
+$(BUILD_DIR)/scene_render.o: $(SRC_DIR)/scene_render.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
+	$(LCC) $(CFLAGS) -Wf-bo7 -c -o $@ $<
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -c -o $@ $<

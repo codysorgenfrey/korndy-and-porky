@@ -90,6 +90,22 @@ uint8_t draw_ground_prop(uint8_t oam, uint8_t tile, uint8_t pal,
     return (uint8_t)(oam + 1);
 }
 
+uint8_t draw_carried_booth(uint8_t oam, int16_t sx, int16_t sy) BANKED {
+    if (sx < -24 || sx >= 168 || sy < -8 || sy >= 152) {
+        return oam;
+    }
+    set_sprite_tile(oam + 0, SPR1_BOOTH_L);
+    set_sprite_tile(oam + 1, SPR1_BOOTH_M);
+    set_sprite_tile(oam + 2, SPR1_BOOTH_R);
+    set_sprite_prop(oam + 0, (uint8_t)(OAM_BANK1 | OPAL_KORNDY_SHOES));
+    set_sprite_prop(oam + 1, (uint8_t)(OAM_BANK1 | OPAL_KORNDY_SHOES));
+    set_sprite_prop(oam + 2, (uint8_t)(OAM_BANK1 | OPAL_KORNDY_SHOES));
+    move_sprite(oam + 0, (uint8_t)(sx + 8),  (uint8_t)(sy + 16));
+    move_sprite(oam + 1, (uint8_t)(sx + 16), (uint8_t)(sy + 16));
+    move_sprite(oam + 2, (uint8_t)(sx + 24), (uint8_t)(sy + 16));
+    return (uint8_t)(oam + 3);
+}
+
 uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
                     uint8_t step, uint8_t active_disguise) BANKED {
     uint8_t popped = (active_disguise == DISGUISE_POPPED);
@@ -210,22 +226,46 @@ void scene4_rift_fx_banked(int16_t cam_x, int16_t cam_y) BANKED {
     static const int8_t shake_x[8] = { -4, 4, -3, 3, -4, 4, -2, 2 };
     static const int8_t shake_y[8] = {  3,-3,  2,-2,  3,-3,  1,-1 };
     palette_color_t beige_flash[8 * 4];
-    uint8_t i, f;
+    int16_t t1x = TOWNIE1_X, t1y = TOWNIE1_Y;
+    int16_t t2x = 156,       t2y = 136;
+    int16_t t3x = TOWNIE3_X, t3y = TOWNIE3_Y;
+    uint8_t i, f, oam, tframe;
 
     for (i = 0; i < 32; i++) {
         beige_flash[i] = RGB(27, 26, 23); /* Sterile Baseline(TM) beige flash */
     }
 
     sfx_rift();
-    for (f = 0; f < 36; f++) {
-        vsync();
-        move_bkg((uint8_t)(cam_x + shake_x[f & 7]),
-                 (uint8_t)(cam_y + shake_y[f & 7]));
-        if (f == 4 || f == 12 || f == 20) {
-            set_bkg_palette(0, 8, beige_flash);
-        } else if (f == 7 || f == 15 || f == 23) {
-            set_bkg_palette(0, 8, bg_palettes);
+    for (f = 0; f < 54; f++) {
+        int8_t hop = (f < 10 && (f & 2)) ? -2 : 0;
+        if (f >= 10) {
+            t1x -= 3; /* West offscreen */
+            t2y += 3; /* South offscreen */
+            t3x += 3; /* East offscreen */
         }
+        tframe = (uint8_t)(SPR_HEDGEHOG_BASE + (((f >> 1) & 1) * 4));
+
+        vsync();
+        if (f < 36) {
+            move_bkg((uint8_t)(cam_x + shake_x[f & 7]),
+                     (uint8_t)(cam_y + shake_y[f & 7]));
+            if (f == 4 || f == 12 || f == 20) {
+                set_bkg_palette(0, 8, beige_flash);
+            } else if (f == 7 || f == 15 || f == 23) {
+                set_bkg_palette(0, 8, bg_palettes);
+            }
+        } else if (f == 36) {
+            set_bkg_palette(0, 8, bg_palettes);
+            move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+        }
+
+        oam = 0;
+        oam = draw_korndy(oam, 120 - cam_x, 86 - cam_y, DIR_UP, 0, DISGUISE_NONE);
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, 140 - cam_x, 68 - cam_y);
+        oam = draw_16x16_npc(oam, tframe, OPAL_HEDGEHOG, t1x - cam_x, (int16_t)(t1y + hop) - cam_y);
+        oam = draw_16x16_npc(oam, tframe, OPAL_HEDGEHOG, t2x - cam_x, (int16_t)(t2y + hop) - cam_y);
+        oam = draw_16x16_npc(oam, tframe, OPAL_HEDGEHOG, t3x - cam_x, (int16_t)(t3y + hop) - cam_y);
+        hide_sprites_from(oam);
     }
     set_bkg_palette(0, 8, bg_palettes);
     move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
@@ -547,52 +587,37 @@ void scene5_pan_back_banked(int16_t end_cx, int16_t end_cy,
 /* =========================================================================
  * 2. SCENE 5: ORGANIC DEADLIFT OVERHEAD BOOTH HEAVE ANIMATION
  * ========================================================================= */
-void deadlift_anim_banked(int16_t cam_x, int16_t cam_y, uint8_t porky_sx, uint8_t porky_sy) BANKED {
+void deadlift_hoist_banked(int16_t cam_x, int16_t cam_y, uint8_t porky_sx, uint8_t porky_sy) BANKED {
     uint8_t f;
-    /* Place 24x8 carried PASTE(TM) booth in OAM slots 30..32 above Mr. Porky */
-    set_sprite_tile(30, SPR1_BOOTH_L);
-    set_sprite_tile(31, SPR1_BOOTH_M);
-    set_sprite_tile(32, SPR1_BOOTH_R);
-    set_sprite_prop(30, (uint8_t)(OPAL_KORNDY_SHOES | OAM_BANK1));
-    set_sprite_prop(31, (uint8_t)(OPAL_KORNDY_SHOES | OAM_BANK1));
-    set_sprite_prop(32, (uint8_t)(OPAL_KORNDY_SHOES | OAM_BANK1));
-
     sfx_deadlift();
-
-    /* Phase A: Hoist booth high overhead (16 frames) */
-    for (f = 0; f < 16; f++) {
-        uint8_t by = (uint8_t)(porky_sy - 2 - (f >> 1));
+    for (f = 0; f < 14; f++) {
+        int16_t by = (int16_t)porky_sy - 2 - (int16_t)((f * 12) / 14);
         vsync();
-        move_sprite(30, (uint8_t)(porky_sx + 8),  (uint8_t)(by + 16));
-        move_sprite(31, (uint8_t)(porky_sx + 16), (uint8_t)(by + 16));
-        move_sprite(32, (uint8_t)(porky_sx + 24), (uint8_t)(by + 16));
+        draw_carried_booth(30, (int16_t)porky_sx - 4, by);
         if ((f & 3) == 0) {
             move_bkg((uint8_t)(cam_x + ((f & 4) ? 1 : -1)), (uint8_t)cam_y);
         }
     }
+    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+}
 
-    /* Phase B: Hurl booth eastward off the bridge path! (18 frames) */
+void deadlift_toss_banked(int16_t cam_x, int16_t cam_y,
+                          int16_t start_x, int16_t start_y,
+                          int16_t end_x, int16_t end_y) BANKED {
+    uint8_t f;
     sfx_toss();
-    for (f = 0; f < 18; f++) {
-        uint8_t bx = (uint8_t)(porky_sx + f * 3);
-        int16_t arc = (int16_t)porky_sy - 10 - (int16_t)(f < 9 ? f : (18 - f));
-        if (arc < 8) arc = 8;
+    for (f = 1; f <= 16; f++) {
+        int16_t bx = start_x + ((end_x - start_x) * (int16_t)f) / 16;
+        int16_t by = start_y + ((end_y - start_y) * (int16_t)f) / 16;
+        int16_t arc = (f < 8) ? (int16_t)(f * 2) : (int16_t)((16 - f) * 2);
         vsync();
-        move_sprite(30, (uint8_t)(bx + 8),  (uint8_t)(arc + 16));
-        move_sprite(31, (uint8_t)(bx + 16), (uint8_t)(arc + 16));
-        move_sprite(32, (uint8_t)(bx + 24), (uint8_t)(arc + 16));
+        draw_carried_booth(30, bx - cam_x, (by - arc) - cam_y);
     }
-
-    /* Hide carried booth sprites & land with heavy thud shake */
-    move_sprite(30, 0, 0);
-    move_sprite(31, 0, 0);
-    move_sprite(32, 0, 0);
-
-    sfx_rumble();
-    for (f = 0; f < 12; f++) {
+    sfx_bump();
+    for (f = 0; f < 6; f++) {
         vsync();
         move_bkg((uint8_t)(cam_x + ((f & 1) ? 2 : -2)),
-                 (uint8_t)(cam_y + ((f & 2) ? 2 : -2)));
+                 (uint8_t)(cam_y + ((f & 2) ? 1 : -1)));
     }
     move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 }

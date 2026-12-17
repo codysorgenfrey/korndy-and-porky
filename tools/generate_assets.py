@@ -2754,6 +2754,18 @@ SPR_TV_BR = [
     "........",
 ]
 
+# 67: Pillowhead's cozy 1-arm snuggle draped around Korndy's shoulder (OPAL_PILLOWHEAD)
+SPR_SNUGGLE_ARM = [
+    "........",
+    ".33333..",
+    "3111123.",
+    "31222223",
+    "32222123",
+    ".3333223",
+    ".....33.",
+    "........",
+]
+
 
 def build_bg_tileset():
     tiles = []
@@ -2852,7 +2864,7 @@ def build_disguises_sheet():
     tiles = [
         DISG_TAXI, DISG_DUCK_FRONT, DISG_DUCK_SIDE, DISG_PENCIL, DISG_BANANA,
         SPR_PORKER, SPR_BOOTH_L, SPR_BOOTH_M, SPR_BOOTH_R,
-        SPR_TV_TL, SPR_TV_TR, SPR_TV_BL, SPR_TV_BR,
+        SPR_TV_TL, SPR_TV_TR, SPR_TV_BL, SPR_TV_BR, SPR_SNUGGLE_ARM,
     ]
     img = make_indexed_img(8, 8 * len(tiles))
     for i, t in enumerate(tiles):

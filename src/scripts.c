@@ -24,6 +24,10 @@ const DialoguePage dlg_toestub[2] = {
     { "KORNDY", PORTRAIT_KORNDY, "HUSK MY LIFE!!!" },
 };
 
+const DialoguePage dlg_toestub_snap[1] = {
+    { "KORNDY", PORTRAIT_KORNDY, "HAHA! TOTALLY FINE! LET'S GO!" },
+};
+
 const DialoguePage dlg_pillowhead_first[2] = {
     { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "WHOA, HEARD THAT DOORFRAME!" },
     { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "PULL UP A CUSHION, MAN." },
@@ -247,7 +251,11 @@ const DialoguePage dlg_porky_banner[1] = {
  * SCENE 5: PASTE(TM) CLEAN-UP, TV CONFISCATION & DEADLIFT TUTORIAL
  * ========================================================================= */
 
-const DialoguePage dlg_cleanup_chaos[4] = {
+const DialoguePage dlg_cleanup_chaos[8] = {
+    { "PASTERICK", PORTRAIT_NONE, "YOU TWO CAUSED AN UNPERMITTED..." },
+    { "PASTERICK", PORTRAIT_NONE, "AGRICULTURAL DISTURBANCE!" },
+    { "PASTERICK", PORTRAIT_NONE, "NOTHING PERSONAL, FOLKS!" },
+    { "PASTERICK", PORTRAIT_NONE, "JUST KEEPING QUILVANE SMOOTH AND COMPLIANT!" },
     { "PASTERICK", PORTRAIT_NONE, "CLEAN-UP CREW! SPACKLE THAT RIFT!" },
     { "PINK TV", PORTRAIT_NONE, "EXCUSE ME?! PUT ME DOWN! WE WERE HAVING COFFEE!" },
     { "PASTE CREW", PORTRAIT_NONE, "UNLICENSED TV! ROUTING TO BRAMBLOS DEPOT!" },
@@ -291,6 +299,16 @@ const DialoguePage dlg_booth_deadlift[2] = {
 
 const DialoguePage dlg_booth_cleared[1] = {
     { "", PORTRAIT_NONE, "MR. PORKY TOSSED IT LIKE A FOLDING CHAIR." },
+};
+
+const DialoguePage dlg_booth_first_lift[3] = {
+    { "PASTERICK", PORTRAIT_NONE, "HEY! THAT'S LEASED TRADE-SHOW PROPERTY!" },
+    { "PASTERICK", PORTRAIT_NONE, "DO YOU KNOW WHAT MY SECURITY DEPOSIT WAS?!" },
+    { "", PORTRAIT_NONE, "PRESS A TO TOSS THE BOOTH!" },
+};
+
+const DialoguePage dlg_booth_couch[1] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "NOT ON THE UPHOLSTERY, BIG GUY." },
 };
 
 const DialoguePage dlg_empty_crate[1] = {

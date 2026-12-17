@@ -144,6 +144,7 @@
 #define SPR1_BOOTH_M        61   /*  1 tile: 8x8 Carried PASTE Booth Mid */
 #define SPR1_BOOTH_R        62   /*  1 tile: 8x8 Carried PASTE Booth Right */
 #define SPR1_TV_BASE        63   /*  4 tiles: 16x16 Opaque Carried Pink Pillow TV Sprite */
+#define SPR1_SNUGGLE_ARM    67   /*  1 tile: 8x8 Pillowhead's cozy 1-arm snuggle */
 
 /* Portrait VRAM Layout (VRAM Bank 1: 0..79 = 5 x 16 tiles) */
 #define PORTRAIT_TILE_COUNT 80

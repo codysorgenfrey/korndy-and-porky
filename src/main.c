@@ -8,18 +8,9 @@
 #include "conv_view.h"
 #include "sound.h"
 #include "boss_fluffy.h"
+#include "scene_render.h"
 
 #define TRAIL_LEN  20
-
-#define ACTOR_KORNDY     0
-#define ACTOR_PORKY      1
-#define ACTOR_PILLOWHEAD 2
-#define ACTOR_HEDGEHOG   3
-#define ACTOR_FLUFFY     4
-#define ACTOR_PASTERICK  5
-#define ACTOR_TOWNIE1    6
-#define ACTOR_TOWNIE2    7
-#define ACTOR_TOWNIE3    8
 
 typedef struct {
     int16_t x;
@@ -28,20 +19,16 @@ typedef struct {
     uint8_t frame;
 } TrailNode;
 
-typedef struct {
-    uint8_t kind;
-    int16_t sx;
-    int16_t sy;
-    int16_t foot_y;
-    uint8_t dir;
-    uint8_t frame;
-} ActorDraw;
-
 static TrailNode trail[TRAIL_LEN];
 static uint8_t trail_head = 0;
 static uint8_t cur_rift_state = RIFT_NONE;
 static uint8_t cur_boss_done  = 0;
 static uint8_t bungalow_cam_y = 0;
+static uint8_t couch_snuggle     = 0;
+static uint8_t carrying_booth    = 0;
+static uint8_t booth_lifted_once = 0;
+static int16_t booth_x           = 160;
+static int16_t booth_y           = 44;
 
 static uint8_t can_move_to(int16_t nx, int16_t ny) {
     /* 10x8 foot hitbox inside logical 16x16 character base */
@@ -72,224 +59,45 @@ static void push_trail(int16_t x, int16_t y, uint8_t dir, uint8_t frame) {
     trail[trail_head].frame = frame;
 }
 
-static void sort_actors_by_foot_y_desc(ActorDraw *a, uint8_t n) {
-    uint8_t i, j;
-    for (i = 1; i < n; i++) {
-        ActorDraw key = a[i];
-        j = i;
-        while (j > 0 && a[j - 1].foot_y < key.foot_y) {
-            a[j] = a[j - 1];
-            j--;
-        }
-        a[j] = key;
-    }
-}
-
 static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
                          uint8_t lead_char, uint8_t lead_frame,
                          uint8_t moved, uint8_t npc_ticks, uint8_t porky_joined,
                          uint8_t megaphone_heard, uint8_t fluffy_cleared,
                          uint8_t active_disguise,
                          int16_t *out_cam_x, int16_t *out_cam_y) {
-    int16_t cam_x, cam_y;
-    uint8_t count = 0, i, oam;
-    ActorDraw actors[8];
+    static SceneRenderState rs;
+    uint8_t fol_idx = (uint8_t)(trail_head + 1);
+    if (fol_idx >= TRAIL_LEN) fol_idx = 0;
 
-    if (map_current() == MAP_BUNGALOW) {
-        cam_x = 0;
-        cam_y = (int16_t)bungalow_cam_y;
-    } else {
-        cam_x = lead_x - 72;
-        cam_y = lead_y - 64;
-        if (cam_x < 0) cam_x = 0;
-        if (cam_x > 96) cam_x = 96;
-        if (cam_y < 0) cam_y = 0;
-        if (cam_y > 112) cam_y = 112;
-    }
+    rs.map_id             = map_current();
+    rs.disguises_unlocked = map_disguises_unlocked();
+    rs.lead_x             = lead_x;
+    rs.lead_y             = lead_y;
+    rs.lead_dir           = lead_dir;
+    rs.lead_char          = lead_char;
+    rs.lead_frame         = lead_frame;
+    rs.moved              = moved;
+    rs.fol_x              = trail[fol_idx].x;
+    rs.fol_y              = trail[fol_idx].y;
+    rs.fol_dir            = trail[fol_idx].dir;
+    rs.fol_frame          = trail[fol_idx].frame;
+    rs.npc_ticks          = npc_ticks;
+    rs.porky_joined       = porky_joined;
+    rs.megaphone_heard    = megaphone_heard;
+    rs.fluffy_cleared     = fluffy_cleared;
+    rs.active_disguise    = active_disguise;
+    rs.cur_rift_state     = cur_rift_state;
+    rs.cur_boss_done      = cur_boss_done;
+    rs.bungalow_cam_y     = bungalow_cam_y;
+    rs.couch_snuggle      = couch_snuggle;
+    rs.carrying_booth     = carrying_booth;
+    rs.booth_x            = booth_x;
+    rs.booth_y            = booth_y;
 
-    actors[count].kind   = (lead_char == CHAR_KORNDY) ? ACTOR_KORNDY : ACTOR_PORKY;
-    actors[count].sx     = lead_x - cam_x;
-    actors[count].sy     = lead_y - cam_y;
-    actors[count].foot_y = lead_y + 15;
-    actors[count].dir    = lead_dir;
-    actors[count].frame  = lead_frame;
-    count++;
+    render_scene_banked(&rs);
 
-    if (porky_joined) {
-        uint8_t fol_idx = (uint8_t)(trail_head + 1);
-        if (fol_idx >= TRAIL_LEN) fol_idx = 0;
-        actors[count].kind   = (lead_char == CHAR_KORNDY) ? ACTOR_PORKY : ACTOR_KORNDY;
-        actors[count].sx     = trail[fol_idx].x - cam_x;
-        actors[count].sy     = trail[fol_idx].y - cam_y;
-        actors[count].foot_y = trail[fol_idx].y + 15;
-        actors[count].dir    = trail[fol_idx].dir;
-        actors[count].frame  = moved ? trail[fol_idx].frame : 0;
-        count++;
-    }
-
-    if (map_current() == MAP_BUNGALOW) {
-        actors[count].kind   = ACTOR_HEDGEHOG;
-        actors[count].sx     = HEDGEHOG_INT_X - cam_x;
-        actors[count].sy     = HEDGEHOG_INT_Y - cam_y;
-        actors[count].foot_y = HEDGEHOG_INT_Y + 14;
-        actors[count].dir    = DIR_DOWN;
-        actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
-        count++;
-    } else if (map_current() == MAP_MARKET) {
-        /* Teleported Pillowhead on his couch right inside the market! */
-        actors[count].kind   = ACTOR_PILLOWHEAD;
-        actors[count].sx     = MARKET_PILLOWHEAD_X - cam_x;
-        actors[count].sy     = MARKET_PILLOWHEAD_Y - cam_y;
-        actors[count].foot_y = MARKET_PILLOWHEAD_Y + 15;
-        actors[count].dir    = DIR_DOWN;
-        actors[count].frame  = (npc_ticks & 0x40) ? 1 : 0;
-        count++;
-
-        if (cur_rift_state == RIFT_NONE) {
-            /* Pasterick behind his PASTE(TM) Demo Booth */
-            actors[count].kind   = ACTOR_PASTERICK;
-            actors[count].sx     = PASTERICK_X - cam_x;
-            actors[count].sy     = PASTERICK_Y - cam_y;
-            actors[count].foot_y = PASTERICK_Y + 23;
-            actors[count].dir    = DIR_DOWN;
-            actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
-            count++;
-
-            /* 3 PASTE(TM) Show-Don't-Tell Townies */
-            actors[count].kind   = ACTOR_TOWNIE1;
-            actors[count].sx     = TOWNIE1_X - cam_x;
-            actors[count].sy     = TOWNIE1_Y - cam_y;
-            actors[count].foot_y = TOWNIE1_Y + 15;
-            actors[count].dir    = DIR_DOWN;
-            actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
-            count++;
-
-            actors[count].kind   = ACTOR_TOWNIE2;
-            actors[count].sx     = TOWNIE2_X - cam_x;
-            actors[count].sy     = TOWNIE2_Y - cam_y;
-            actors[count].foot_y = TOWNIE2_Y + 15;
-            actors[count].dir    = DIR_DOWN;
-            actors[count].frame  = (npc_ticks & 0x40) ? 1 : 0;
-            count++;
-
-            actors[count].kind   = ACTOR_TOWNIE3;
-            actors[count].sx     = TOWNIE3_X - cam_x;
-            actors[count].sy     = TOWNIE3_Y - cam_y;
-            actors[count].foot_y = TOWNIE3_Y + 15;
-            actors[count].dir    = DIR_DOWN;
-            actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
-            count++;
-        }
-    } else if (map_current() == MAP_BRIDGE) {
-        actors[count].kind   = ACTOR_FLUFFY;
-        if (!cur_boss_done) {
-            actors[count].sx     = 116 - cam_x;
-            actors[count].sy     = 84 - cam_y;
-            actors[count].foot_y = 84 + 23;
-            actors[count].dir    = DIR_DOWN;
-            actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
-        } else {
-            /* Dead upside-down Fluffy left sprawled on the side of the bridge */
-            actors[count].sx     = 132 - cam_x;
-            actors[count].sy     = 92 - cam_y;
-            actors[count].foot_y = 92 + 23;
-            actors[count].dir    = DIR_DOWN;
-            actors[count].frame  = 2;
-        }
-        count++;
-    } else {
-        actors[count].kind   = ACTOR_PILLOWHEAD;
-        actors[count].sx     = PILLOWHEAD_X - cam_x;
-        actors[count].sy     = PILLOWHEAD_Y - cam_y;
-        actors[count].foot_y = PILLOWHEAD_Y + 15;
-        actors[count].dir    = DIR_DOWN;
-        actors[count].frame  = (npc_ticks & 0x40) ? 1 : 0;
-        count++;
-
-        actors[count].kind   = ACTOR_HEDGEHOG;
-        actors[count].sx     = HEDGEHOG_X - cam_x;
-        actors[count].sy     = HEDGEHOG_Y - cam_y;
-        actors[count].foot_y = HEDGEHOG_Y + 14;
-        actors[count].dir    = DIR_DOWN;
-        actors[count].frame  = (npc_ticks & 0x20) ? 1 : 0;
-        count++;
-
-        if (megaphone_heard) {
-            int16_t fx = fluffy_cleared ? FLUFFY_ASIDE_X : FLUFFY_GUARD_X;
-            int16_t fy = fluffy_cleared ? FLUFFY_ASIDE_Y : FLUFFY_GUARD_Y;
-            actors[count].kind   = ACTOR_FLUFFY;
-            actors[count].sx     = fx - cam_x;
-            actors[count].sy     = fy - cam_y;
-            actors[count].foot_y = fy + 23;
-            actors[count].dir    = DIR_DOWN;
-            actors[count].frame  = (npc_ticks & 0x40) ? 1 : 0;
-            count++;
-        }
-    }
-
-    sort_actors_by_foot_y_desc(actors, count);
-
-    vsync();
-    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
-
-    oam = 0;
-    for (i = 0; i < count; i++) {
-        switch (actors[i].kind) {
-            case ACTOR_KORNDY:
-                oam = draw_korndy(oam, actors[i].sx, actors[i].sy,
-                                  actors[i].dir, actors[i].frame, active_disguise);
-                break;
-            case ACTOR_PORKY:
-                oam = draw_porky(oam, actors[i].sx, actors[i].sy,
-                                 actors[i].dir, actors[i].frame);
-                break;
-            case ACTOR_PILLOWHEAD:
-                oam = draw_16x16_npc(oam,
-                    (uint8_t)(SPR_PILLOWHEAD_BASE + actors[i].frame * 4),
-                    OPAL_PILLOWHEAD, actors[i].sx, actors[i].sy);
-                break;
-            case ACTOR_HEDGEHOG:
-            case ACTOR_TOWNIE1:
-            case ACTOR_TOWNIE2:
-            case ACTOR_TOWNIE3:
-                oam = draw_16x16_npc(oam,
-                    (uint8_t)(SPR_HEDGEHOG_BASE + actors[i].frame * 4),
-                    OPAL_HEDGEHOG, actors[i].sx, actors[i].sy);
-                break;
-            case ACTOR_FLUFFY:
-                oam = draw_fluffy(oam, actors[i].sx, actors[i].sy, actors[i].frame);
-                break;
-            case ACTOR_PASTERICK:
-                oam = draw_pasterick(oam, actors[i].sx, actors[i].sy, actors[i].frame);
-                break;
-        }
-    }
-
-    /* Render unequipped Collectible Disguise Props on Burrowen ground (after meeting Fluffy) */
-    if (map_current() == MAP_BURROWEN && map_disguises_unlocked()) {
-        uint8_t bob = (npc_ticks & 0x20) ? 1 : 0;
-        if (active_disguise != DISGUISE_TAXI) {
-            oam = draw_ground_prop(oam, SPR1_DISG_TAXI, OPAL_KORNDY_BODY,
-                                   PROP_TAXI_X - cam_x, PROP_TAXI_Y - cam_y, bob);
-        }
-        if (active_disguise != DISGUISE_DUCK) {
-            oam = draw_ground_prop(oam, SPR1_DISG_DUCK_F, OPAL_EXTRA,
-                                   PROP_DUCK_X - cam_x, PROP_DUCK_Y - cam_y, (uint8_t)(1 - bob));
-        }
-        if (active_disguise != DISGUISE_PENCIL) {
-            oam = draw_ground_prop(oam, SPR1_DISG_PENCIL, OPAL_PORKY_SKIN,
-                                   PROP_PENCIL_X - cam_x, PROP_PENCIL_Y - cam_y, bob);
-        }
-        if (active_disguise != DISGUISE_BANANA) {
-            oam = draw_ground_prop(oam, SPR1_DISG_BANANA, OPAL_KORNDY_BODY,
-                                   PROP_BANANA_X - cam_x, PROP_BANANA_Y - cam_y, (uint8_t)(1 - bob));
-        }
-    }
-
-    hide_sprites_from(oam);
-
-    *out_cam_x = cam_x;
-    *out_cam_y = cam_y;
+    *out_cam_x = rs.out_cam_x;
+    *out_cam_y = rs.out_cam_y;
 }
 
 static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
@@ -302,6 +110,11 @@ static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
     screen_fade_out_black(bg_palettes, 8, spr_palettes, 8);
 
     /* Load next map & reposition camera/sprites while LCD stays ON and palettes are black */
+    if (carrying_booth) {
+        carrying_booth = 0;
+        booth_x = 160;
+        booth_y = 44;
+    }
     HIDE_WIN;
     hide_sprites_from(0);
     map_load(next_map);
@@ -406,9 +219,11 @@ static void run_overworld(uint8_t scene_preset) {
 
         keys = joypad();
 
-        /* 1. Duo Swap on SELECT (gated behind porky_joined) */
+        /* 1. Duo Swap on SELECT (gated behind porky_joined; disabled while carrying booth) */
         if ((keys & J_SELECT) && !(prev_keys & J_SELECT)) {
-            if (porky_joined) {
+            if (carrying_booth) {
+                sfx_bump();
+            } else if (porky_joined) {
                 lead_char = (lead_char == CHAR_KORNDY) ? CHAR_PORKY : CHAR_KORNDY;
                 sfx_swap(lead_char == CHAR_PORKY);
             } else {
@@ -476,6 +291,7 @@ static void run_overworld(uint8_t scene_preset) {
                                      npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                                      active_disguise, &cam_x, &cam_y);
                     }
+                    dialogue_show_pages(dlg_toestub_snap, 1);
                     bungalow_cam_y = 0;
                     stubbed_toe = 1;
                 }
@@ -607,6 +423,41 @@ static void run_overworld(uint8_t scene_preset) {
             int16_t far_y  = lead_y + 10;
             uint8_t target;
 
+            if (carrying_booth) {
+                int16_t end_x = lead_x - 4;
+                int16_t end_y = lead_y;
+                uint8_t hit_couch = 0;
+                if (lead_dir == DIR_UP)         end_y -= 36;
+                else if (lead_dir == DIR_DOWN)  end_y += 36;
+                else if (lead_dir == DIR_LEFT)  end_x -= 36;
+                else                            end_x += 36;
+                if (end_x < 24)  end_x = 24;
+                if (end_x > 208) end_x = 208;
+                if (end_y < 48)  end_y = 48; /* Keep north bridge exit clear */
+                if (end_y > 208) end_y = 208;
+                /* Protect Pillowhead's couch area (x<=96, y=136..192) */
+                if (end_x <= 96 && end_y >= 136 && end_y <= 192) {
+                    hit_couch = 1;
+                    end_x = 108;
+                    end_y = 160;
+                }
+                carrying_booth = 0;
+                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                             active_disguise, &cam_x, &cam_y);
+                deadlift_toss_banked(cam_x, cam_y, lead_x - 4, lead_y - 14, end_x, end_y);
+                booth_x = end_x;
+                booth_y = end_y;
+                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                             active_disguise, &cam_x, &cam_y);
+                if (hit_couch) {
+                    dialogue_show_pages(dlg_booth_couch, 1);
+                }
+                prev_keys = joypad();
+                continue;
+            }
+
             if (lead_dir == DIR_UP)         { near_y -= 6;  far_y -= 12; }
             else if (lead_dir == DIR_DOWN)  { near_y += 6;  far_y += 12; }
             else if (lead_dir == DIR_LEFT)  { near_x -= 6;  far_x -= 12; }
@@ -616,12 +467,26 @@ static void run_overworld(uint8_t scene_preset) {
             if (target == INTERACT_NONE) {
                 target = map_check_interact(far_x, far_y);
             }
+            if (target == INTERACT_NONE && map_current() == MAP_MARKET &&
+                cur_rift_state == RIFT_CLEARED &&
+                ((near_x >= booth_x - 4 && near_x <= booth_x + 28 &&
+                  near_y >= booth_y - 4 && near_y <= booth_y + 14) ||
+                 (far_x >= booth_x - 4 && far_x <= booth_x + 28 &&
+                  far_y >= booth_y - 4 && far_y <= booth_y + 14))) {
+                target = INTERACT_WRECK_BOOTH;
+            }
 
             if (target == INTERACT_MICROWAVE) {
-                /* Scorched Microwave Flashback POP! Gag */
+                /* Scorched Microwave Sepia Flashback POP! Gag */
                 dialogue_show_pages(dlg_microwave_pre, 2);
+                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                             DISGUISE_POPPED, &cam_x, &cam_y);
                 sfx_pop();
                 fx_flash_shake_banked(0, 30, cam_x, cam_y);
+                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                             active_disguise, &cam_x, &cam_y);
                 dialogue_show_pages(dlg_microwave_post, 1);
                 keys = joypad();
             } else if (target == INTERACT_FLUFFY && map_current() == MAP_BRIDGE) {
@@ -716,12 +581,12 @@ static void run_overworld(uint8_t scene_preset) {
                 sfx_heal();
                 dialogue_show_pages(dlg_porky_banner, 1);
 
-                /* Scene 5: Visible camera pan -> Pink Pillow TV heist -> North Exit booth shove! */
-                dialogue_show_pages(&dlg_cleanup_chaos[0], 1);
+                /* Scene 5: Pasterick PR spin -> TV heist camera pan -> North Exit booth shove! */
+                dialogue_show_pages(&dlg_cleanup_chaos[0], 5);
                 scene5_pan_to_tv_banked(cam_x, cam_y, lead_x, lead_y);
-                dialogue_show_pages(&dlg_cleanup_chaos[1], 2);
+                dialogue_show_pages(&dlg_cleanup_chaos[5], 2);
                 scene5_haul_tv_and_block_exit_banked(lead_x, lead_y);
-                dialogue_show_pages(&dlg_cleanup_chaos[3], 1);
+                dialogue_show_pages(&dlg_cleanup_chaos[7], 1);
                 scene5_pan_back_banked(cam_x, cam_y, lead_x, lead_y);
                 cur_rift_state = RIFT_BLOCKED;
                 map_set_m3_state(cur_rift_state, cur_boss_done);
@@ -731,16 +596,12 @@ static void run_overworld(uint8_t scene_preset) {
                              active_disguise, &cam_x, &cam_y);
                 keys = joypad();
             } else if (target == INTERACT_WRECK_BOOTH) {
-                /* Scene 5: Organic Deadlift Tutorial on Overturned PASTE(TM) Demo Booth */
-                if (cur_rift_state == RIFT_BLOCKED) {
-                    if (lead_char == CHAR_KORNDY) {
-                        sfx_bump();
-                        dialogue_show_pages(dlg_booth_too_heavy, 2);
-                    } else {
-                        dialogue_show_pages(dlg_booth_deadlift, 2);
-                        deadlift_anim_banked(cam_x, cam_y,
-                                             (uint8_t)(lead_x - cam_x),
-                                             (uint8_t)(lead_y - cam_y));
+                /* Scene 5: Freeform Link's Awakening Deadlift (Carry & Toss!) */
+                if (lead_char == CHAR_KORNDY) {
+                    sfx_bump();
+                    dialogue_show_pages(dlg_booth_too_heavy, 2);
+                } else {
+                    if (cur_rift_state == RIFT_BLOCKED) {
                         cur_rift_state = RIFT_CLEARED;
                         map_set_m3_state(cur_rift_state, cur_boss_done);
                         map_load(MAP_MARKET);
@@ -748,8 +609,17 @@ static void run_overworld(uint8_t scene_preset) {
                                      npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                                      active_disguise, &cam_x, &cam_y);
                     }
-                } else {
-                    dialogue_show_pages(dlg_booth_cleared, 1);
+                    deadlift_hoist_banked(cam_x, cam_y,
+                                          (uint8_t)(lead_x - cam_x),
+                                          (uint8_t)(lead_y - cam_y));
+                    carrying_booth = 1;
+                    render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                                 npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                                 active_disguise, &cam_x, &cam_y);
+                    if (!booth_lifted_once) {
+                        booth_lifted_once = 1;
+                        dialogue_show_pages(dlg_booth_first_lift, 3);
+                    }
                 }
                 keys = joypad();
             } else if (target == INTERACT_PILLOWHEAD && lead_char == CHAR_KORNDY) {
@@ -783,7 +653,8 @@ static void run_overworld(uint8_t scene_preset) {
                                   dlg_pillowhead_repeat, 1, cam_x, cam_y);
                 }
 
-                /* Hop onto couch cushion beside Pillowhead for cozy snuggle */
+                /* Hop onto couch cushion beside Pillowhead for cozy 1-arm snuggle */
+                couch_snuggle = 1;
                 lead_x = in_market ? 60 : 180;
                 lead_y = in_market ? 158 : 70;
                 lead_dir = DIR_DOWN;
@@ -805,6 +676,7 @@ static void run_overworld(uint8_t scene_preset) {
                 }
 
                 /* Hop back onto porch deck */
+                couch_snuggle = 0;
                 lead_x = in_market ? 56 : 176;
                 lead_y = in_market ? 172 : 84;
                 lead_dir = DIR_UP;

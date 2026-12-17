@@ -365,14 +365,6 @@ static void build_market_b3(uint8_t *buf, uint8_t rift_state) {
             set_t(buf, 15, 4, TILE_WRECK_BM);
             set_t(buf, 16, 4, TILE_WRECK_BM);
             set_t(buf, 17, 4, TILE_WRECK_BR);
-        } else {
-            /* RIFT_CLEARED: Mr. Porky Deadlifted & tossed the booth onto the east lawn! */
-            set_t(buf, 20, 4, TILE_WRECK_TL);
-            set_t(buf, 21, 4, TILE_WRECK_TM);
-            set_t(buf, 22, 4, TILE_WRECK_TR);
-            set_t(buf, 20, 5, TILE_WRECK_BL);
-            set_t(buf, 21, 5, TILE_WRECK_BM);
-            set_t(buf, 22, 5, TILE_WRECK_BR);
         }
     }
     set_t(buf, 11, 7, TILE_SIGN);

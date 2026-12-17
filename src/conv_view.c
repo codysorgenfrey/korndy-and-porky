@@ -196,6 +196,23 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
             vsync();
             move_bkg(0, 0);
         } else {
+            if (npc_id == CONV_NPC_PASTERICK && idx == 2) {
+                /* Cold corporate palette glitch flash (~6 frames) before snapping back */
+                static const palette_color_t corp_glitch[4] = {
+                    RGB(26, 30, 31), RGB(14, 21, 26), RGB(5, 10, 16), RGB(1, 2, 5)
+                };
+                set_bkg_palette(1, 1, corp_glitch);
+                set_bkg_palette(4, 1, corp_glitch);
+                set_bkg_palette(5, 1, corp_glitch);
+                set_bkg_palette(6, 1, corp_glitch);
+                for (i = 0; i < 6; i++) {
+                    vsync();
+                    move_bkg((uint8_t)((i & 1) ? 2 : -2), 0);
+                }
+                vsync();
+                move_bkg(0, 0);
+                set_bkg_palette(0, 8, conv_pals);
+            }
             sfx_talk();
         }
         prev_keys = joypad();

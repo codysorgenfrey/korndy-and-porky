@@ -24,6 +24,7 @@ uint8_t draw_fluffy(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame) BANKED;
 uint8_t draw_pasterick(uint8_t oam, int16_t sx, int16_t sy, uint8_t frame) BANKED;
 uint8_t draw_ground_prop(uint8_t oam, uint8_t tile, uint8_t pal,
                          int16_t sx, int16_t sy, uint8_t bob) BANKED;
+uint8_t draw_carried_booth(uint8_t oam, int16_t sx, int16_t sy) BANKED;
 uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
                     uint8_t step, uint8_t active_disguise) BANKED;
 uint8_t draw_porky(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir, uint8_t step) BANKED;
@@ -44,7 +45,10 @@ void scene5_pan_to_tv_banked(int16_t start_cx, int16_t start_cy,
 void scene5_haul_tv_and_block_exit_banked(int16_t korndy_x, int16_t korndy_y) BANKED;
 void scene5_pan_back_banked(int16_t end_cx, int16_t end_cy,
                             int16_t korndy_x, int16_t korndy_y) BANKED;
-void deadlift_anim_banked(int16_t cam_x, int16_t cam_y, uint8_t porky_sx, uint8_t porky_sy) BANKED;
+void deadlift_hoist_banked(int16_t cam_x, int16_t cam_y, uint8_t porky_sx, uint8_t porky_sy) BANKED;
+void deadlift_toss_banked(int16_t cam_x, int16_t cam_y,
+                          int16_t start_x, int16_t start_y,
+                          int16_t end_x, int16_t end_y) BANKED;
 uint8_t boss_fluffy_run(void) BANKED;
 void act1_complete_screen_run(void) BANKED;
 
