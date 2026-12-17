@@ -88,7 +88,7 @@ void render_scene_banked(SceneRenderState *s) BANKED {
         actors[count].frame  = (s->npc_ticks & 0x40) ? 1 : 0;
         count++;
 
-        if (s->cur_rift_state == RIFT_NONE) {
+        if (s->cur_rift_state <= RIFT_OPEN) {
             actors[count].kind   = ACTOR_PASTERICK;
             actors[count].sx     = PASTERICK_X - cam_x;
             actors[count].sy     = PASTERICK_Y - cam_y;
@@ -96,7 +96,9 @@ void render_scene_banked(SceneRenderState *s) BANKED {
             actors[count].dir    = DIR_DOWN;
             actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
             count++;
+        }
 
+        if (s->cur_rift_state == RIFT_NONE) {
             actors[count].kind   = ACTOR_TOWNIE1;
             actors[count].sx     = TOWNIE1_X - cam_x;
             actors[count].sy     = TOWNIE1_Y - cam_y;
@@ -179,7 +181,7 @@ void render_scene_banked(SceneRenderState *s) BANKED {
                                (s->lead_x - cam_x) - 1, (s->lead_y - cam_y) - 15,
                                (uint8_t)((s->npc_ticks >> 3) & 1));
     }
-    if (s->carrying_booth) {
+    if (s->carrying_booth == 1) {
         oam = draw_carried_booth(oam, (s->lead_x - cam_x) - 4,
                                  (s->lead_y - cam_y) - 14 + (s->lead_frame ? 1 : 0));
     }
@@ -235,7 +237,7 @@ void render_scene_banked(SceneRenderState *s) BANKED {
         }
     }
 
-    if (s->map_id == MAP_MARKET && s->cur_rift_state == RIFT_CLEARED && !s->carrying_booth) {
+    if (s->map_id == MAP_MARKET && s->cur_rift_state == RIFT_CLEARED && s->carrying_booth == 0) {
         oam = draw_carried_booth(oam, s->booth_x - cam_x, s->booth_y - cam_y);
     }
 

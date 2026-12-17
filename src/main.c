@@ -441,13 +441,14 @@ static void run_overworld(uint8_t scene_preset) {
                     end_x = 108;
                     end_y = 160;
                 }
-                carrying_booth = 0;
+                carrying_booth = 2;
                 render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                              npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                              active_disguise, &cam_x, &cam_y);
                 deadlift_toss_banked(cam_x, cam_y, lead_x - 4, lead_y - 14, end_x, end_y);
                 booth_x = end_x;
                 booth_y = end_y;
+                carrying_booth = 0;
                 render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                              npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                              active_disguise, &cam_x, &cam_y);
@@ -574,6 +575,9 @@ static void run_overworld(uint8_t scene_preset) {
                 init_trail(lead_x, lead_y);
                 conv_view_run(CHAR_KORNDY, CONV_NPC_PORKY, DISGUISE_NONE, CONV_NO_RUMBLE,
                               dlg_porky_joins, 5, cam_x, cam_y);
+                render_scene(lead_x, lead_y, DIR_UP, lead_char, 0, 0,
+                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                             active_disguise, &cam_x, &cam_y);
                 sfx_heal();
                 dialogue_show_pages(dlg_porky_banner, 1);
 
@@ -597,14 +601,15 @@ static void run_overworld(uint8_t scene_preset) {
                     sfx_bump();
                     dialogue_show_pages(dlg_booth_too_heavy, 2);
                 } else {
+                    carrying_booth = 2;
                     if (cur_rift_state == RIFT_BLOCKED) {
                         cur_rift_state = RIFT_CLEARED;
                         map_set_m3_state(cur_rift_state, cur_boss_done);
                         map_load(MAP_MARKET);
-                        render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                     active_disguise, &cam_x, &cam_y);
                     }
+                    render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                                 npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                                 active_disguise, &cam_x, &cam_y);
                     deadlift_hoist_banked(cam_x, cam_y,
                                           (uint8_t)(lead_x - cam_x),
                                           (uint8_t)(lead_y - cam_y));

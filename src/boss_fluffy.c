@@ -265,6 +265,7 @@ void scene4_rift_fx_banked(int16_t cam_x, int16_t cam_y) BANKED {
         oam = draw_16x16_npc(oam, tframe, OPAL_HEDGEHOG, t1x - cam_x, (int16_t)(t1y + hop) - cam_y);
         oam = draw_16x16_npc(oam, tframe, OPAL_HEDGEHOG, t2x - cam_x, (int16_t)(t2y + hop) - cam_y);
         oam = draw_16x16_npc(oam, tframe, OPAL_HEDGEHOG, t3x - cam_x, (int16_t)(t3y + hop) - cam_y);
+        oam = draw_pasterick(oam, PASTERICK_X - cam_x, PASTERICK_Y - cam_y, (uint8_t)((f >> 2) & 1));
         hide_sprites_from(oam);
     }
     set_bkg_palette(0, 8, bg_palettes);
@@ -292,6 +293,7 @@ void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
         oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, 140 - cam_x, 68 - cam_y);
         oam = draw_porky(oam, px - cam_x, (int16_t)(py + hop_arc[f]) - cam_y, DIR_DOWN, (f >> 2) & 1);
+        oam = draw_pasterick(oam, PASTERICK_X - cam_x, PASTERICK_Y - cam_y, (uint8_t)((f >> 3) & 1));
         hide_sprites_from(oam);
     }
 
@@ -310,6 +312,7 @@ void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
         oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, 140 - cam_x, 68 - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, 0);
+        oam = draw_pasterick(oam, PASTERICK_X - cam_x, PASTERICK_Y - cam_y, 0);
         hide_sprites_from(oam);
     }
     move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
@@ -332,6 +335,7 @@ void scene4_hedgehog_rescue_banked(int16_t cam_x, int16_t cam_y,
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
         oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_RIGHT, (f >> 2) & 1);
+        oam = draw_pasterick(oam, PASTERICK_X - cam_x, PASTERICK_Y - cam_y, 0);
         hide_sprites_from(oam);
     }
 
@@ -344,6 +348,7 @@ void scene4_hedgehog_rescue_banked(int16_t cam_x, int16_t cam_y,
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
         oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, 0);
+        oam = draw_pasterick(oam, PASTERICK_X - cam_x, PASTERICK_Y - cam_y, 0);
         hide_sprites_from(oam);
     }
 
@@ -359,6 +364,7 @@ void scene4_hedgehog_rescue_banked(int16_t cam_x, int16_t cam_y,
         oam = draw_16x16_npc(oam, (uint8_t)(SPR_HEDGEHOG_BASE + (((f >> 3) & 1) * 4)),
                              OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, (f >> 2) & 1);
+        oam = draw_pasterick(oam, PASTERICK_X - cam_x, PASTERICK_Y - cam_y, 0);
         hide_sprites_from(oam);
     }
 
@@ -370,6 +376,7 @@ void scene4_hedgehog_rescue_banked(int16_t cam_x, int16_t cam_y,
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_RIGHT, 0, DISGUISE_NONE);
         oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_RIGHT, 0);
+        oam = draw_pasterick(oam, PASTERICK_X - cam_x, PASTERICK_Y - cam_y, 0);
         hide_sprites_from(oam);
     }
 
@@ -384,6 +391,7 @@ void scene4_hedgehog_rescue_banked(int16_t cam_x, int16_t cam_y,
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
         oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_LEFT, (f >> 2) & 1);
+        oam = draw_pasterick(oam, PASTERICK_X - cam_x, PASTERICK_Y - cam_y, 0);
         hide_sprites_from(oam);
         if (px == korndy_x - 18 && py == korndy_y) break;
     }
@@ -395,6 +403,7 @@ void scene4_hedgehog_rescue_banked(int16_t cam_x, int16_t cam_y,
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_LEFT, 0, DISGUISE_NONE);
         oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, hx - cam_x, hy - cam_y);
         oam = draw_porky(oam, px - cam_x, py - cam_y, DIR_DOWN, 0);
+        oam = draw_pasterick(oam, PASTERICK_X - cam_x, PASTERICK_Y - cam_y, 0);
         hide_sprites_from(oam);
     }
 }
