@@ -77,7 +77,7 @@ const DialoguePage dlg_hedgehog_porky[2] = {
 
 const DialoguePage dlg_signpost[2] = {
     { "BURROWEN SIGN", PORTRAIT_NONE, "BURROWEN - QUILVANE'S COZIEST STARTER HUB!" },
-    { "BURROWEN SIGN", PORTRAIT_NONE, "NORTH: FARMERS MARKET & FLUFFY'S GATE." },
+    { "BURROWEN SIGN", PORTRAIT_NONE, "NORTH: FARMERS MARKET." },
 };
 
 const DialoguePage dlg_mailbox[1] = {
@@ -257,7 +257,7 @@ const DialoguePage dlg_cleanup_chaos[4] = {
 /* Beat 1: TV Confiscation ONLY */
 const DialoguePage dlg_pillowhead_tv_gone[3] = {
     { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "WELL, THAT'S A BUMMER. GRAB HER FROM BRAMBLOS?" },
-    { "KORNDY", PORTRAIT_KORNDY, "NOBODY CONFISCATES PILLOWHEAD'S TELEVISION WIFE!!" },
+    { "KORNDY", PORTRAIT_KORNDY, "NOBODY CONFISCATES PILLOWHEAD'S TV GIRLFRIEND!!" },
     { "MR. PORKY", PORTRAIT_PORKY, "..." },
 };
 
@@ -317,8 +317,8 @@ const DialoguePage dlg_fluffy_bridge_intro[5] = {
     { "FLUFFY", PORTRAIT_NONE, "HALT! BRIDGE IS LOCKED DOWN! CRIME SCENE PERIMETER!" },
     { "FLUFFY", PORTRAIT_NONE, "PUBLIC SAFETY FIRST! NOBODY CROSSES!" },
     { "FLUFFY", PORTRAIT_NONE, "...WAIT A SECOND. WHY DO YOU SMELL LIKE FRESH BACON?!" },
-    { "KORNDY", PORTRAIT_KORNDY, "UH OH! MR. PORKY, TOSS PORKERS WITH A!" },
-    { "", PORTRAIT_NONE, "MOVE LEFT/RIGHT! PRESS A TO TOSS PORKERS!" },
+    { "KORNDY", PORTRAIT_KORNDY, "UH OH! MR. PORKY STUFF HIM!" },
+    { "", PORTRAIT_NONE, "PRESS A TO TOSS PORKERS!" },
 };
 
 const DialoguePage dlg_fluffy_boss_ko[3] = {
