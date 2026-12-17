@@ -639,7 +639,7 @@ static void run_overworld(uint8_t scene_preset) {
                 } else if (active_disguise == DISGUISE_BANANA) {
                     /* Decoy Gag: Banana is still produce! */
                     conv_view_run(lead_char, CONV_NPC_FLUFFY, active_disguise, CONV_NO_RUMBLE,
-                                  dlg_fluffy_banana, 2, cam_x, cam_y);
+                                  dlg_fluffy_banana, 3, cam_x, cam_y);
                 } else {
                     const DialoguePage *fp = dlg_fluffy_taxi;
                     if (active_disguise == DISGUISE_DUCK)        fp = dlg_fluffy_duck;
