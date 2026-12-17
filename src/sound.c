@@ -140,6 +140,78 @@ void sfx_rumble(void) BANKED {
     NR14_REG = 0x82;
 }
 
+void sfx_rift(void) BANKED {
+    /* Dimensional Baseline Rift tear: descending metallic rip + heavy noise burst */
+    NR10_REG = 0x3D;
+    NR11_REG = 0x80;
+    NR12_REG = 0xF4;
+    NR13_REG = 0x20;
+    NR14_REG = 0x86;
+
+    NR41_REG = 0x04;
+    NR42_REG = 0xF5;
+    NR43_REG = 0x63;
+    NR44_REG = 0x80;
+}
+
+void sfx_deadlift(void) BANKED {
+    /* Muscular upward Deadlift heave + heavy booth thud */
+    NR10_REG = 0x26;
+    NR11_REG = 0xC0;
+    NR12_REG = 0xE2;
+    NR13_REG = 0x40;
+    NR14_REG = 0x83;
+
+    NR41_REG = 0x20;
+    NR42_REG = 0xB2;
+    NR43_REG = 0x54;
+    NR44_REG = 0x80;
+}
+
+void sfx_toss(void) BANKED {
+    /* Crisp upward Porker sandwich toss whoosh */
+    NR10_REG = 0x14;
+    NR11_REG = 0x80;
+    NR12_REG = 0xA1;
+    NR13_REG = 0x90;
+    NR14_REG = 0x85;
+}
+
+void sfx_chomp(void) BANKED {
+    /* Punchy crunch/bonk when Fluffy chomps a Porker! */
+    NR41_REG = 0x28;
+    NR42_REG = 0xF1;
+    NR43_REG = 0x32;
+    NR44_REG = 0x80;
+}
+
+void sfx_flatline(void) BANKED {
+    /* Dramatic EKG hospital flatline tone! */
+    NR21_REG = 0x80;
+    NR22_REG = 0xC4;
+    NR23_REG = 0xA0;
+    NR24_REG = 0x86;
+
+    NR21_REG = 0x80;
+    NR22_REG = 0xC1;
+    NR23_REG = 0x80;
+    NR24_REG = 0x86;
+}
+
+void sfx_victory(void) BANKED {
+    /* Bright 4-note Act 1 Complete fanfare arpeggio */
+    uint8_t i;
+    static const uint8_t lo[4] = { 0x06, 0x42, 0x83, 0xC1 };
+    static const uint8_t hi[4] = { 0x86, 0x86, 0x86, 0x87 };
+    for (i = 0; i < 4; i++) {
+        NR21_REG = 0x81;
+        NR22_REG = 0xF2;
+        NR23_REG = lo[i];
+        NR24_REG = hi[i];
+        vsync(); vsync(); vsync(); vsync(); vsync(); vsync();
+    }
+}
+
 /* Smoothly fade a CGB RGB555 color toward pure black RGB(0,0,0) (steps 0..5) */
 static palette_color_t blend_to_black(palette_color_t c, uint8_t step) {
     uint8_t r = (uint8_t)(c & 0x1F);

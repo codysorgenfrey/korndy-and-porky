@@ -21,7 +21,11 @@ const DialoguePage dlg_microwave_post[1] = {
 
 const DialoguePage dlg_toestub[2] = {
     { "KORNDY", PORTRAIT_KORNDY, "BONK! OW!! STUBBED MY TOE ON THE DOORFRAME!!" },
-    { "KORNDY", PORTRAIT_KORNDY, "HAHA! TOTALLY FINE! LOVE THAT DOORFRAME!" },
+    { "KORNDY", PORTRAIT_KORNDY, "HUSK MY LIFE!!!" },
+};
+
+const DialoguePage dlg_toestub_snap[1] = {
+    { "KORNDY", PORTRAIT_KORNDY, "HAHA! TOTALLY FINE! LET'S GO!" },
 };
 
 const DialoguePage dlg_pillowhead_first[2] = {
@@ -77,7 +81,7 @@ const DialoguePage dlg_hedgehog_porky[2] = {
 
 const DialoguePage dlg_signpost[2] = {
     { "BURROWEN SIGN", PORTRAIT_NONE, "BURROWEN - QUILVANE'S COZIEST STARTER HUB!" },
-    { "BURROWEN SIGN", PORTRAIT_NONE, "NORTH: FARMERS MARKET & FLUFFY'S GATE." },
+    { "BURROWEN SIGN", PORTRAIT_NONE, "NORTH: FARMERS MARKET." },
 };
 
 const DialoguePage dlg_mailbox[1] = {
@@ -94,8 +98,8 @@ const DialoguePage dlg_poster[2] = {
 };
 
 const DialoguePage dlg_photo[2] = {
-    { "CORNFIELD PHOTO", PORTRAIT_NONE, "A FRAMED PHOTO OF A CORNFIELD." },
-    { "CORNFIELD PHOTO", PORTRAIT_NONE, "THE WHOLE FAMILY?" },
+    { "FAMILY PHOTO", PORTRAIT_NONE, "A FRAMED PHOTO OF A CORNFIELD." },
+    { "FAMILY PHOTO", PORTRAIT_NONE, "THE WHOLE FAMILY?" },
 };
 
 const DialoguePage dlg_table_hedgehog[3] = {
@@ -111,28 +115,25 @@ const DialoguePage dlg_bed[1] = {
 /* --- Scene 2 Part 2: Fluffy's Gate & Terrible Yellow Disguises --- */
 
 const DialoguePage dlg_fluffy_no_disguise[2] = {
-    { "FLUFFY", PORTRAIT_NONE, "NO WAY, BUDDY. SOMEBODY IN THERE..." },
-    { "FLUFFY", PORTRAIT_NONE, "WILL BOIL YOU WITH BUTTER." },
+    { "FLUFFY", PORTRAIT_NONE, "NO WAY, BUDDY. STEP IN THERE AND..." },
+    { "FLUFFY", PORTRAIT_NONE, "YOU'LL MEET YOUR MAIZE-ER!" },
 };
 
-const DialoguePage dlg_fluffy_taxi[2] = {
-    { "FLUFFY", PORTRAIT_NONE, "WHOA, PARDON ME CABBIE! DIDN'T SEE..." },
-    { "FLUFFY", PORTRAIT_NONE, "YOUR METER RUNNING. HEAD RIGHT IN!" },
+const DialoguePage dlg_fluffy_taxi[1] = {
+    { "FLUFFY", PORTRAIT_NONE, "WATCH OUT, THE YELLOW ONES DON'T STOP!" },
 };
 
-const DialoguePage dlg_fluffy_duck[2] = {
-    { "FLUFFY", PORTRAIT_NONE, "A GIANT BATH TOY? DEFINITELY NOT..." },
-    { "FLUFFY", PORTRAIT_NONE, "PRODUCE. WELCOME!" },
+const DialoguePage dlg_fluffy_duck[1] = {
+    { "FLUFFY", PORTRAIT_NONE, "DON'T WORRY, I'LL PUT THE TRAFFIC STOP ON YOUR BILL." },
 };
 
-const DialoguePage dlg_fluffy_pencil[2] = {
-    { "FLUFFY", PORTRAIT_NONE, "AH, JUST AN ORDINARY HUMAN PENCIL." },
-    { "FLUFFY", PORTRAIT_NONE, "CARRY ON, CITIZEN." },
+const DialoguePage dlg_fluffy_pencil[1] = {
+    { "FLUFFY", PORTRAIT_NONE, "LOOKIN SHARP, GET THE LEAD OUT!" },
 };
 
 const DialoguePage dlg_fluffy_banana[2] = {
-    { "FLUFFY", PORTRAIT_NONE, "NICE TRY, BUDDY - THAT'S STILL PRODUCE!" },
-    { "FLUFFY", PORTRAIT_NONE, "YOU'D BE A SMOOTHIE IN TEN SECONDS!" },
+    { "FLUFFY", PORTRAIT_NONE, "DID YOU KNOW MONKEYS OPEN..." },
+    { "FLUFFY", PORTRAIT_NONE, "BANANAS FROM THE BOTTOM?" },
 };
 
 const DialoguePage dlg_fluffy_cleared[1] = {
@@ -211,12 +212,147 @@ const DialoguePage dlg_stall_corn[1] = {
     { "SHUCKING DEMO", PORTRAIT_NONE, "LIVE CORN SHUCKING AT NOON! GLAD I WORE A DISGUISE." },
 };
 
-const DialoguePage dlg_pasterick_booth[7] = {
+const DialoguePage dlg_pasterick_booth[6] = {
     { "PASTERICK", PORTRAIT_NONE, "PASTE MAKES LIFE BETTER! CARE FOR..." },
     { "PASTERICK", PORTRAIT_NONE, "A FREE SAMPLE? ONE JAR DOES IT ALL!" },
     { "PASTERICK", PORTRAIT_NONE, "...WAIT. THAT'S A DISCONTINUED-" },
     { "PASTERICK", PORTRAIT_NONE, "UH, I MEAN! WHAT A DELIGHTFUL..." },
     { "PASTERICK", PORTRAIT_NONE, "LOCAL PRODUCE ENTHUSIAST!" },
-    { "???",       PORTRAIT_NONE, "THE GROUND SHAKES... SOMETHING IS TEARING OPEN!" },
-    { "???",       PORTRAIT_NONE, "(TO BE CONTINUED IN SCENE 4!)" },
+    { "PASTERICK", PORTRAIT_NONE, "WHOA! MY DEMO JAR- DON'T SPILL IT!" },
+};
+
+/* =========================================================================
+ * SCENE 4: THE BASELINE(TM) RIFT & MR. PORKY JOINS
+ * ========================================================================= */
+
+const DialoguePage dlg_rift_tear[2] = {
+    { "", PORTRAIT_NONE, "CRACK!! A GRAY-BEIGE RIFT RIPS OPEN!" },
+    { "PASTERICK", PORTRAIT_NONE, "CODE BEIGE! CONTAIN THE BASELINE!" },
+};
+
+const DialoguePage dlg_hedgehog_rescue[2] = {
+    { "KORNDY", PORTRAIT_KORNDY, "WAIT- THERE'S A HEDGEHOG ON THE EDGE!" },
+    { "KORNDY", PORTRAIT_KORNDY, "NICE JOB! NOT A QUILL OUT OF PLACE!" },
+};
+
+const DialoguePage dlg_porky_joins[5] = {
+    { "KORNDY", PORTRAIT_KORNDY, "WHOA! THANKS, BIG GUY! WHO ARE YOU?!" },
+    { "???", PORTRAIT_PORKY, "..." },
+    { "KORNDY", PORTRAIT_KORNDY, "NOT MUCH OF A TALKER? NICE BACON SANDWICH!" },
+    { "KORNDY", PORTRAIT_KORNDY, "I'M CALLING YOU... MR. PORKY!" },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
+};
+
+const DialoguePage dlg_porky_banner[1] = {
+    { "", PORTRAIT_PORKY, "MR. PORKY JOINED THE DUO!" },
+};
+
+/* =========================================================================
+ * SCENE 5: PASTE(TM) CLEAN-UP, TV CONFISCATION & DEADLIFT TUTORIAL
+ * ========================================================================= */
+
+const DialoguePage dlg_cleanup_chaos[8] = {
+    { "PASTERICK", PORTRAIT_NONE, "YOU TWO CAUSED AN UNPERMITTED..." },
+    { "PASTERICK", PORTRAIT_NONE, "AGRICULTURAL DISTURBANCE!" },
+    { "PASTERICK", PORTRAIT_NONE, "NOTHING PERSONAL, FOLKS!" },
+    { "PASTERICK", PORTRAIT_NONE, "JUST KEEPING QUILVANE SMOOTH AND COMPLIANT!" },
+    { "PASTERICK", PORTRAIT_NONE, "CLEAN-UP CREW! SPACKLE THAT RIFT!" },
+    { "PINK TV", PORTRAIT_NONE, "EXCUSE ME?! PUT ME DOWN! WE WERE HAVING COFFEE!" },
+    { "PASTE CREW", PORTRAIT_NONE, "UNLICENSED TV! ROUTING TO BRAMBLOS DEPOT!" },
+    { "KORNDY", PORTRAIT_KORNDY, "HEY! THEY SHOVED THEIR BOOTH OVER THE EXIT!" },
+};
+
+/* Beat 1: TV Confiscation ONLY */
+const DialoguePage dlg_pillowhead_tv_gone[3] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "WELL, THAT'S A BUMMER. GRAB HER FROM BRAMBLOS?" },
+    { "KORNDY", PORTRAIT_KORNDY, "NOBODY CONFISCATES PILLOWHEAD'S TV GIRLFRIEND!!" },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
+};
+
+/* Beat 2: PASTE(TM) Regional Rollout & Supply Schedule ONLY */
+const DialoguePage dlg_rollout_schedule[4] = {
+    { "", PORTRAIT_NONE, "PILLOWHEAD HANDS YOU A DROPPED CLIPBOARD." },
+    { "SCHEDULE", PORTRAIT_NONE, "PASTE ROLLOUT: BURROWEN (DONE) -> BRAMBLOS..." },
+    { "SCHEDULE", PORTRAIT_NONE, "... -> URCHMERE -> SNOUTIA!" },
+    { "KORNDY", PORTRAIT_KORNDY, "BRAMBLOS IS JUST OVER BURROWEN BRIDGE!" },
+};
+
+/* Beat 3: Pillowhead teaches SELECT to swap leads ONLY */
+const DialoguePage dlg_pillowhead_select_tip[2] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "THAT NORTH EXIT IS BLOCKED SOLID..." },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "TRY PRESSING SELECT TO SWAP LEADS!" },
+};
+
+const DialoguePage dlg_check_pillowhead[1] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "SOMEONE HELP! MY TV... ER, GIRLFRIEND!" },
+};
+
+const DialoguePage dlg_booth_too_heavy[2] = {
+    { "KORNDY", PORTRAIT_KORNDY, "HRNGH! THIS BOOTH WEIGHS A TON!" },
+    { "KORNDY", PORTRAIT_KORNDY, "NO WAY I CAN BUDGE THIS BY MYSELF..." },
+};
+
+const DialoguePage dlg_booth_deadlift[2] = {
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
+    { "KORNDY", PORTRAIT_KORNDY, "WHOA! HE'S DEADLIFTING THE WHOLE BOOTH!" },
+};
+
+const DialoguePage dlg_booth_cleared[1] = {
+    { "", PORTRAIT_NONE, "MR. PORKY TOSSED IT LIKE A FOLDING CHAIR." },
+};
+
+const DialoguePage dlg_booth_first_lift[3] = {
+    { "PASTERICK", PORTRAIT_NONE, "HEY! THAT'S LEASED TRADE-SHOW PROPERTY!" },
+    { "PASTERICK", PORTRAIT_NONE, "DO YOU KNOW WHAT MY SECURITY DEPOSIT WAS?!" },
+    { "", PORTRAIT_NONE, "PRESS A TO TOSS THE BOOTH!" },
+};
+
+const DialoguePage dlg_booth_couch[1] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "NOT ON THE UPHOLSTERY, BIG GUY." },
+};
+
+const DialoguePage dlg_empty_crate[1] = {
+    { "EMPTY CRATE", PORTRAIT_NONE, "ONLY A PINK FUZZY OUTLINE REMAINS..." },
+};
+
+const DialoguePage dlg_rift_patch[1] = {
+    { "PASTE PATCH", PORTRAIT_NONE, "THE RIFT IS TROWELED OVER IN BEIGE PASTE." },
+};
+
+/* =========================================================================
+ * SCENE 6: BURROWEN BRIDGE & FLUFFY'S BRIDGE CHARGE
+ * ========================================================================= */
+
+const DialoguePage dlg_bridge_sign[1] = {
+    { "BRIDGE SIGN", PORTRAIT_NONE, "BURROWEN BRIDGE - GATEWAY TO BRAMBLOS!" },
+};
+
+const DialoguePage dlg_bramblos_sign[1] = {
+    { "NORTH SIGN", PORTRAIT_NONE, "BRAMBLOS AHEAD! WALK NORTH TO CONTINUE." },
+};
+
+const DialoguePage dlg_fluffy_bridge_intro[5] = {
+    { "FLUFFY", PORTRAIT_NONE, "HALT! BRIDGE IS LOCKED DOWN! CRIME SCENE PERIMETER!" },
+    { "FLUFFY", PORTRAIT_NONE, "PUBLIC SAFETY FIRST! NOBODY CROSSES!" },
+    { "FLUFFY", PORTRAIT_NONE, "...WAIT A SECOND. WHY DO YOU SMELL LIKE FRESH BACON?!" },
+    { "KORNDY", PORTRAIT_KORNDY, "UH OH! MR. PORKY STUFF HIM!" },
+    { "", PORTRAIT_NONE, "PRESS A TO TOSS PORKERS!" },
+};
+
+const DialoguePage dlg_fluffy_boss_ko[3] = {
+    { "KORNDY", PORTRAIT_KORNDY, "WHOA! TOO MUCH TIGER!! RETREAT!!" },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "REST UP ON MY COUCH! YOU GOT THIS!" },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
+};
+
+const DialoguePage dlg_fluffy_victory[5] = {
+    { "FLUFFY", PORTRAIT_NONE, "GHK... TOO MUCH... BACON..." },
+    { "FLUFFY", PORTRAIT_NONE, "MY... CHOLESTEROL..." },
+    { "", PORTRAIT_NONE, "FLUFFY KEELS OVER IN CARDIAC ARREST!" },
+    { "KORNDY", PORTRAIT_KORNDY, "WHOA! WELL... THE BRIDGE IS CLEAR!" },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
+};
+
+const DialoguePage dlg_fluffy_ko[1] = {
+    { "", PORTRAIT_NONE, "OUT COLD. SMELLS LIKE BACON." },
 };

@@ -12,6 +12,7 @@
 #include "conv_hedgehog.h"
 #include "conv_fluffy.h"
 #include "conv_pasterick.h"
+#include "conv_porky_front.h"
 #include "tiles.h"
 #include "map_burrowen.h"
 #include "sound.h"
@@ -30,13 +31,19 @@ static uint8_t box_tiles[BOX_W * BOX_H];
 static uint8_t box_attrs[BOX_W * BOX_H];
 
 static void draw_conv_dialogue_box(const DialoguePage *page) {
-    uint8_t x, y, i, line_idx, col;
+    uint8_t x, y, i, line_idx, col, box_pal;
     static const uint8_t text_rows[3] = { 2, 3, 4 };
     const char *p;
 
+    /* Read speaker & text safely from ROM Bank 4 (SCRIPTS_BANK) */
+    SWITCH_ROM(SCRIPTS_BANK);
+
+    /* Action / narration cues (empty speaker) use the midnight-navy banner palette */
+    box_pal = (page->speaker && page->speaker[0] != '\0') ? PAL_UI : PAL_TITLE;
+
     for (i = 0; i < BOX_W * BOX_H; i++) {
         box_tiles[i] = TILE_SPACE;
-        box_attrs[i] = PAL_UI;
+        box_attrs[i] = box_pal;
     }
 
     /* Double-framed RPG border */
@@ -52,9 +59,6 @@ static void draw_conv_dialogue_box(const DialoguePage *page) {
         box_tiles[y * BOX_W] = TILE_BOX_L;
         box_tiles[y * BOX_W + (BOX_W - 1)] = TILE_BOX_R;
     }
-
-    /* Read speaker & text safely from ROM Bank 4 (SCRIPTS_BANK) */
-    SWITCH_ROM(SCRIPTS_BANK);
 
     /* Speaker name embedded in top border */
     if (page->speaker && page->speaker[0] != '\0') {
@@ -156,6 +160,8 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
         set_bkg_data(NPC_TILE_BASE, 49, conv_fluffy_tiles);
     } else if (npc_id == CONV_NPC_PASTERICK) {
         set_bkg_data(NPC_TILE_BASE, 49, conv_pasterick_tiles);
+    } else if (npc_id == CONV_NPC_PORKY) {
+        set_bkg_data(NPC_TILE_BASE, 49, conv_porky_front_tiles);
     } else {
         set_bkg_data(NPC_TILE_BASE, 49, conv_pillowhead_tiles);
     }
@@ -190,6 +196,23 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
             vsync();
             move_bkg(0, 0);
         } else {
+            if (npc_id == CONV_NPC_PASTERICK && idx == 2) {
+                /* Cold corporate palette glitch flash (~6 frames) before snapping back */
+                static const palette_color_t corp_glitch[4] = {
+                    RGB(26, 30, 31), RGB(14, 21, 26), RGB(5, 10, 16), RGB(1, 2, 5)
+                };
+                set_bkg_palette(1, 1, corp_glitch);
+                set_bkg_palette(4, 1, corp_glitch);
+                set_bkg_palette(5, 1, corp_glitch);
+                set_bkg_palette(6, 1, corp_glitch);
+                for (i = 0; i < 6; i++) {
+                    vsync();
+                    move_bkg((uint8_t)((i & 1) ? 2 : -2), 0);
+                }
+                vsync();
+                move_bkg(0, 0);
+                set_bkg_palette(0, 8, conv_pals);
+            }
             sfx_talk();
         }
         prev_keys = joypad();

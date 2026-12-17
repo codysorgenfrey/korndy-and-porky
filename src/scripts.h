@@ -10,6 +10,7 @@ extern const DialoguePage dlg_wakeup[2];
 extern const DialoguePage dlg_microwave_pre[2];
 extern const DialoguePage dlg_microwave_post[1];
 extern const DialoguePage dlg_toestub[2];
+extern const DialoguePage dlg_toestub_snap[1];
 extern const DialoguePage dlg_pillowhead_first[2];
 extern const DialoguePage dlg_pillowhead_repeat[1];
 extern const DialoguePage dlg_pillowhead_porky[3];
@@ -30,9 +31,9 @@ extern const DialoguePage dlg_bed[1];
 
 /* Scene 2 Part 2: Fluffy's Gate & Terrible Yellow Disguises */
 extern const DialoguePage dlg_fluffy_no_disguise[2];
-extern const DialoguePage dlg_fluffy_taxi[2];
-extern const DialoguePage dlg_fluffy_duck[2];
-extern const DialoguePage dlg_fluffy_pencil[2];
+extern const DialoguePage dlg_fluffy_taxi[1];
+extern const DialoguePage dlg_fluffy_duck[1];
+extern const DialoguePage dlg_fluffy_pencil[1];
 extern const DialoguePage dlg_fluffy_banana[2];
 extern const DialoguePage dlg_fluffy_cleared[1];
 
@@ -54,6 +55,34 @@ extern const DialoguePage dlg_stall_brew[1];
 extern const DialoguePage dlg_stall_knits[1];
 extern const DialoguePage dlg_stall_jam[1];
 extern const DialoguePage dlg_stall_corn[1];
-extern const DialoguePage dlg_pasterick_booth[7];
+extern const DialoguePage dlg_pasterick_booth[6];
+
+/* Scene 4: The Baseline(TM) Rift & Mr. Porky Joins */
+extern const DialoguePage dlg_rift_tear[2];
+extern const DialoguePage dlg_hedgehog_rescue[2];
+extern const DialoguePage dlg_porky_joins[5];
+extern const DialoguePage dlg_porky_banner[1];
+
+/* Scene 5: PASTE(TM) Clean-Up, TV Confiscation & Organic Deadlift Tutorial */
+extern const DialoguePage dlg_cleanup_chaos[8];
+extern const DialoguePage dlg_pillowhead_tv_gone[3];
+extern const DialoguePage dlg_rollout_schedule[4];
+extern const DialoguePage dlg_pillowhead_select_tip[2];
+extern const DialoguePage dlg_check_pillowhead[1];
+extern const DialoguePage dlg_booth_too_heavy[2];
+extern const DialoguePage dlg_booth_deadlift[2];
+extern const DialoguePage dlg_booth_cleared[1];
+extern const DialoguePage dlg_booth_first_lift[3];
+extern const DialoguePage dlg_booth_couch[1];
+extern const DialoguePage dlg_empty_crate[1];
+extern const DialoguePage dlg_rift_patch[1];
+
+/* Scene 6: Burrowen Bridge & Fluffy's Bridge Charge */
+extern const DialoguePage dlg_bridge_sign[1];
+extern const DialoguePage dlg_bramblos_sign[1];
+extern const DialoguePage dlg_fluffy_bridge_intro[5];
+extern const DialoguePage dlg_fluffy_boss_ko[3];
+extern const DialoguePage dlg_fluffy_victory[5];
+extern const DialoguePage dlg_fluffy_ko[1];
 
 #endif

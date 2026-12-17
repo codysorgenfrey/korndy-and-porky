@@ -92,6 +92,12 @@ PAL_PASTERICK_555 = [
     [BG0, (28, 29, 31), (10, 12, 16), (3, 3, 5)],   # Pal 6: Gleaming white PASTE jar/shirt + charcoal corporate suit
 ]
 
+PAL_PORKY_FRONT_555 = [
+    [BG0, (31, 22, 20), (24, 13, 13), (4, 2, 2)],   # Pal 4: Muscular stoic pink pig head & torso
+    [BG0, (16, 16, 12), (9, 9, 6),    (3, 2, 2)],   # Pal 5: Dark olive cargo joggers & hooves
+    [BG0, (31, 22, 20), (24, 13, 13), (4, 2, 2)],   # Pal 6: Unused mirror
+]
+
 
 def make_indexed_img(w, h):
     img = Image.new("P", (w, h), 0)
@@ -267,6 +273,32 @@ def build_porky_back():
         return 0
     return quantize_multipal(canvas, PAL_PORKY_555, base_pal_idx=2,
                              ink_luma=98, pal_selector=sel)
+
+
+def build_porky_front():
+    """
+    56x56 multi-palette front-facing Mr. Porky cropped directly from
+    assets/concept-art/mr-porky.png (top-left stoic muscular front pose).
+    """
+    im = Image.open(os.path.join(ROOT, "assets", "concept-art", "mr-porky.png"))
+    mw, mh = im.size
+    crop = im.crop((int(mw * 0.088), int(mh * 0.015), int(mw * 0.312), int(mh * 0.560)))
+    draw = ImageDraw.Draw(crop)
+    cw, ch = crop.size
+    bg = crop.getpixel((cw - 2, 2))
+    # Mask out top-left "RKY" label text and bottom-left stray detail
+    draw.rectangle((0, 0, int(cw * 0.28), int(ch * 0.35)), fill=bg)
+    draw.rectangle((0, int(ch * 0.72), int(cw * 0.16), ch), fill=bg)
+    rgba = remove_bg_flood(crop, tol=30)
+    canvas = fit_to_canvas(rgba, size=56, align_bottom=True, pad=0)
+
+    def sel(tx, ty):
+        if ty >= 5 and tx in (1, 2, 3, 4, 5):
+            return 1  # Pal 5: dark olive cargo joggers
+        return 0      # Pal 4: muscular stoic pink pig
+
+    return quantize_multipal(canvas, PAL_PORKY_FRONT_555, base_pal_idx=4,
+                             ink_luma=98, pal_selector=sel, allow_interior_bg=False)
 
 
 def build_pillowhead():
@@ -901,6 +933,7 @@ def write_meta_header(attrs):
     emit_pal("conv_pal_hedgehog", PAL_HEDGEHOG_555)
     emit_pal("conv_pal_fluffy", PAL_FLUFFY_555)
     emit_pal("conv_pal_pasterick", PAL_PASTERICK_555)
+    emit_pal("conv_pal_porky_front", PAL_PORKY_FRONT_555)
 
     for name, arr in attrs.items():
         lines.append(f"static const uint8_t {name}[49] = {{")
@@ -994,6 +1027,7 @@ def main():
     korndy_pencil_img, korndy_pencil_attr = build_korndy_disguised(korndy_img, korndy_attr, "pencil")
     korndy_banana_img, korndy_banana_attr = build_korndy_disguised(korndy_img, korndy_attr, "banana")
     porky_img, porky_attr = build_porky_back()
+    porky_front_img, porky_front_attr = build_porky_front()
     pillow_img, pillow_attr = build_pillowhead()
     tv_img, tv_attr = build_tv()
     hedge_img, hedge_attr = build_hedgehog()
@@ -1007,12 +1041,13 @@ def main():
     korndy_pencil_img.save(os.path.join(CONV_DIR, "conv_korndy_pencil.png"))
     korndy_banana_img.save(os.path.join(CONV_DIR, "conv_korndy_banana.png"))
     porky_img.save(os.path.join(CONV_DIR, "conv_porky_back.png"))
+    porky_front_img.save(os.path.join(CONV_DIR, "conv_porky_front.png"))
     pillow_img.save(os.path.join(CONV_DIR, "conv_pillowhead.png"))
     tv_img.save(os.path.join(CONV_DIR, "conv_tv.png"))
     hedge_img.save(os.path.join(CONV_DIR, "conv_hedgehog.png"))
     fluffy_img.save(os.path.join(CONV_DIR, "conv_fluffy.png"))
     pasterick_img.save(os.path.join(CONV_DIR, "conv_pasterick.png"))
-    print(f"Wrote 12 perspective PNGs to {CONV_DIR}")
+    print(f"Wrote 13 perspective PNGs to {CONV_DIR}")
 
     write_meta_header({
         "conv_attr_korndy": korndy_attr,
@@ -1021,6 +1056,7 @@ def main():
         "conv_attr_korndy_pencil": korndy_pencil_attr,
         "conv_attr_korndy_banana": korndy_banana_attr,
         "conv_attr_porky": porky_attr,
+        "conv_attr_porky_front": porky_front_attr,
         "conv_attr_pillowhead": pillow_attr,
         "conv_attr_tv": tv_attr,
         "conv_attr_hedgehog": hedge_attr,

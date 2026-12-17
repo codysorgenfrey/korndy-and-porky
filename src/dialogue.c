@@ -14,14 +14,20 @@ static uint8_t win_buf[WIN_W * WIN_H];
 static uint8_t win_attr[WIN_W * WIN_H];
 
 static void draw_page(const DialoguePage *page) {
-    uint8_t x, y, i, line_idx, col;
+    uint8_t x, y, i, line_idx, col, box_pal;
     static const uint8_t text_rows[3] = { 2, 3, 4 };
     const char *p;
 
-    /* Fill interior with spaces and UI palette */
+    /* Read speaker & text safely from ROM Bank 4 (SCRIPTS_BANK) */
+    SWITCH_ROM(SCRIPTS_BANK);
+
+    /* Action / narration cues (empty speaker) use the midnight-navy banner palette */
+    box_pal = (page->speaker && page->speaker[0] != '\0') ? PAL_UI : PAL_TITLE;
+
+    /* Fill interior with spaces and box palette */
     for (i = 0; i < WIN_W * WIN_H; i++) {
         win_buf[i] = TILE_SPACE;
-        win_attr[i] = PAL_UI;
+        win_attr[i] = box_pal;
     }
 
     /* Draw double-framed RPG box border */
@@ -37,9 +43,6 @@ static void draw_page(const DialoguePage *page) {
         win_buf[y * WIN_W] = TILE_BOX_L;
         win_buf[y * WIN_W + (WIN_W - 1)] = TILE_BOX_R;
     }
-
-    /* Read speaker & text safely from ROM Bank 4 (SCRIPTS_BANK) */
-    SWITCH_ROM(SCRIPTS_BANK);
 
     /* Speaker name embedded in top border */
     if (page->speaker && page->speaker[0] != '\0') {
@@ -253,6 +256,18 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
             break;
         case INTERACT_BED:
             run_dialogue(dlg_bed, 1);
+            break;
+        case INTERACT_EMPTY_CRATE:
+            run_dialogue(dlg_empty_crate, 1);
+            break;
+        case INTERACT_RIFT_PATCH:
+            run_dialogue(dlg_rift_patch, 1);
+            break;
+        case INTERACT_BRIDGE_SIGN:
+            run_dialogue(dlg_bridge_sign, 1);
+            break;
+        case INTERACT_BRAMBLOS_SIGN:
+            run_dialogue(dlg_bramblos_sign, 1);
             break;
         default:
             break;

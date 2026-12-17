@@ -10,6 +10,7 @@
 #define CONV_NPC_HEDGEHOG   2
 #define CONV_NPC_FLUFFY     3
 #define CONV_NPC_PASTERICK  4
+#define CONV_NPC_PORKY       5
 
 /* Pass CONV_NO_RUMBLE when no page triggers a seismic rumble */
 #define CONV_NO_RUMBLE 0xFF

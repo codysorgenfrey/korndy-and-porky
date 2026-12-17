@@ -1,0 +1,248 @@
+#include "scene_render.h"
+#include "tiles.h"
+#include "map_burrowen.h"
+#include "conv_view.h"
+#include "boss_fluffy.h"
+
+#define ACTOR_KORNDY     0
+#define ACTOR_PORKY      1
+#define ACTOR_PILLOWHEAD 2
+#define ACTOR_HEDGEHOG   3
+#define ACTOR_FLUFFY     4
+#define ACTOR_PASTERICK  5
+#define ACTOR_TOWNIE1    6
+#define ACTOR_TOWNIE2    7
+#define ACTOR_TOWNIE3    8
+
+typedef struct {
+    uint8_t kind;
+    int16_t sx;
+    int16_t sy;
+    int16_t foot_y;
+    uint8_t dir;
+    uint8_t frame;
+} ActorDraw;
+
+static void sort_actors_by_foot_y_desc(ActorDraw *a, uint8_t n) {
+    uint8_t i, j;
+    for (i = 1; i < n; i++) {
+        ActorDraw key = a[i];
+        j = i;
+        while (j > 0 && a[j - 1].foot_y < key.foot_y) {
+            a[j] = a[j - 1];
+            j--;
+        }
+        a[j] = key;
+    }
+}
+
+void render_scene_banked(SceneRenderState *s) BANKED {
+    int16_t cam_x, cam_y;
+    uint8_t count = 0, i, oam;
+    ActorDraw actors[8];
+
+    if (s->map_id == MAP_BUNGALOW) {
+        cam_x = 0;
+        cam_y = (int16_t)s->bungalow_cam_y;
+    } else {
+        cam_x = s->lead_x - 72;
+        cam_y = s->lead_y - 64;
+        if (cam_x < 0) cam_x = 0;
+        if (cam_x > 96) cam_x = 96;
+        if (cam_y < 0) cam_y = 0;
+        if (cam_y > 112) cam_y = 112;
+    }
+
+    actors[count].kind   = (s->lead_char == CHAR_KORNDY) ? ACTOR_KORNDY : ACTOR_PORKY;
+    actors[count].sx     = s->lead_x - cam_x;
+    actors[count].sy     = s->lead_y - cam_y;
+    actors[count].foot_y = s->lead_y + 15;
+    actors[count].dir    = s->lead_dir;
+    actors[count].frame  = s->lead_frame;
+    count++;
+
+    if (s->porky_joined) {
+        actors[count].kind   = (s->lead_char == CHAR_KORNDY) ? ACTOR_PORKY : ACTOR_KORNDY;
+        actors[count].sx     = s->fol_x - cam_x;
+        actors[count].sy     = s->fol_y - cam_y;
+        actors[count].foot_y = s->fol_y + 15;
+        actors[count].dir    = s->fol_dir;
+        actors[count].frame  = s->moved ? s->fol_frame : 0;
+        count++;
+    }
+
+    if (s->map_id == MAP_BUNGALOW) {
+        actors[count].kind   = ACTOR_HEDGEHOG;
+        actors[count].sx     = HEDGEHOG_INT_X - cam_x;
+        actors[count].sy     = HEDGEHOG_INT_Y - cam_y;
+        actors[count].foot_y = HEDGEHOG_INT_Y + 14;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
+        count++;
+    } else if (s->map_id == MAP_MARKET) {
+        actors[count].kind   = ACTOR_PILLOWHEAD;
+        actors[count].sx     = MARKET_PILLOWHEAD_X - cam_x;
+        actors[count].sy     = MARKET_PILLOWHEAD_Y - cam_y;
+        actors[count].foot_y = MARKET_PILLOWHEAD_Y + 15;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (s->npc_ticks & 0x40) ? 1 : 0;
+        count++;
+
+        if (s->cur_rift_state <= RIFT_OPEN) {
+            actors[count].kind   = ACTOR_PASTERICK;
+            actors[count].sx     = PASTERICK_X - cam_x;
+            actors[count].sy     = PASTERICK_Y - cam_y;
+            actors[count].foot_y = PASTERICK_Y + 23;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
+            count++;
+        }
+
+        if (s->cur_rift_state == RIFT_NONE) {
+            actors[count].kind   = ACTOR_TOWNIE1;
+            actors[count].sx     = TOWNIE1_X - cam_x;
+            actors[count].sy     = TOWNIE1_Y - cam_y;
+            actors[count].foot_y = TOWNIE1_Y + 15;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
+            count++;
+
+            actors[count].kind   = ACTOR_TOWNIE2;
+            actors[count].sx     = TOWNIE2_X - cam_x;
+            actors[count].sy     = TOWNIE2_Y - cam_y;
+            actors[count].foot_y = TOWNIE2_Y + 15;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (s->npc_ticks & 0x40) ? 1 : 0;
+            count++;
+
+            actors[count].kind   = ACTOR_TOWNIE3;
+            actors[count].sx     = TOWNIE3_X - cam_x;
+            actors[count].sy     = TOWNIE3_Y - cam_y;
+            actors[count].foot_y = TOWNIE3_Y + 15;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
+            count++;
+        }
+    } else if (s->map_id == MAP_BRIDGE) {
+        actors[count].kind   = ACTOR_FLUFFY;
+        if (!s->cur_boss_done) {
+            actors[count].sx     = 116 - cam_x;
+            actors[count].sy     = 84 - cam_y;
+            actors[count].foot_y = 84 + 23;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
+        } else {
+            /* Dead upside-down Fluffy left sprawled on the side of the bridge */
+            actors[count].sx     = 132 - cam_x;
+            actors[count].sy     = 92 - cam_y;
+            actors[count].foot_y = 92 + 23;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = 2;
+        }
+        count++;
+    } else {
+        actors[count].kind   = ACTOR_PILLOWHEAD;
+        actors[count].sx     = PILLOWHEAD_X - cam_x;
+        actors[count].sy     = PILLOWHEAD_Y - cam_y;
+        actors[count].foot_y = PILLOWHEAD_Y + 15;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (s->npc_ticks & 0x40) ? 1 : 0;
+        count++;
+
+        actors[count].kind   = ACTOR_HEDGEHOG;
+        actors[count].sx     = HEDGEHOG_X - cam_x;
+        actors[count].sy     = HEDGEHOG_Y - cam_y;
+        actors[count].foot_y = HEDGEHOG_Y + 14;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
+        count++;
+
+        if (s->megaphone_heard) {
+            int16_t fx = s->fluffy_cleared ? FLUFFY_ASIDE_X : FLUFFY_GUARD_X;
+            int16_t fy = s->fluffy_cleared ? FLUFFY_ASIDE_Y : FLUFFY_GUARD_Y;
+            actors[count].kind   = ACTOR_FLUFFY;
+            actors[count].sx     = fx - cam_x;
+            actors[count].sy     = fy - cam_y;
+            actors[count].foot_y = fy + 23;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (s->npc_ticks & 0x40) ? 1 : 0;
+            count++;
+        }
+    }
+
+    sort_actors_by_foot_y_desc(actors, count);
+
+    vsync();
+    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+
+    oam = 0;
+    if (s->couch_snuggle) {
+        oam = draw_ground_prop(oam, SPR1_SNUGGLE_ARM, OPAL_PORKY_SKIN,
+                               (s->lead_x - cam_x) - 1, (s->lead_y - cam_y) - 15,
+                               (uint8_t)((s->npc_ticks >> 3) & 1));
+    }
+    if (s->carrying_booth == 1) {
+        oam = draw_carried_booth(oam, (s->lead_x - cam_x) - 4,
+                                 (s->lead_y - cam_y) - 14 + (s->lead_frame ? 1 : 0));
+    }
+    for (i = 0; i < count; i++) {
+        switch (actors[i].kind) {
+            case ACTOR_KORNDY:
+                oam = draw_korndy(oam, actors[i].sx, actors[i].sy,
+                                  actors[i].dir, actors[i].frame, s->active_disguise);
+                break;
+            case ACTOR_PORKY:
+                oam = draw_porky(oam, actors[i].sx, actors[i].sy,
+                                 actors[i].dir, actors[i].frame);
+                break;
+            case ACTOR_PILLOWHEAD:
+                oam = draw_16x16_npc(oam,
+                    (uint8_t)(SPR_PILLOWHEAD_BASE + actors[i].frame * 4),
+                    OPAL_PILLOWHEAD, actors[i].sx, actors[i].sy);
+                break;
+            case ACTOR_HEDGEHOG:
+            case ACTOR_TOWNIE1:
+            case ACTOR_TOWNIE2:
+            case ACTOR_TOWNIE3:
+                oam = draw_16x16_npc(oam,
+                    (uint8_t)(SPR_HEDGEHOG_BASE + actors[i].frame * 4),
+                    OPAL_HEDGEHOG, actors[i].sx, actors[i].sy);
+                break;
+            case ACTOR_FLUFFY:
+                oam = draw_fluffy(oam, actors[i].sx, actors[i].sy, actors[i].frame);
+                break;
+            case ACTOR_PASTERICK:
+                oam = draw_pasterick(oam, actors[i].sx, actors[i].sy, actors[i].frame);
+                break;
+        }
+    }
+
+    if (s->map_id == MAP_BURROWEN && s->disguises_unlocked) {
+        uint8_t bob = (s->npc_ticks & 0x20) ? 1 : 0;
+        if (s->active_disguise != DISGUISE_TAXI) {
+            oam = draw_ground_prop(oam, SPR1_DISG_TAXI, OPAL_KORNDY_BODY,
+                                   PROP_TAXI_X - cam_x, PROP_TAXI_Y - cam_y, bob);
+        }
+        if (s->active_disguise != DISGUISE_DUCK) {
+            oam = draw_ground_prop(oam, SPR1_DISG_DUCK_F, OPAL_EXTRA,
+                                   PROP_DUCK_X - cam_x, PROP_DUCK_Y - cam_y, (uint8_t)(1 - bob));
+        }
+        if (s->active_disguise != DISGUISE_PENCIL) {
+            oam = draw_ground_prop(oam, SPR1_DISG_PENCIL, OPAL_PORKY_SKIN,
+                                   PROP_PENCIL_X - cam_x, PROP_PENCIL_Y - cam_y, bob);
+        }
+        if (s->active_disguise != DISGUISE_BANANA) {
+            oam = draw_ground_prop(oam, SPR1_DISG_BANANA, OPAL_KORNDY_BODY,
+                                   PROP_BANANA_X - cam_x, PROP_BANANA_Y - cam_y, (uint8_t)(1 - bob));
+        }
+    }
+
+    if (s->map_id == MAP_MARKET && s->cur_rift_state == RIFT_CLEARED && s->carrying_booth == 0) {
+        oam = draw_carried_booth(oam, s->booth_x - cam_x, s->booth_y - cam_y);
+    }
+
+    hide_sprites_from(oam);
+
+    s->out_cam_x = cam_x;
+    s->out_cam_y = cam_y;
+}

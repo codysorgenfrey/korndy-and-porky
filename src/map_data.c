@@ -47,6 +47,8 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_INT_FLOOR || t == TILE_NIGHTSTAND ||
         t == TILE_TABLE_L || t == TILE_TABLE_R ||
         t == TILE_PASTE_CRATE ||
+        t == TILE_EMPTY_CRATE ||
+        (t >= TILE_BRIDGE_PLANK && t <= TILE_BRIDGE_RAIL_R) ||
         (t >= TILE_STALL_CTR_L && t <= TILE_STALL_CTR_R)) {
         return PAL_WOOD;
     }
@@ -258,7 +260,7 @@ static void build_burrowen_b3(uint8_t *buf) {
     set_t(buf, 17, 20, TILE_HEDGE);
 }
 
-static void build_market_b3(uint8_t *buf) {
+static void build_market_b3(uint8_t *buf, uint8_t rift_state) {
     uint8_t x, y;
 
     /* 1. Sunny Farmers Market lawn base */
@@ -272,9 +274,12 @@ static void build_market_b3(uint8_t *buf) {
         }
     }
 
-    /* 2. Perimeter trees (2x2), leaving South Exit open at x=14..17 */
+    /* 2. Perimeter trees (2x2), leaving South Exit open at x=14..17;
+       once Rift opens/resolves (Scene 4+), North Bridge Exit opens at x=14..17! */
     for (x = 0; x < MAP_W; x += 2) {
-        place_tree_b3(buf, x, 0);
+        if (rift_state < RIFT_BLOCKED || x < 14 || x >= 18) {
+            place_tree_b3(buf, x, 0);
+        }
         if (x < 14 || x >= 18) {
             place_tree_b3(buf, x, MAP_H - 2);
         }
@@ -285,9 +290,12 @@ static void build_market_b3(uint8_t *buf) {
     }
 
     /* 3. Bustling Market Promenade & Cross-Boulevards */
-    fill_r(buf, 13, 7, 1, 25, TILE_PATH_W);
-    fill_r(buf, 14, 7, 4, 25, TILE_PATH);
-    fill_r(buf, 18, 7, 1, 25, TILE_PATH_E);
+    {
+        uint8_t top_y = (rift_state >= RIFT_BLOCKED) ? 0 : 7;
+        fill_r(buf, 13, top_y, 1, (uint8_t)(MAP_H - top_y), TILE_PATH_W);
+        fill_r(buf, 14, top_y, 4, (uint8_t)(MAP_H - top_y), TILE_PATH);
+        fill_r(buf, 18, top_y, 1, (uint8_t)(MAP_H - top_y), TILE_PATH_E);
+    }
 
     fill_r(buf, 4, 14, 24, 1, TILE_PATH_N);
     fill_r(buf, 4, 15, 24, 2, TILE_PATH);
@@ -307,24 +315,61 @@ static void build_market_b3(uint8_t *buf) {
     set_t(buf, 12, 29, TILE_HEDGE);
     set_t(buf, 19, 29, TILE_HEDGE);
 
-    /* 4. Pasterick's Gleaming White PASTE(TM) Demo Booth (x=13..18, y=5..6) */
-    set_t(buf, 13, 5, TILE_PASTE_TOP_L);
-    set_t(buf, 14, 5, TILE_PASTE_TOP_M);
-    set_t(buf, 15, 5, TILE_PASTE_TOP_M);
-    set_t(buf, 16, 5, TILE_PASTE_TOP_M);
-    set_t(buf, 17, 5, TILE_PASTE_TOP_M);
-    set_t(buf, 18, 5, TILE_PASTE_TOP_R);
-    set_t(buf, 13, 6, TILE_PASTE_CTR_L);
-    set_t(buf, 14, 6, TILE_PASTE_CTR_M);
-    set_t(buf, 15, 6, TILE_PASTE_CTR_M);
-    set_t(buf, 16, 6, TILE_PASTE_CTR_M);
-    set_t(buf, 17, 6, TILE_PASTE_CTR_M);
-    set_t(buf, 18, 6, TILE_PASTE_CTR_R);
-    set_t(buf, 12, 6, TILE_PASTE_CRATE);
-    set_t(buf, 19, 6, TILE_PASTE_CRATE);
+    /* 4. Pasterick's PASTE(TM) Demo Booth / Baseline Rift / Overturned Wreckage */
+    if (rift_state == RIFT_NONE) {
+        set_t(buf, 13, 5, TILE_PASTE_TOP_L);
+        set_t(buf, 14, 5, TILE_PASTE_TOP_M);
+        set_t(buf, 15, 5, TILE_PASTE_TOP_M);
+        set_t(buf, 16, 5, TILE_PASTE_TOP_M);
+        set_t(buf, 17, 5, TILE_PASTE_TOP_M);
+        set_t(buf, 18, 5, TILE_PASTE_TOP_R);
+        set_t(buf, 13, 6, TILE_PASTE_CTR_L);
+        set_t(buf, 14, 6, TILE_PASTE_CTR_M);
+        set_t(buf, 15, 6, TILE_PASTE_CTR_M);
+        set_t(buf, 16, 6, TILE_PASTE_CTR_M);
+        set_t(buf, 17, 6, TILE_PASTE_CTR_M);
+        set_t(buf, 18, 6, TILE_PASTE_CTR_R);
+        set_t(buf, 12, 6, TILE_PASTE_CRATE);
+        set_t(buf, 19, 6, TILE_PASTE_CRATE);
+    } else if (rift_state == RIFT_OPEN) {
+        /* Scene 4: Jagged gray-beige Baseline Rift torn open in Market Plaza! */
+        set_t(buf, 14, 7, TILE_RIFT_L);
+        set_t(buf, 15, 7, TILE_RIFT_M);
+        set_t(buf, 16, 7, TILE_RIFT_M);
+        set_t(buf, 17, 7, TILE_RIFT_R);
+        set_t(buf, 14, 8, TILE_RIFT_L);
+        set_t(buf, 15, 8, TILE_RIFT_M);
+        set_t(buf, 16, 8, TILE_RIFT_M);
+        set_t(buf, 17, 8, TILE_RIFT_R);
+        /* Booth overturned just behind it */
+        set_t(buf, 14, 4, TILE_WRECK_TL);
+        set_t(buf, 15, 4, TILE_WRECK_TM);
+        set_t(buf, 16, 4, TILE_WRECK_TM);
+        set_t(buf, 17, 4, TILE_WRECK_TR);
+        set_t(buf, 14, 5, TILE_WRECK_BL);
+        set_t(buf, 15, 5, TILE_WRECK_BM);
+        set_t(buf, 16, 5, TILE_WRECK_BM);
+        set_t(buf, 17, 5, TILE_WRECK_BR);
+    } else {
+        /* Scene 5+: Rift spackled over with smooth beige PASTE; North Bridge archway open */
+        fill_r(buf, 14, 7, 4, 2, TILE_RIFT_PATCH);
+        set_t(buf, 13, 2, TILE_ARCH_L);
+        set_t(buf, 18, 2, TILE_ARCH_R);
+        if (rift_state == RIFT_BLOCKED) {
+            /* Organic Deadlift Tutorial: Overturned booth blocks North Bridge exit! */
+            set_t(buf, 14, 3, TILE_WRECK_TL);
+            set_t(buf, 15, 3, TILE_WRECK_TM);
+            set_t(buf, 16, 3, TILE_WRECK_TM);
+            set_t(buf, 17, 3, TILE_WRECK_TR);
+            set_t(buf, 14, 4, TILE_WRECK_BL);
+            set_t(buf, 15, 4, TILE_WRECK_BM);
+            set_t(buf, 16, 4, TILE_WRECK_BM);
+            set_t(buf, 17, 4, TILE_WRECK_BR);
+        }
+    }
     set_t(buf, 11, 7, TILE_SIGN);
 
-    /* 5. Instant Pillowhead Couch-Teleport Gag (West Plaza right inside entrance, x=5..10, y=19..22) */
+    /* 5. Pillowhead's Couch Hangout (West Plaza, x=5..10, y=19..22) */
     fill_r(buf, 5, 22, 6, 1, TILE_PORCH);
     set_t(buf, 5, 21, TILE_COFFEE);
     set_t(buf, 6, 20, TILE_COUCH_TL);
@@ -333,10 +378,18 @@ static void build_market_b3(uint8_t *buf) {
     set_t(buf, 6, 21, TILE_COUCH_BL);
     set_t(buf, 7, 21, TILE_COUCH_BM);
     set_t(buf, 8, 21, TILE_COUCH_BR);
-    set_t(buf, 9,  20, TILE_TV_TL);
-    set_t(buf, 10, 20, TILE_TV_TR);
-    set_t(buf, 9,  21, TILE_TV_BL);
-    set_t(buf, 10, 21, TILE_TV_BR);
+    if (rift_state >= RIFT_BLOCKED) {
+        /* Scene 5: PASTE Confiscated Pillowhead's Pink Pillow TV! Only a bare crate remains! */
+        set_t(buf, 9,  20, TILE_EMPTY_CRATE);
+        set_t(buf, 10, 20, TILE_GRASS);
+        set_t(buf, 9,  21, TILE_EMPTY_CRATE);
+        set_t(buf, 10, 21, TILE_GRASS);
+    } else {
+        set_t(buf, 9,  20, TILE_TV_TL);
+        set_t(buf, 10, 20, TILE_TV_TR);
+        set_t(buf, 9,  21, TILE_TV_BL);
+        set_t(buf, 10, 21, TILE_TV_BR);
+    }
 
     /* 6. Colorful Farmers Market Stalls — flush alongside the boulevards & plaza! */
     place_stall_b3(buf, 6,  12);  /* West Upper: Butter & Boiling Pots Stand */
@@ -368,11 +421,77 @@ static void build_market_b3(uint8_t *buf) {
     set_t(buf, 27, 5,  TILE_HEDGE);
 }
 
-void map_build_banked(uint8_t map_id, uint8_t *buf) BANKED {
+static void build_bridge_b3(uint8_t *buf) {
+    uint8_t x, y;
+
+    /* 1. Wide sparkling Burrowen River across the center (y=6..25) */
+    for (y = 0; y < MAP_H; y++) {
+        for (x = 0; x < MAP_W; x++) {
+            if (y == 6) {
+                set_t(buf, x, y, TILE_WATER_N);
+            } else if (y > 6 && y <= 25) {
+                set_t(buf, x, y, TILE_WATER);
+            } else if (((x * 3 + y * 7) & 7) == 0) {
+                set_t(buf, x, y, TILE_GRASS_TUFT);
+            } else {
+                set_t(buf, x, y, TILE_GRASS);
+            }
+        }
+    }
+
+    /* Lilypads in the river */
+    set_t(buf, 5,  10, TILE_LILYPAD);
+    set_t(buf, 8,  16, TILE_LILYPAD);
+    set_t(buf, 4,  21, TILE_LILYPAD);
+    set_t(buf, 23, 12, TILE_LILYPAD);
+    set_t(buf, 26, 19, TILE_LILYPAD);
+    set_t(buf, 22, 23, TILE_LILYPAD);
+
+    /* 2. North & South Riverbank Trees (leaving x=14..17 open on both ends) */
+    for (x = 0; x < MAP_W; x += 2) {
+        if (x < 12 || x >= 20) {
+            place_tree_b3(buf, x, 0);
+            place_tree_b3(buf, x, 2);
+            place_tree_b3(buf, x, 28);
+            place_tree_b3(buf, x, 30);
+        }
+    }
+    place_tree_b3(buf, 10, 4);
+    place_tree_b3(buf, 20, 4);
+    place_tree_b3(buf, 10, 26);
+    place_tree_b3(buf, 20, 26);
+
+    /* 3. North & South Approach Paths (x=13..18) */
+    fill_r(buf, 13, 0,  1, 6, TILE_PATH_W);
+    fill_r(buf, 14, 0,  4, 6, TILE_PATH);
+    fill_r(buf, 18, 0,  1, 6, TILE_PATH_E);
+    fill_r(buf, 13, 26, 1, 6, TILE_PATH_W);
+    fill_r(buf, 14, 26, 4, 6, TILE_PATH);
+    fill_r(buf, 18, 26, 1, 6, TILE_PATH_E);
+
+    /* 4. Burrowen Wooden Bridge (x=12..19, y=6..25): 6-tile wide playable arena! */
+    for (y = 6; y <= 25; y++) {
+        set_t(buf, 12, y, TILE_BRIDGE_RAIL_L);
+        fill_r(buf, 13, y, 6, 1, TILE_BRIDGE_PLANK);
+        set_t(buf, 19, y, TILE_BRIDGE_RAIL_R);
+    }
+
+    /* 5. Bramblos North Gate Archway & Signs */
+    set_t(buf, 13, 3, TILE_ARCH_L);
+    set_t(buf, 18, 3, TILE_ARCH_R);
+    set_t(buf, 12, 4, TILE_SIGN);   /* North sign: "NEXT STOP: BRAMBLOS!" */
+    set_t(buf, 12, 27, TILE_SIGN);  /* South sign: "BURROWEN BRIDGE" */
+    set_t(buf, 19, 27, TILE_FLOWERS);
+    set_t(buf, 19, 4,  TILE_FLOWERS);
+}
+
+void map_build_banked(uint8_t map_id, uint8_t rift_state, uint8_t *buf) BANKED {
     if (map_id == MAP_BUNGALOW) {
         build_bungalow_b3(buf);
     } else if (map_id == MAP_MARKET) {
-        build_market_b3(buf);
+        build_market_b3(buf, rift_state);
+    } else if (map_id == MAP_BRIDGE) {
+        build_bridge_b3(buf);
     } else {
         build_burrowen_b3(buf);
     }
@@ -388,9 +507,17 @@ void map_fill_attrs_banked(const uint8_t *buf, uint8_t *attr_row, uint8_t y) BAN
 
 uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
                                uint8_t megaphone_heard, uint8_t fluffy_cleared,
+                               uint8_t rift_state,
                                int16_t px, int16_t py) BANKED {
     uint8_t tx, ty, t;
     if (px < 0 || py < 0 || px >= MAP_W * 8 || py >= MAP_H * 8) return 1;
+
+    if (map_id == MAP_BRIDGE) {
+        /* Dead upside-down Fluffy on east side of bridge (unreachable before boss triggers) */
+        if (px >= 134 && px < 154 && py >= 96 && py < 114) {
+            return 1;
+        }
+    }
 
     if (map_id == MAP_BURROWEN) {
         if (px >= HEDGEHOG_X + 2 && px < HEDGEHOG_X + 14 &&
@@ -408,12 +535,14 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
             }
         }
     } else if (map_id == MAP_MARKET) {
-        if (px >= TOWNIE1_X + 2 && px < TOWNIE1_X + 14 &&
-            py >= TOWNIE1_Y + 6 && py < TOWNIE1_Y + 15) return 1;
-        if (px >= TOWNIE2_X + 2 && px < TOWNIE2_X + 14 &&
-            py >= TOWNIE2_Y + 6 && py < TOWNIE2_Y + 15) return 1;
-        if (px >= TOWNIE3_X + 2 && px < TOWNIE3_X + 14 &&
-            py >= TOWNIE3_Y + 6 && py < TOWNIE3_Y + 15) return 1;
+        if (rift_state == RIFT_NONE) {
+            if (px >= TOWNIE1_X + 2 && px < TOWNIE1_X + 14 &&
+                py >= TOWNIE1_Y + 6 && py < TOWNIE1_Y + 15) return 1;
+            if (px >= TOWNIE2_X + 2 && px < TOWNIE2_X + 14 &&
+                py >= TOWNIE2_Y + 6 && py < TOWNIE2_Y + 15) return 1;
+            if (px >= TOWNIE3_X + 2 && px < TOWNIE3_X + 14 &&
+                py >= TOWNIE3_Y + 6 && py < TOWNIE3_Y + 15) return 1;
+        }
     }
 
     tx = (uint8_t)(px >> 3);
@@ -421,7 +550,8 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
     t = buf[(uint16_t)ty * MAP_W + tx];
     if ((t >= TILE_GRASS && t <= TILE_COBBLE) ||
         t == TILE_PORCH || t == TILE_INT_FLOOR ||
-        t == TILE_RUG || t == TILE_DOORMAT) {
+        t == TILE_RUG || t == TILE_DOORMAT ||
+        t == TILE_BRIDGE_PLANK || t == TILE_RIFT_PATCH) {
         return 0;
     }
     return 1;
@@ -430,6 +560,7 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
 uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
                                   uint8_t megaphone_heard, uint8_t fluffy_met,
                                   uint8_t fluffy_cleared, uint8_t active_disguise,
+                                  uint8_t rift_state,
                                   int16_t px, int16_t py) BANKED {
     uint8_t tx, ty, t;
     if (px < 0 || py < 0 || px >= MAP_W * 8 || py >= MAP_H * 8) {
@@ -461,17 +592,22 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
     }
 
     if (map_id == MAP_MARKET) {
-        if ((t >= TILE_PASTE_TOP_L && t <= TILE_PASTE_CTR_R) ||
-            (px >= PASTERICK_X - 8 && px <= PASTERICK_X + 24 &&
-             py >= PASTERICK_Y && py <= PASTERICK_Y + 32)) {
-            return INTERACT_PASTERICK;
+        if (rift_state == RIFT_NONE) {
+            if ((t >= TILE_PASTE_TOP_L && t <= TILE_PASTE_CTR_R) ||
+                (px >= PASTERICK_X - 8 && px <= PASTERICK_X + 24 &&
+                 py >= PASTERICK_Y && py <= PASTERICK_Y + 32)) {
+                return INTERACT_PASTERICK;
+            }
+            if (px >= TOWNIE1_X - 4 && px <= TOWNIE1_X + 20 &&
+                py >= TOWNIE1_Y - 2 && py <= TOWNIE1_Y + 18) return INTERACT_TOWNIE1;
+            if (px >= TOWNIE2_X - 4 && px <= TOWNIE2_X + 20 &&
+                py >= TOWNIE2_Y - 2 && py <= TOWNIE2_Y + 18) return INTERACT_TOWNIE2;
+            if (px >= TOWNIE3_X - 4 && px <= TOWNIE3_X + 20 &&
+                py >= TOWNIE3_Y - 2 && py <= TOWNIE3_Y + 18) return INTERACT_TOWNIE3;
         }
-        if (px >= TOWNIE1_X - 4 && px <= TOWNIE1_X + 20 &&
-            py >= TOWNIE1_Y - 2 && py <= TOWNIE1_Y + 18) return INTERACT_TOWNIE1;
-        if (px >= TOWNIE2_X - 4 && px <= TOWNIE2_X + 20 &&
-            py >= TOWNIE2_Y - 2 && py <= TOWNIE2_Y + 18) return INTERACT_TOWNIE2;
-        if (px >= TOWNIE3_X - 4 && px <= TOWNIE3_X + 20 &&
-            py >= TOWNIE3_Y - 2 && py <= TOWNIE3_Y + 18) return INTERACT_TOWNIE3;
+        if (t >= TILE_WRECK_TL && t <= TILE_WRECK_BR) return INTERACT_WRECK_BOOTH;
+        if (t == TILE_EMPTY_CRATE) return INTERACT_EMPTY_CRATE;
+        if (t == TILE_RIFT_PATCH) return INTERACT_RIFT_PATCH;
         if (t == TILE_PASTE_MAILBOX) return INTERACT_MAILBOX;
         if (t >= TILE_STALL_AWN_L && t <= TILE_STALL_CTR_R) {
             if (ty <= 10) return INTERACT_STALL_CORN;
@@ -484,6 +620,16 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
         if (t >= TILE_TV_TL && t <= TILE_TV_BR) return INTERACT_TV;
         if (t == TILE_SIGN) {
             return (ty < 15) ? INTERACT_PASTE_SIGN : INTERACT_MARKET_SIGN;
+        }
+        return INTERACT_NONE;
+    }
+
+    if (map_id == MAP_BRIDGE) {
+        if (t == TILE_SIGN) {
+            return (ty < 15) ? INTERACT_BRAMBLOS_SIGN : INTERACT_BRIDGE_SIGN;
+        }
+        if (px >= 124 && px <= 162 && py >= 86 && py <= 120) {
+            return INTERACT_FLUFFY;
         }
         return INTERACT_NONE;
     }

@@ -59,7 +59,7 @@ Instead of a tedious info-dump, the player walks around sunny **Burrowen** doing
 - Pasterick flashes a dazzling smile (*"Nothing personal, folks! Just keeping Quilvane smooth and compliant! ♥"*) and ducks out behind the **wrecked remains of his PASTE™ demo booth**, which his crew shoves across the market exit on their way out.
 - **Pillowhead's Reaction:** Pillowhead takes a slow, calm sip of coffee.
   > **Pillowhead:** *"Well, that's a bummer. I'm sure it's just a clerical mix-up, but if you're heading toward **Bramblos**, could you please grab her back?"*
-- Korndy completely loses it with over-the-top loyalty (*"NOBODY CONFISCATES PILLOWHEAD'S TELEVISION WIFE!!"*), Mr. Porky silently cracks his knuckles (`...`), and **Act 1** kicks off.
+- Korndy completely loses it with over-the-top loyalty (*"NOBODY CONFISCATES PILLOWHEAD'S TELEVISION GIRLFRIEND!!"*), Mr. Porky silently cracks his knuckles (`...`), and **Act 1** kicks off.
 
 ---
 

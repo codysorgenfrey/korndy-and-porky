@@ -1556,6 +1556,160 @@ WORLD_TILES = [
         "00032300",
         "00333330",
     ],
+    # 140: TILE_RIFT_L (BG Pal 0: jagged gray-beige Baseline Rift left edge)
+    [
+        "00003333",
+        "00032233",
+        "00323333",
+        "03233233",
+        "00323333",
+        "00032333",
+        "00323333",
+        "00003333",
+    ],
+    # 141: TILE_RIFT_M (BG Pal 0: sterile gray-beige Baseline Rift void center)
+    [
+        "33333333",
+        "32233233",
+        "33332333",
+        "32333323",
+        "33323333",
+        "33233323",
+        "32332333",
+        "33333333",
+    ],
+    # 142: TILE_RIFT_R (BG Pal 0: jagged gray-beige Baseline Rift right edge)
+    [
+        "33330000",
+        "33223000",
+        "33332300",
+        "33233230",
+        "33332300",
+        "33323000",
+        "33332300",
+        "33330000",
+    ],
+    # 143: TILE_RIFT_PATCH (BG Pal 0: smooth beige PASTE spackle troweled over rift)
+    [
+        "00111100",
+        "01000010",
+        "10001001",
+        "10010001",
+        "10000101",
+        "10100001",
+        "01000010",
+        "00111100",
+    ],
+    # 144: TILE_WRECK_TL (BG Pal 0: overturned PASTE demo booth top-left)
+    [
+        "00333333",
+        "03112211",
+        "31003300",
+        "31033301",
+        "32030312",
+        "33333333",
+        "03211122",
+        "03221112",
+    ],
+    # 145: TILE_WRECK_TM (BG Pal 0: overturned PASTE demo booth top-mid)
+    [
+        "33333333",
+        "11221122",
+        "03300330",
+        "30330303",
+        "21331213",
+        "33333333",
+        "22110011",
+        "12211001",
+    ],
+    # 146: TILE_WRECK_TR (BG Pal 0: overturned PASTE demo booth top-right)
+    [
+        "33333300",
+        "22111300",
+        "00330130",
+        "10300130",
+        "21330230",
+        "33333330",
+        "11222300",
+        "11122300",
+    ],
+    # 147: TILE_WRECK_BL (BG Pal 0: overturned PASTE demo booth bottom-left)
+    [
+        "03222222",
+        "33333333",
+        "31003310",
+        "31030310",
+        "32113321",
+        "32222222",
+        "03333333",
+        "00320032",
+    ],
+    # 148: TILE_WRECK_BM (BG Pal 0: overturned PASTE demo booth bottom-mid)
+    [
+        "22222222",
+        "33333333",
+        "03310033",
+        "03010303",
+        "13321133",
+        "22222222",
+        "33333333",
+        "00320000",
+    ],
+    # 149: TILE_WRECK_BR (BG Pal 0: overturned PASTE demo booth bottom-right)
+    [
+        "22222300",
+        "33333330",
+        "10330130",
+        "10300130",
+        "21331230",
+        "22222230",
+        "33333300",
+        "32003200",
+    ],
+    # 150: TILE_EMPTY_CRATE (BG Pal 2: bare wooden crate where Pillowhead's TV sat!)
+    [
+        "33333333",
+        "31111113",
+        "31222213",
+        "31211213",
+        "31211213",
+        "31222213",
+        "32222223",
+        "33333333",
+    ],
+    # 151: TILE_BRIDGE_PLANK (BG Pal 2: walkable wooden bridge planks)
+    [
+        "11111111",
+        "10111101",
+        "22222222",
+        "33333333",
+        "11111111",
+        "10111101",
+        "22222222",
+        "33333333",
+    ],
+    # 152: TILE_BRIDGE_RAIL_L (BG Pal 2: wooden bridge left railing & post)
+    [
+        "03223111",
+        "03113101",
+        "03223222",
+        "03333333",
+        "03213111",
+        "03213101",
+        "03223222",
+        "03333333",
+    ],
+    # 153: TILE_BRIDGE_RAIL_R (BG Pal 2: wooden bridge right railing & post)
+    [
+        "11132230",
+        "10131130",
+        "22232230",
+        "33333330",
+        "11131230",
+        "10131230",
+        "22232230",
+        "33333330",
+    ],
 ]
 
 # =============================================================================
@@ -1758,6 +1912,37 @@ KORNDY_SHOES_SIDE = [
     "........",
     "..1111..",
     ".322223.",
+]
+
+# Popped Korndy (16x24): Exploded white & buttery-gold popcorn puff!
+# Row 0 (y=0..7):  OPAL_EXTRA (1=pure white popcorn puff, 2=golden butter crease, 3=black outline)
+# Row 1 (y=8..15): OPAL_KORNDY_HEAD (furious scowling face + blown-out hair/puff)
+# Row 2 (y=16..23):OPAL_EXTRA (puffy white popcorn body + toasted golden kernel crevices)
+KORNDY_POPPED = [
+    "...333....333...",
+    "..311133331113..",
+    ".31111122111113.",
+    "3111112112111113",
+    "3112111111112113",
+    ".31122111122113.",
+    "3111112222111113",
+    "3112111111112113",
+    ".32223222232223.",
+    ".32111322311123.",
+    "..311311113113..",
+    "..311311113113..",
+    "..311133331113..",
+    "...3132222313...",
+    "....33333333....",
+    "..331122221133..",
+    ".31111211211113.",
+    "3112111111112113",
+    "3111122112211113",
+    ".31111122111113.",
+    "..331111111133..",
+    "...3112332113...",
+    "....333..333....",
+    "................",
 ]
 
 # =============================================================================
@@ -2477,6 +2662,110 @@ DISG_BANANA = [
     "........",
 ]
 
+# Milestone 3 Sprites (appended to disguises.png at SPR1_PORKER=59..62):
+# 59: Glistening Bacon Sandwich ("Porker") projectile (OPAL_PORKY_SKIN: 1=bun/light, 2=bacon, 3=outline)
+SPR_PORKER = [
+    "........",
+    "..3333..",
+    ".311113.",
+    "32232223",
+    "31222123",
+    ".311113.",
+    "..3333..",
+    "........",
+]
+
+# 60..62: 24x8 Overhead Carried PASTE Booth (OPAL_KORNDY_SHOES: 1=white, 2=gray, 3=black)
+SPR_BOOTH_L = [
+    ".3333333",
+    "31122112",
+    "31033012",
+    "33333333",
+    "32111221",
+    "32222222",
+    ".3333333",
+    "..32..32",
+]
+
+SPR_BOOTH_M = [
+    "33333333",
+    "21122112",
+    "03301330",
+    "33333333",
+    "11221122",
+    "22222222",
+    "33333333",
+    "...32...",
+]
+
+SPR_BOOTH_R = [
+    "3333333.",
+    "21122113",
+    "21033013",
+    "33333333",
+    "12211123",
+    "22222223",
+    "3333333.",
+    "32..32..",
+]
+
+# 63..66: 16x16 Opaque Carried Pink Pillow TV Sprite (OPAL_PORKY_SKIN: 1=pastel pink screen, 2=blush/trim, 3=dark CRT bezel/face)
+SPR_TV_TL = [
+    "..3.....",
+    "...33333",
+    "33333333",
+    "33333333",
+    "33111111",
+    "33111311",
+    "33112111",
+    "33111113",
+]
+
+SPR_TV_TR = [
+    ".....3..",
+    "33333...",
+    "33333333",
+    "33333333",
+    "11111133",
+    "11311133",
+    "11121133",
+    "31111133",
+]
+
+SPR_TV_BL = [
+    "33111111",
+    "33333333",
+    "33222222",
+    "33333333",
+    "..33....",
+    "..33....",
+    "........",
+    "........",
+]
+
+SPR_TV_BR = [
+    "11111133",
+    "33333333",
+    "22222233",
+    "33333333",
+    "....33..",
+    "....33..",
+    "........",
+    "........",
+]
+
+# 67: Cozy floating pink heart above Pillowhead & Korndy during couch rest/save (OPAL_PORKY_SKIN)
+SPR_SNUGGLE_ARM = [
+    ".33..33.",
+    "31233223",
+    "31222223",
+    "32222223",
+    ".322223.",
+    "..3223..",
+    "...33...",
+    "........",
+]
+
 
 def build_bg_tileset():
     tiles = []
@@ -2484,9 +2773,9 @@ def build_bg_tileset():
         tiles.append(FONT_GLYPHS[ch])
     tiles.extend(UI_TILES)
     tiles.extend(WORLD_TILES)
-    assert len(tiles) == 140, f"Expected 140 BG tiles, got {len(tiles)}"
+    assert len(tiles) == 154, f"Expected 154 BG tiles, got {len(tiles)}"
 
-    img = make_indexed_img(128, 72)
+    img = make_indexed_img(128, 80)
     for i, t in enumerate(tiles):
         blit_tile(img, i % 16, i // 16, t)
     out = os.path.join(ROOT, "assets", "tiles", "bg_tileset.png")
@@ -2500,16 +2789,17 @@ def build_korndy_sheet():
         KORNDY_UP_0,   KORNDY_UP_1,
         KORNDY_SIDE_0, KORNDY_SIDE_1,
     ]
-    img = make_indexed_img(16, 160)
+    img = make_indexed_img(16, 184)
     for idx, fr in enumerate(frames):
         blit_block(img, 0, idx * 24, fr, 16, 24)
     blit_tile(img, 0, 18, KORNDY_SHOES_STAND)
     blit_tile(img, 1, 18, KORNDY_SHOES_STEP)
     blit_tile(img, 0, 19, KORNDY_SHOES_SIDE)
     blit_tile(img, 1, 19, KORNDY_SHOES_STAND)
+    blit_block(img, 0, 160, KORNDY_POPPED, 16, 24)
     out = os.path.join(ROOT, "assets", "sprites", "korndy.png")
     img.save(out)
-    print(f"Wrote {out} (40 tiles)")
+    print(f"Wrote {out} (46 tiles)")
 
 
 def build_porky_sheet():
@@ -2571,7 +2861,11 @@ def build_market_npcs_sheet():
 
 
 def build_disguises_sheet():
-    tiles = [DISG_TAXI, DISG_DUCK_FRONT, DISG_DUCK_SIDE, DISG_PENCIL, DISG_BANANA]
+    tiles = [
+        DISG_TAXI, DISG_DUCK_FRONT, DISG_DUCK_SIDE, DISG_PENCIL, DISG_BANANA,
+        SPR_PORKER, SPR_BOOTH_L, SPR_BOOTH_M, SPR_BOOTH_R,
+        SPR_TV_TL, SPR_TV_TR, SPR_TV_BL, SPR_TV_BR, SPR_SNUGGLE_ARM,
+    ]
     img = make_indexed_img(8, 8 * len(tiles))
     for i, t in enumerate(tiles):
         blit_tile(img, 0, i, t)
