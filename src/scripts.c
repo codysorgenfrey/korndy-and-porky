@@ -111,8 +111,8 @@ const DialoguePage dlg_bed[1] = {
 /* --- Scene 2 Part 2: Fluffy's Gate & Terrible Yellow Disguises --- */
 
 const DialoguePage dlg_fluffy_no_disguise[2] = {
-    { "FLUFFY", PORTRAIT_NONE, "NO WAY, BUDDY. SOMEBODY IN THERE..." },
-    { "FLUFFY", PORTRAIT_NONE, "WILL BOIL YOU WITH BUTTER." },
+    { "FLUFFY", PORTRAIT_NONE, "NO WAY, BUDDY. STEP IN THERE AND..." },
+    { "FLUFFY", PORTRAIT_NONE, "YOU'LL MEET YOUR MAIZE-ER!" },
 };
 
 const DialoguePage dlg_fluffy_taxi[2] = {

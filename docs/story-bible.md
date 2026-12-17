@@ -46,6 +46,19 @@ Use these for Korndy's sudden heavy-metal meltdowns, pratfalls, and startled rea
 - `"Well, kernel me sideways."`
 - `"Son of a cob"`
 
+#### Enemy Corn Taunts *(vs. Korndy — Voice & Dialogue Bank)*
+
+Save these for bosses, security guards, and enemies threatening or bantering with Korndy:
+
+- `"Time to meet your maize-er."` *(Adapted in Act 1, Scene 2 — Fluffy's Gate warning)*
+- `"Say your prayers, kernel. You’re about to get popped."`
+- `"Consider yourself… *shucked*."`
+- `"I’m gonna cream you."`
+- `"Looks like you’re in hot water now."`
+- `"I’ve got an ear for revenge."`
+- `"You’re all washed up—time to hit the butter."`
+- `"Hasta la vista, baby corn."`
+
 ### Mr. Porky — *"BUFF. STOIC. SURVIVES."*
 
 ![Mr. Porky Concept Art](../assets/concept-art/mr-porky.png)
