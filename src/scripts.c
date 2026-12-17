@@ -130,10 +130,9 @@ const DialoguePage dlg_fluffy_pencil[2] = {
     { "FLUFFY", PORTRAIT_NONE, "CARRY ON, CITIZEN." },
 };
 
-const DialoguePage dlg_fluffy_banana[3] = {
-    { "FLUFFY", PORTRAIT_NONE, "NICE TRY, BUDDY - THAT'S STILL PRODUCE!" },
-    { "FLUFFY", PORTRAIT_NONE, "MONKEYS PEEL BANANAS FROM THE BOTTOM, PAL." },
-    { "FLUFFY", PORTRAIT_NONE, "TRUST ME. YOU DO NOT WANT THAT." },
+const DialoguePage dlg_fluffy_banana[2] = {
+    { "FLUFFY", PORTRAIT_NONE, "DID YOU KNOW MONKEYS OPEN..." },
+    { "FLUFFY", PORTRAIT_NONE, "BANANAS FROM THE BOTTOM?" },
 };
 
 const DialoguePage dlg_fluffy_cleared[1] = {

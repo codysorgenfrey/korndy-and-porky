@@ -33,7 +33,7 @@ extern const DialoguePage dlg_fluffy_no_disguise[2];
 extern const DialoguePage dlg_fluffy_taxi[2];
 extern const DialoguePage dlg_fluffy_duck[2];
 extern const DialoguePage dlg_fluffy_pencil[2];
-extern const DialoguePage dlg_fluffy_banana[3];
+extern const DialoguePage dlg_fluffy_banana[2];
 extern const DialoguePage dlg_fluffy_cleared[1];
 
 extern const DialoguePage dlg_equip_taxi[1];
