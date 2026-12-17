@@ -34,6 +34,8 @@ void hide_sprites_from(uint8_t start_oam) BANKED;
 uint8_t title_screen_run_banked(void) BANKED;
 void fx_flash_shake_banked(uint8_t is_metal, uint8_t frames,
                            int16_t cam_x, int16_t cam_y) BANKED;
+void fx_microwave_flashback_banked(int16_t cam_x, int16_t cam_y,
+                                   int16_t kx, int16_t ky) BANKED;
 void fx_tremor_banked(uint8_t frames, int16_t cam_x, int16_t cam_y) BANKED;
 void scene4_rift_fx_banked(int16_t cam_x, int16_t cam_y) BANKED;
 void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,

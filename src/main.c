@@ -477,13 +477,9 @@ static void run_overworld(uint8_t scene_preset) {
             }
 
             if (target == INTERACT_MICROWAVE) {
-                /* Scorched Microwave Sepia Flashback POP! Gag */
+                /* Scorched Microwave 2004 Sepia Flashback POP! Gag */
                 dialogue_show_pages(dlg_microwave_pre, 2);
-                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             DISGUISE_POPPED, &cam_x, &cam_y);
-                sfx_pop();
-                fx_flash_shake_banked(0, 30, cam_x, cam_y);
+                fx_microwave_flashback_banked(cam_x, cam_y, lead_x, lead_y);
                 render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                              npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                              active_disguise, &cam_x, &cam_y);
@@ -655,7 +651,7 @@ static void run_overworld(uint8_t scene_preset) {
 
                 /* Hop onto couch cushion beside Pillowhead for cozy 1-arm snuggle */
                 couch_snuggle = 1;
-                lead_x = in_market ? 60 : 180;
+                lead_x = in_market ? 66 : 186;
                 lead_y = in_market ? 158 : 70;
                 lead_dir = DIR_DOWN;
                 render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,

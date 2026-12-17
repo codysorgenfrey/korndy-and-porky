@@ -2754,14 +2754,14 @@ SPR_TV_BR = [
     "........",
 ]
 
-# 67: Pillowhead's cozy 1-arm snuggle draped around Korndy's shoulder (OPAL_PILLOWHEAD)
+# 67: Pillowhead's cozy 1-arm snuggle draped around Korndy's shoulder (OPAL_PILLOWHEAD: 2=blue, 3=outline)
 SPR_SNUGGLE_ARM = [
     "........",
-    ".33333..",
-    "3111123.",
-    "31222223",
-    "32222123",
-    ".3333223",
+    ".....33.",
+    "33333223",
+    "22222223",
+    "22222223",
+    "33333223",
     ".....33.",
     "........",
 ]

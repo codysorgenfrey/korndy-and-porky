@@ -1068,6 +1068,75 @@ void fx_flash_shake_banked(uint8_t is_metal, uint8_t frames,
     move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 }
 
+void fx_microwave_flashback_banked(int16_t cam_x, int16_t cam_y,
+                                   int16_t kx, int16_t ky) BANKED {
+    static const int8_t shake_x[4] = { -3, 3, -2, 2 };
+    static const int8_t shake_y[4] = {  2, -2, -3, 3 };
+    static const char caption[19]  = "      2004...     ";
+    uint8_t row0[20], row1[20], row2[20], attr[20];
+    uint8_t i, p, f, oam;
+
+    row0[0] = TILE_BOX_TL; row0[19] = TILE_BOX_TR;
+    row1[0] = TILE_BOX_L;  row1[19] = TILE_BOX_R;
+    row2[0] = TILE_BOX_BL; row2[19] = TILE_BOX_BR;
+    for (i = 1; i < 19; i++) {
+        row0[i] = TILE_BOX_T;
+        row1[i] = char_to_tile(caption[i - 1]);
+        row2[i] = TILE_BOX_B;
+    }
+    for (i = 0; i < 20; i++) attr[i] = 0;
+
+    VBK_REG = VBK_TILES;
+    set_win_tiles(0, 0, 20, 1, row0);
+    set_win_tiles(0, 1, 20, 1, row1);
+    set_win_tiles(0, 2, 20, 1, row2);
+    VBK_REG = VBK_ATTRIBUTES;
+    set_win_tiles(0, 0, 20, 1, attr);
+    set_win_tiles(0, 1, 20, 1, attr);
+    set_win_tiles(0, 2, 20, 1, attr);
+    VBK_REG = VBK_TILES;
+
+    vsync();
+    move_win(7, 120);
+    SHOW_WIN;
+    for (p = 0; p < 8; p++) {
+        set_bkg_palette(p, 1, pal_sepia_pop_b6);
+        set_sprite_palette(p, 1, pal_sepia_pop_b6);
+    }
+
+    /* ~1.75s 2004 sepia memory: 45f facing/leaning at microwave -> POP! + 20f shake -> 40f popped hold */
+    for (f = 0; f < 105; f++) {
+        int16_t cur_ky = ky;
+        if (f >= 20 && f < 45) cur_ky = ky - 1;
+        if (f == 45) sfx_pop();
+
+        vsync();
+        if (f >= 45 && f < 65) {
+            move_bkg((uint8_t)(cam_x + shake_x[f & 3]),
+                     (uint8_t)(cam_y + shake_y[f & 3]));
+        } else if (f == 65) {
+            move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+        }
+
+        oam = 0;
+        if (f < 45) {
+            oam = draw_korndy(oam, kx - cam_x, cur_ky - cam_y, DIR_UP, 0, DISGUISE_NONE);
+        } else {
+            oam = draw_korndy(oam, kx - cam_x, ky - cam_y, DIR_DOWN, 0, DISGUISE_POPPED);
+        }
+        oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG,
+                             HEDGEHOG_INT_X - cam_x, HEDGEHOG_INT_Y - cam_y);
+        hide_sprites_from(oam);
+    }
+
+    /* Hard cut back to full color present kitchen */
+    vsync();
+    HIDE_WIN;
+    set_bkg_palette(0, 8, bg_palettes);
+    set_sprite_palette(0, 8, spr_palettes);
+    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+}
+
 void fx_tremor_banked(uint8_t frames, int16_t cam_x, int16_t cam_y) BANKED {
     uint8_t i;
     static const int8_t shake[4] = { -2, 2, -1, 1 };
