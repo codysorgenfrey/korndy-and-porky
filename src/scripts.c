@@ -229,11 +229,9 @@ const DialoguePage dlg_rift_tear[2] = {
     { "PASTERICK", PORTRAIT_NONE, "CODE BEIGE! CONTAIN THE BASELINE!" },
 };
 
-const DialoguePage dlg_hedgehog_rescue[4] = {
-    { "KORNDY", PORTRAIT_KORNDY, "WAIT- THERE'S HEDGEHOGS ON THE EDGE!" },
-    { "KORNDY", PORTRAIT_KORNDY, "PHEW! NOT A QUILL OUT OF PLACE, LITTLE KINGS!" },
-    { "", PORTRAIT_NONE, "THE HUGE SILENT PIG ONE-ARM LIFTS A FALLING STALL!" },
-    { "", PORTRAIT_NONE, "THE LAST HEDGEHOG WADDLES SAFELY OUT." },
+const DialoguePage dlg_hedgehog_rescue[2] = {
+    { "KORNDY", PORTRAIT_KORNDY, "WAIT- THERE'S A HEDGEHOG ON THE EDGE!" },
+    { "KORNDY", PORTRAIT_KORNDY, "NICE JOB! NOT A QUILL OUT OF PLACE!" },
 };
 
 const DialoguePage dlg_porky_joins[5] = {
@@ -281,7 +279,7 @@ const DialoguePage dlg_pillowhead_select_tip[2] = {
 };
 
 const DialoguePage dlg_check_pillowhead[1] = {
-    { "KORNDY", PORTRAIT_KORNDY, "WAIT! LET'S CHECK ON PILLOWHEAD FIRST!" },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "SOMEONE HELP! MY TV... ER, GIRLFRIEND!" },
 };
 
 const DialoguePage dlg_booth_too_heavy[2] = {

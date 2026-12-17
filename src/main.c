@@ -699,14 +699,14 @@ static void run_overworld(uint8_t scene_preset) {
                 /* Animate huge silent pig climbing out of the rift hole beside an unfazed hedgehog! */
                 scene4_porky_emerge_banked(cam_x, cam_y, lead_x, lead_y);
 
-                /* Korndy spots the hedgehogs on the crumbling edge (tiny involuntary POP! spark) */
+                /* Korndy spots the hedgehog on the crumbling edge (tiny involuntary POP! spark) */
                 sfx_pop();
                 fx_flash_shake_banked(0, 12, cam_x, cam_y);
-                dialogue_show_pages(&dlg_hedgehog_rescue[0], 2);
+                dialogue_show_pages(&dlg_hedgehog_rescue[0], 1);
 
                 /* Now animate Mr. Porky scooping & carrying the hedgehog safely away from the rift! */
                 scene4_hedgehog_rescue_banked(cam_x, cam_y, lead_x, lead_y);
-                dialogue_show_pages(&dlg_hedgehog_rescue[2], 2);
+                dialogue_show_pages(&dlg_hedgehog_rescue[1], 1);
 
                 /* First Meeting & Korndy christens him "MR. PORKY" on the spot! */
                 porky_joined = 1;
@@ -752,7 +752,7 @@ static void run_overworld(uint8_t scene_preset) {
                     dialogue_show_pages(dlg_booth_cleared, 1);
                 }
                 keys = joypad();
-            } else if (target == INTERACT_PILLOWHEAD && (lead_char == CHAR_KORNDY || (map_current() == MAP_MARKET && cur_rift_state >= RIFT_BLOCKED && !schedule_read))) {
+            } else if (target == INTERACT_PILLOWHEAD && lead_char == CHAR_KORNDY) {
                 uint8_t in_market = (map_current() == MAP_MARKET);
                 if (in_market && cur_rift_state >= RIFT_BLOCKED && !schedule_read) {
                     /* Scene 5: Cleanly paced one beat at a time (no couch-snuggle mixed in) */
