@@ -520,6 +520,13 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
     uint8_t tx, ty, t;
     if (px < 0 || py < 0 || px >= MAP_W * 8 || py >= MAP_H * 8) return 1;
 
+    if (map_id == MAP_BRIDGE) {
+        /* Dead upside-down Fluffy on east side of bridge (unreachable before boss triggers) */
+        if (px >= 134 && px < 154 && py >= 96 && py < 114) {
+            return 1;
+        }
+    }
+
     if (map_id == MAP_BURROWEN) {
         if (px >= HEDGEHOG_X + 2 && px < HEDGEHOG_X + 14 &&
             py >= HEDGEHOG_Y + 7 && py < HEDGEHOG_Y + 14) {

@@ -280,6 +280,10 @@ const DialoguePage dlg_pillowhead_select_tip[2] = {
     { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "TRY PRESSING SELECT TO SWAP LEADS!" },
 };
 
+const DialoguePage dlg_check_pillowhead[1] = {
+    { "KORNDY", PORTRAIT_KORNDY, "WAIT! LET'S CHECK ON PILLOWHEAD FIRST!" },
+};
+
 const DialoguePage dlg_booth_too_heavy[2] = {
     { "KORNDY", PORTRAIT_KORNDY, "HRNGH! THIS BOOTH WEIGHS A TON!" },
     { "KORNDY", PORTRAIT_KORNDY, "NO WAY I CAN BUDGE THIS BY MYSELF..." },

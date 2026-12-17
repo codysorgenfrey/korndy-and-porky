@@ -41,6 +41,7 @@ static TrailNode trail[TRAIL_LEN];
 static uint8_t trail_head = 0;
 static uint8_t cur_rift_state = RIFT_NONE;
 static uint8_t cur_boss_done  = 0;
+static uint8_t bungalow_cam_y = 0;
 
 static uint8_t can_move_to(int16_t nx, int16_t ny) {
     /* 10x8 foot hitbox inside logical 16x16 character base */
@@ -96,7 +97,7 @@ static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
 
     if (map_current() == MAP_BUNGALOW) {
         cam_x = 0;
-        cam_y = 0;
+        cam_y = (int16_t)bungalow_cam_y;
     } else {
         cam_x = lead_x - 72;
         cam_y = lead_y - 64;
@@ -453,28 +454,29 @@ static void run_overworld(uint8_t scene_preset) {
                     /* 0.5s black-and-red heavy-metal rage flash + screen shake */
                     sfx_rage();
                     fx_flash_shake_banked(1, 28, cam_x, cam_y);
-                    /* Hold Popped Korndy visibly fuming before dialogue box opens */
-                    for (i = 0; i < 24; i++) {
-                        npc_ticks++;
-                        render_scene(lead_x, (int16_t)(lead_y - ((i & 4) ? 1 : 0)),
-                                     lead_dir, lead_char, 0, 0,
-                                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                     DISGUISE_POPPED, &cam_x, &cam_y);
-                    }
-                    dialogue_show_pages(dlg_toestub, 2);
-                    /* Hold popped briefly after dialogue, then snap back to normal Korndy */
-                    for (i = 0; i < 18; i++) {
+                    /* Pan camera down 44px so Popped Korndy stays visible above WY=88 */
+                    for (i = 0; i < 22; i++) {
+                        bungalow_cam_y = (uint8_t)((i + 1) * 2);
                         npc_ticks++;
                         render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                                      npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                                      DISGUISE_POPPED, &cam_x, &cam_y);
                     }
-                    for (i = 0; i < 14; i++) {
+                    dialogue_show_pages(dlg_toestub, 2);
+                    /* Hold popped briefly, snap back to normal Korndy, then pan back up */
+                    for (i = 0; i < 12; i++) {
+                        npc_ticks++;
+                        render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
+                                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
+                                     DISGUISE_POPPED, &cam_x, &cam_y);
+                    }
+                    for (i = 0; i < 12; i++) {
                         npc_ticks++;
                         render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                                      npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                                      active_disguise, &cam_x, &cam_y);
                     }
+                    bungalow_cam_y = 0;
                     stubbed_toe = 1;
                 }
                 switch_map(MAP_BURROWEN, 52, 72, DIR_DOWN, lead_char, npc_ticks,
@@ -511,17 +513,31 @@ static void run_overworld(uint8_t scene_preset) {
                 }
             }
         } else if (map_current() == MAP_MARKET) {
-            /* South Market Exit -> Return cleanly to Burrowen */
+            /* South Market Exit -> Return cleanly to Burrowen (locked until Pillowhead schedule/tip!) */
             if ((keys & J_DOWN) && lead_y >= 228 && lead_x >= 104 && lead_x <= 144) {
+                if (cur_rift_state >= RIFT_BLOCKED && !schedule_read) {
+                    sfx_bump();
+                    dialogue_show_pages(dlg_check_pillowhead, 1);
+                    lead_y = 220;
+                    prev_keys = joypad();
+                    continue;
+                }
                 switch_map(MAP_BURROWEN, 120, 18, DIR_DOWN, lead_char, npc_ticks,
                            porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
                            &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
                 prev_keys = joypad();
                 continue;
             }
-            /* North Market Exit -> Burrowen Bridge (once Deadlift cleared!) */
+            /* North Market Exit -> Burrowen Bridge (locked until Deadlift cleared AND Pillowhead schedule/tip!) */
             if ((keys & J_UP) && lead_y < 10 && lead_x >= 104 && lead_x <= 144 &&
                 cur_rift_state == RIFT_CLEARED) {
+                if (!schedule_read) {
+                    sfx_bump();
+                    dialogue_show_pages(dlg_check_pillowhead, 1);
+                    lead_y = 18;
+                    prev_keys = joypad();
+                    continue;
+                }
                 switch_map(MAP_BRIDGE, 120, 212, DIR_UP, lead_char, npc_ticks,
                            porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
                            &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
@@ -548,10 +564,9 @@ static void run_overworld(uint8_t scene_preset) {
                     map_set_m3_state(cur_rift_state, cur_boss_done);
                     conv_view_run(lead_char, CONV_NPC_FLUFFY, active_disguise, CONV_NO_RUMBLE,
                                   dlg_fluffy_victory, 5, cam_x, cam_y);
-                    act1_complete_screen_run();
-                    /* Restore Burrowen Bridge so player can keep exploring! */
+                    /* Return directly to playable Burrowen Bridge facing upside-down KO'd Fluffy! */
                     map_load(MAP_BRIDGE);
-                    lead_x = 120; lead_y = 44; lead_dir = DIR_DOWN;
+                    lead_x = 116; lead_y = 116; lead_dir = DIR_UP;
                     init_trail(lead_x, lead_y);
                     render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                                  npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
@@ -684,10 +699,14 @@ static void run_overworld(uint8_t scene_preset) {
                 /* Animate huge silent pig climbing out of the rift hole beside an unfazed hedgehog! */
                 scene4_porky_emerge_banked(cam_x, cam_y, lead_x, lead_y);
 
-                /* Hedgehog-Rescue Bonding Beat (tiny involuntary POP! spark + one-arm stall lift) */
+                /* Korndy spots the hedgehogs on the crumbling edge (tiny involuntary POP! spark) */
                 sfx_pop();
                 fx_flash_shake_banked(0, 12, cam_x, cam_y);
-                dialogue_show_pages(dlg_hedgehog_rescue, 4);
+                dialogue_show_pages(&dlg_hedgehog_rescue[0], 2);
+
+                /* Now animate Mr. Porky scooping & carrying the hedgehog safely away from the rift! */
+                scene4_hedgehog_rescue_banked(cam_x, cam_y, lead_x, lead_y);
+                dialogue_show_pages(&dlg_hedgehog_rescue[2], 2);
 
                 /* First Meeting & Korndy christens him "MR. PORKY" on the spot! */
                 porky_joined = 1;

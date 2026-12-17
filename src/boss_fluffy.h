@@ -37,6 +37,8 @@ void fx_tremor_banked(uint8_t frames, int16_t cam_x, int16_t cam_y) BANKED;
 void scene4_rift_fx_banked(int16_t cam_x, int16_t cam_y) BANKED;
 void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
                                 int16_t korndy_x, int16_t korndy_y) BANKED;
+void scene4_hedgehog_rescue_banked(int16_t cam_x, int16_t cam_y,
+                                   int16_t korndy_x, int16_t korndy_y) BANKED;
 void scene5_pan_to_tv_banked(int16_t start_cx, int16_t start_cy,
                              int16_t korndy_x, int16_t korndy_y) BANKED;
 void scene5_haul_tv_and_block_exit_banked(int16_t korndy_x, int16_t korndy_y) BANKED;

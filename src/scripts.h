@@ -67,6 +67,7 @@ extern const DialoguePage dlg_cleanup_chaos[4];
 extern const DialoguePage dlg_pillowhead_tv_gone[3];
 extern const DialoguePage dlg_rollout_schedule[4];
 extern const DialoguePage dlg_pillowhead_select_tip[2];
+extern const DialoguePage dlg_check_pillowhead[1];
 extern const DialoguePage dlg_booth_too_heavy[2];
 extern const DialoguePage dlg_booth_deadlift[2];
 extern const DialoguePage dlg_booth_cleared[1];

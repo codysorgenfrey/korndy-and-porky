@@ -258,10 +258,14 @@ void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
     /* Heavy landing thud on the south lip of the rift */
     py = 66;
     sfx_bump();
-    for (f = 0; f < 8; f++) {
+    for (f = 0; f < 10; f++) {
         vsync();
-        move_bkg((uint8_t)(cam_x + ((f & 1) ? 2 : -2)),
-                 (uint8_t)(cam_y + ((f & 2) ? 1 : -1)));
+        if (f < 8) {
+            move_bkg((uint8_t)(cam_x + ((f & 1) ? 2 : -2)),
+                     (uint8_t)(cam_y + ((f & 2) ? 1 : -1)));
+        } else {
+            move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+        }
         oam = 0;
         oam = draw_korndy(oam, korndy_x - cam_x, korndy_y - cam_y, DIR_UP, 0, DISGUISE_NONE);
         oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG, 140 - cam_x, 68 - cam_y);
@@ -269,10 +273,18 @@ void scene4_porky_emerge_banked(int16_t cam_x, int16_t cam_y,
         hide_sprites_from(oam);
     }
     move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+}
 
-    /* Phase 2: Step over to the hedgehog on the crumbling rift edge & carry it to safety! */
+/* Overworld animation: Mr. Porky rescues the calm hedgehog off the rift edge onto safe cobblestone */
+void scene4_hedgehog_rescue_banked(int16_t cam_x, int16_t cam_y,
+                                   int16_t korndy_x, int16_t korndy_y) BANKED {
+    int16_t px = 120;
+    int16_t py = 66;
     int16_t hx = 140;
     int16_t hy = 68;
+    uint8_t f, oam;
+
+    /* Step over to the hedgehog on the crumbling rift edge */
     for (f = 0; f < 14; f++) {
         if (px < 130) px++;
         vsync();
