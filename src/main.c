@@ -649,9 +649,9 @@ static void run_overworld(uint8_t scene_preset) {
                                   dlg_pillowhead_repeat, 1, cam_x, cam_y);
                 }
 
-                /* Hop onto couch cushion beside Pillowhead for cozy 1-arm snuggle */
+                /* Hop onto couch cushion beside Pillowhead for cozy rest/save */
                 couch_snuggle = 1;
-                lead_x = in_market ? 66 : 186;
+                lead_x = in_market ? 60 : 180;
                 lead_y = in_market ? 158 : 70;
                 lead_dir = DIR_DOWN;
                 render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,

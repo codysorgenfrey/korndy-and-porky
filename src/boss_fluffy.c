@@ -1068,13 +1068,23 @@ void fx_flash_shake_banked(uint8_t is_metal, uint8_t frames,
     move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 }
 
+static palette_color_t lerp_rgb555(palette_color_t src, palette_color_t dst, uint8_t s) {
+    uint8_t inv = (uint8_t)(16U - s);
+    uint8_t r = (uint8_t)((((uint16_t)(src & 31U) * inv) + ((uint16_t)(dst & 31U) * s)) >> 4);
+    uint8_t g = (uint8_t)((((uint16_t)((src >> 5) & 31U) * inv) + ((uint16_t)((dst >> 5) & 31U) * s)) >> 4);
+    uint8_t b = (uint8_t)((((uint16_t)((src >> 10) & 31U) * inv) + ((uint16_t)((dst >> 10) & 31U) * s)) >> 4);
+    return RGB(r, g, b);
+}
+
 void fx_microwave_flashback_banked(int16_t cam_x, int16_t cam_y,
                                    int16_t kx, int16_t ky) BANKED {
     static const int8_t shake_x[4] = { -3, 3, -2, 2 };
     static const int8_t shake_y[4] = {  2, -2, -3, 3 };
+    static const uint8_t fade_s[9] = { 2, 4, 6, 8, 10, 12, 14, 15, 16 };
     static const char caption[19]  = "      2004...     ";
+    palette_color_t tmp_bg[32], tmp_spr[32];
     uint8_t row0[20], row1[20], row2[20], attr[20];
-    uint8_t i, p, f, oam;
+    uint8_t i, f, oam;
 
     row0[0] = TILE_BOX_TL; row0[19] = TILE_BOX_TR;
     row1[0] = TILE_BOX_L;  row1[19] = TILE_BOX_R;
@@ -1099,27 +1109,42 @@ void fx_microwave_flashback_banked(int16_t cam_x, int16_t cam_y,
     vsync();
     move_win(7, 120);
     SHOW_WIN;
-    for (p = 0; p < 8; p++) {
-        set_bkg_palette(p, 1, pal_sepia_pop_b6);
-        set_sprite_palette(p, 1, pal_sepia_pop_b6);
+    oam = 0;
+    oam = draw_korndy(oam, kx - cam_x, ky - cam_y, DIR_UP, 0, DISGUISE_NONE);
+    oam = draw_16x16_npc(oam, SPR_HEDGEHOG_BASE, OPAL_HEDGEHOG,
+                         HEDGEHOG_INT_X - cam_x, HEDGEHOG_INT_Y - cam_y);
+    hide_sprites_from(oam);
+
+    /* Smooth 18-frame RGB555 interpolation from full color -> warm sepia */
+    for (f = 0; f < 9; f++) {
+        uint8_t s = fade_s[f];
+        for (i = 0; i < 32; i++) {
+            palette_color_t dst = pal_sepia_pop_b6[i & 3];
+            tmp_bg[i]  = lerp_rgb555(bg_palettes[i],  dst, s);
+            tmp_spr[i] = lerp_rgb555(spr_palettes[i], dst, s);
+        }
+        vsync();
+        set_bkg_palette(0, 8, tmp_bg);
+        set_sprite_palette(0, 8, tmp_spr);
+        vsync();
     }
 
-    /* ~1.75s 2004 sepia memory: 45f facing/leaning at microwave -> POP! + 20f shake -> 40f popped hold */
-    for (f = 0; f < 105; f++) {
+    /* 2004 sepia memory: 30f lean at microwave -> POP! + 20f shake -> 40f popped hold */
+    for (f = 0; f < 90; f++) {
         int16_t cur_ky = ky;
-        if (f >= 20 && f < 45) cur_ky = ky - 1;
-        if (f == 45) sfx_pop();
+        if (f >= 10 && f < 30) cur_ky = ky - 1;
+        if (f == 30) sfx_pop();
 
         vsync();
-        if (f >= 45 && f < 65) {
+        if (f >= 30 && f < 50) {
             move_bkg((uint8_t)(cam_x + shake_x[f & 3]),
                      (uint8_t)(cam_y + shake_y[f & 3]));
-        } else if (f == 65) {
+        } else if (f == 50) {
             move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
         }
 
         oam = 0;
-        if (f < 45) {
+        if (f < 30) {
             oam = draw_korndy(oam, kx - cam_x, cur_ky - cam_y, DIR_UP, 0, DISGUISE_NONE);
         } else {
             oam = draw_korndy(oam, kx - cam_x, ky - cam_y, DIR_DOWN, 0, DISGUISE_POPPED);
@@ -1129,7 +1154,7 @@ void fx_microwave_flashback_banked(int16_t cam_x, int16_t cam_y,
         hide_sprites_from(oam);
     }
 
-    /* Hard cut back to full color present kitchen */
+    /* Punchy hard cut back to full color present kitchen */
     vsync();
     HIDE_WIN;
     set_bkg_palette(0, 8, bg_palettes);

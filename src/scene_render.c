@@ -175,8 +175,9 @@ void render_scene_banked(SceneRenderState *s) BANKED {
 
     oam = 0;
     if (s->couch_snuggle) {
-        oam = draw_ground_prop(oam, SPR1_SNUGGLE_ARM, OPAL_PILLOWHEAD,
-                               (s->lead_x - cam_x) - 3, (s->lead_y - cam_y) + 7, 0);
+        oam = draw_ground_prop(oam, SPR1_SNUGGLE_ARM, OPAL_PORKY_SKIN,
+                               (s->lead_x - cam_x) - 1, (s->lead_y - cam_y) - 15,
+                               (uint8_t)((s->npc_ticks >> 3) & 1));
     }
     if (s->carrying_booth) {
         oam = draw_carried_booth(oam, (s->lead_x - cam_x) - 4,
