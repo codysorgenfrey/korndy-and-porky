@@ -48,13 +48,22 @@ void map_drop_ravine_bridge(void) {
     st_ravine_bridge = 1;
     if (active_map != MAP_BRAMBLOS_RAVINE) return;
 
-    /* Depress chunky wooden switch at (19..20, 9) */
+    /* Depress 16x16 (2x2) chunky floor switch at (19..20, 8..9) */
     sw_tiles[0] = TILE_SWITCH_DN;
-    sw_tiles[1] = TILE_SWITCH_DN;
+    sw_tiles[1] = TILE_SWITCH_DN_TR;
     sw_attrs[0] = PAL_WOOD;
     sw_attrs[1] = PAL_WOOD;
-    burrowen_map[(uint16_t)RAVINE_SWITCH_TY * MAP_W + RAVINE_SWITCH_TX]     = TILE_SWITCH_DN;
-    burrowen_map[(uint16_t)RAVINE_SWITCH_TY * MAP_W + RAVINE_SWITCH_TX + 1] = TILE_SWITCH_DN;
+    burrowen_map[(uint16_t)(RAVINE_SWITCH_TY - 1) * MAP_W + RAVINE_SWITCH_TX]     = TILE_SWITCH_DN;
+    burrowen_map[(uint16_t)(RAVINE_SWITCH_TY - 1) * MAP_W + RAVINE_SWITCH_TX + 1] = TILE_SWITCH_DN_TR;
+    VBK_REG = VBK_TILES;
+    set_bkg_tiles(RAVINE_SWITCH_TX, (uint8_t)(RAVINE_SWITCH_TY - 1), 2, 1, sw_tiles);
+    VBK_REG = VBK_ATTRIBUTES;
+    set_bkg_tiles(RAVINE_SWITCH_TX, (uint8_t)(RAVINE_SWITCH_TY - 1), 2, 1, sw_attrs);
+
+    sw_tiles[0] = TILE_SWITCH_DN_BL;
+    sw_tiles[1] = TILE_SWITCH_DN_BR;
+    burrowen_map[(uint16_t)RAVINE_SWITCH_TY * MAP_W + RAVINE_SWITCH_TX]     = TILE_SWITCH_DN_BL;
+    burrowen_map[(uint16_t)RAVINE_SWITCH_TY * MAP_W + RAVINE_SWITCH_TX + 1] = TILE_SWITCH_DN_BR;
     VBK_REG = VBK_TILES;
     set_bkg_tiles(RAVINE_SWITCH_TX, RAVINE_SWITCH_TY, 2, 1, sw_tiles);
     VBK_REG = VBK_ATTRIBUTES;

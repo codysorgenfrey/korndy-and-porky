@@ -48,6 +48,13 @@ static void place_tent_b3(uint8_t *buf, uint8_t x, uint8_t y) {
     set_t(buf, x + 1, y + 1, TILE_TENT_BR);
 }
 
+static void place_drum_b3(uint8_t *buf, uint8_t x, uint8_t y) {
+    set_t(buf, x,     y,     TILE_PASTE_DRUM);
+    set_t(buf, x + 1, y,     TILE_PASTE_DRUM_TR);
+    set_t(buf, x,     y + 1, TILE_PASTE_DRUM_BL);
+    set_t(buf, x + 1, y + 1, TILE_PASTE_DRUM_BR);
+}
+
 static void place_stall_b3(uint8_t *buf, uint8_t x, uint8_t y) {
     set_t(buf, x,     y,     TILE_STALL_AWN_L);
     set_t(buf, x + 1, y,     TILE_STALL_AWN_M);
@@ -77,6 +84,7 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_PASTE_JAR ||
         t == TILE_STUMP || t == TILE_MOSS_DIRT ||
         t == TILE_SWITCH_DN || t == TILE_LOG_BRIDGE || t == TILE_RAVINE_POST ||
+        (t >= TILE_SWITCH_DN_TR && t <= TILE_SWITCH_DN_BR) ||
         (t >= TILE_BRIDGE_PLANK && t <= TILE_BRIDGE_RAIL_R) ||
         (t >= TILE_STALL_CTR_L && t <= TILE_STALL_CTR_R)) {
         return PAL_WOOD;
@@ -85,6 +93,7 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_MAILBOX || t == TILE_CHIMNEY ||
         t == TILE_INT_WALL || t == TILE_COUNTER || t == TILE_DOORMAT ||
         t == TILE_SWITCH_UP ||
+        (t >= TILE_SWITCH_UP_TR && t <= TILE_SWITCH_UP_BR) ||
         (t >= TILE_TENT_TL && t <= TILE_CAMPFIRE) ||
         (t >= TILE_STALL_AWN_L && t <= TILE_STALL_AWN_R)) {
         return PAL_HOUSE;
@@ -103,6 +112,7 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_MICROWAVE || t == TILE_SCORCH_WALL ||
         t == TILE_PASTE_MAILBOX ||
         (t >= TILE_TAPPED_TL && t <= TILE_PASTE_DRUM) ||
+        (t >= TILE_PASTE_DRUM_TR && t <= TILE_PASTE_DRUM_BR) ||
         (t >= TILE_SAP_HOSE_WAVE && t <= TILE_SAP_HOSE_DR)) {
         return PAL_TV;
     }
@@ -634,36 +644,36 @@ static void build_bramblos_camp_b3(uint8_t *buf) {
     set_t(buf, 22, 20, TILE_PASTE_JAR);
     set_t(buf, 23, 18, TILE_PASTE_CRATE);
 
-    /* 11. Corporate Encroachment: Pale/Dry 3-Tier Tapped Pines + Varied Snaking Hoses + Bulk Drums */
+    /* 11. Corporate Encroachment: Pale/Dry 3-Tier Tapped Pines + Varied Snaking Hoses + 16x16 Bulk Drums */
     /* West station 1: sagging curved hose straight to drum */
     place_tapped_pine_b3(buf, 4, 13);
     set_t(buf, 6, 14, TILE_SAP_HOSE_WAVE);
-    set_t(buf, 7, 14, TILE_PASTE_DRUM);
+    place_drum_b3(buf, 7, 13);
 
     /* West station 2: staggered east, hose bends down & right into lower drum */
     place_tapped_pine_b3(buf, 5, 17);
     set_t(buf, 7, 18, TILE_SAP_HOSE_RD);
     set_t(buf, 7, 19, TILE_SAP_HOSE_DR);
-    set_t(buf, 8, 19, TILE_PASTE_DRUM);
+    place_drum_b3(buf, 8, 18);
 
     /* East station 1: longer S-curve hose dropping down into drum */
     place_tapped_pine_b3(buf, 23, 12);
     set_t(buf, 25, 13, TILE_SAP_HOSE_RD);
     set_t(buf, 25, 14, TILE_SAP_HOSE_V);
     set_t(buf, 25, 15, TILE_SAP_HOSE_DR);
-    set_t(buf, 26, 15, TILE_PASTE_DRUM);
+    place_drum_b3(buf, 26, 14);
 
     /* East station 2: longer sagging 2-tile run to drum */
     place_tapped_pine_b3(buf, 22, 21);
     set_t(buf, 24, 22, TILE_SAP_HOSE_WAVE);
     set_t(buf, 25, 22, TILE_SAP_HOSE);
-    set_t(buf, 26, 22, TILE_PASTE_DRUM);
+    place_drum_b3(buf, 26, 21);
 
     /* NE station: hose bends down & right into drum */
     place_tapped_pine_b3(buf, 21, 5);
     set_t(buf, 23, 6, TILE_SAP_HOSE_RD);
     set_t(buf, 23, 7, TILE_SAP_HOSE_DR);
-    set_t(buf, 24, 7, TILE_PASTE_DRUM);
+    place_drum_b3(buf, 24, 6);
 }
 
 static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
@@ -729,25 +739,29 @@ static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
     set_t(buf, 13, 16, TILE_RAVINE_POST);
     set_t(buf, 18, 16, TILE_RAVINE_POST);
 
-    /* 5. Chunky Wooden Bridge-Release Switch on the Far Ledge (x=19..20, y=9) */
+    /* 5. Chunky 16x16 (2x2) Bridge-Release Floor Switch on the Far Ledge (x=19..20, y=8..9) */
     if (bridge_dropped) {
-        set_t(buf, RAVINE_SWITCH_TX,     RAVINE_SWITCH_TY, TILE_SWITCH_DN);
-        set_t(buf, RAVINE_SWITCH_TX + 1, RAVINE_SWITCH_TY, TILE_SWITCH_DN);
+        set_t(buf, RAVINE_SWITCH_TX,     RAVINE_SWITCH_TY - 1, TILE_SWITCH_DN);
+        set_t(buf, RAVINE_SWITCH_TX + 1, RAVINE_SWITCH_TY - 1, TILE_SWITCH_DN_TR);
+        set_t(buf, RAVINE_SWITCH_TX,     RAVINE_SWITCH_TY,     TILE_SWITCH_DN_BL);
+        set_t(buf, RAVINE_SWITCH_TX + 1, RAVINE_SWITCH_TY,     TILE_SWITCH_DN_BR);
         fill_r(buf, 14, RAVINE_BRIDGE_Y_TOP, 4, 4, TILE_LOG_BRIDGE);
     } else {
-        set_t(buf, RAVINE_SWITCH_TX,     RAVINE_SWITCH_TY, TILE_SWITCH_UP);
-        set_t(buf, RAVINE_SWITCH_TX + 1, RAVINE_SWITCH_TY, TILE_SWITCH_UP);
+        set_t(buf, RAVINE_SWITCH_TX,     RAVINE_SWITCH_TY - 1, TILE_SWITCH_UP);
+        set_t(buf, RAVINE_SWITCH_TX + 1, RAVINE_SWITCH_TY - 1, TILE_SWITCH_UP_TR);
+        set_t(buf, RAVINE_SWITCH_TX,     RAVINE_SWITCH_TY,     TILE_SWITCH_UP_BL);
+        set_t(buf, RAVINE_SWITCH_TX + 1, RAVINE_SWITCH_TY,     TILE_SWITCH_UP_BR);
     }
 
     /* 6. Near-bank contractor sign + PASTE(TM) encroachment props */
     set_t(buf, 11, 17, TILE_SIGN);
     place_tapped_pine_b3(buf, 5, 20);
     set_t(buf, 7, 21, TILE_SAP_HOSE_WAVE);
-    set_t(buf, 8, 21, TILE_PASTE_DRUM);
+    place_drum_b3(buf, 8, 20);
 
-    /* Far-ledge PASTE(TM) drum & log bench */
-    set_t(buf, 9,  7,  TILE_PASTE_DRUM);
-    set_t(buf, 10, 7,  TILE_PASTE_JAR);
+    /* Far-ledge PASTE(TM) 16x16 drum & jar */
+    place_drum_b3(buf, 9,  7);
+    set_t(buf, 11, 8, TILE_PASTE_JAR);
     set_t(buf, 22, 8,  TILE_STUMP);
 
     /* 7. North Bulk Depot Trail Exit Stub (Milestone 5) */
@@ -854,6 +868,7 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
         t == TILE_PINE_FLOOR || t == TILE_FERN ||
         t == TILE_MOSS_DIRT || t == TILE_CAMP_HEARTH ||
         t == TILE_SWITCH_UP || t == TILE_SWITCH_DN ||
+        (t >= TILE_SWITCH_UP_TR && t <= TILE_SWITCH_DN_BR) ||
         t == TILE_LOG_BRIDGE) {
         return 0;
     }
@@ -927,7 +942,8 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
             return INTERACT_CAMP_NOTICE;
         }
         if (t == TILE_BRAMBLE) return INTERACT_RAVINE_BLOCK;
-        if (t == TILE_PASTE_DRUM || t == TILE_SAP_HOSE) return INTERACT_PASTE_DRUM;
+        if (t == TILE_PASTE_DRUM || t == TILE_SAP_HOSE ||
+            (t >= TILE_PASTE_DRUM_TR && t <= TILE_PASTE_DRUM_BR)) return INTERACT_PASTE_DRUM;
         if (t >= TILE_TAPPED_TL && t <= TILE_TAPPED_BR) return INTERACT_TAPPED_TREE;
         if (t >= TILE_TENT_TL && t <= TILE_TENT_BR) return INTERACT_TENT;
         if (t == TILE_CAMPFIRE || t == TILE_PASTE_JAR) return INTERACT_CAMPFIRE;
@@ -939,13 +955,15 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
             py >= ravine_hh_y - 4 && py <= ravine_hh_y + 20) {
             return INTERACT_RAVINE_HH;
         }
-        if (t == TILE_SWITCH_UP || t == TILE_SWITCH_DN) return INTERACT_RAVINE_SWITCH;
+        if (t == TILE_SWITCH_UP || t == TILE_SWITCH_DN ||
+            (t >= TILE_SWITCH_UP_TR && t <= TILE_SWITCH_DN_BR)) return INTERACT_RAVINE_SWITCH;
         if (t == TILE_SIGN) {
             if (ty < 10) return INTERACT_DEPOT_GATE;
             return INTERACT_RAVINE_SIGN;
         }
         if (t == TILE_BRAMBLE) return INTERACT_DEPOT_GATE;
-        if (t == TILE_PASTE_DRUM || t == TILE_SAP_HOSE || t == TILE_SAP_HOSE_WAVE) return INTERACT_PASTE_DRUM;
+        if (t == TILE_PASTE_DRUM || t == TILE_SAP_HOSE || t == TILE_SAP_HOSE_WAVE ||
+            (t >= TILE_PASTE_DRUM_TR && t <= TILE_PASTE_DRUM_BR)) return INTERACT_PASTE_DRUM;
         if (t >= TILE_TAPPED_TL && t <= TILE_TAPPED_BR) return INTERACT_TAPPED_TREE;
         return INTERACT_NONE;
     }

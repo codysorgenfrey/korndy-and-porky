@@ -35,8 +35,8 @@ typedef struct {
     int8_t  lead_z;
     int8_t  shake_x;
     int8_t  shake_y;
-    uint8_t pop_cooldown;
-    uint8_t pop_pfft_timer;
+    uint16_t pop_cooldown;
+    uint8_t  pop_pfft_timer;
     uint8_t pop_ready_sparkle;
     uint8_t korndy_hot_red;
     uint8_t pop_fx_tile;

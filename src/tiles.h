@@ -155,7 +155,16 @@
 #define TILE_SWITCH_DN      186
 #define TILE_LOG_BRIDGE     187
 #define TILE_RAVINE_POST    188
-#define BG_TILE_COUNT       189
+#define TILE_PASTE_DRUM_TR  189
+#define TILE_PASTE_DRUM_BL  190
+#define TILE_PASTE_DRUM_BR  191
+#define TILE_SWITCH_UP_TR   192
+#define TILE_SWITCH_UP_BL   193
+#define TILE_SWITCH_UP_BR   194
+#define TILE_SWITCH_DN_TR   195
+#define TILE_SWITCH_DN_BL   196
+#define TILE_SWITCH_DN_BR   197
+#define BG_TILE_COUNT       198
 
 /* Sprite VRAM Bank 0 Layout (0..115 = 116 tiles) */
 #define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */
@@ -181,17 +190,17 @@
 #define SPR1_SNUGGLE_ARM    67   /*  1 tile: 8x8 Pillowhead's cozy 1-arm snuggle */
 #define SPR1_ALEXANDER_BASE 68   /* 12 tiles: 2 frames x 6 tiles (16x24) */
 #define SPR1_BRAD_BASE      80   /* 12 tiles: 2 frames x 6 tiles (16x24) */
-#define SPR1_POP_BASE       92   /* 10 tiles: On-Demand Popping triggers & FX */
-#define SPR1_POP_ZIPPO      92   /* Chrome Zippo lighter + flame */
-#define SPR1_POP_FIST       93   /* Stone-faced Mr. Porky haymaker fist */
-#define SPR1_POP_DEFIB      94   /* Defibrillator paddle */
-#define SPR1_POP_SAUCE      95   /* Nuclear hot sauce bottle */
-#define SPR1_POP_PHONES     96   /* Heavy-metal headphones */
-#define SPR1_POP_SMOKE_L    97   /* Puffy popcorn smoke cloud */
-#define SPR1_POP_SMOKE_S    98   /* Small "pfft" smoke puff */
-#define SPR1_POP_SPARK      99   /* Fresh-cob ready sparkle */
-#define SPR1_POP_BLAST     100   /* Comic starburst blast */
-#define SPR1_POP_ZAP       101   /* Electric zap / metal bolt */
+#define SPR1_POP_BASE       92   /* 25 tiles: 5 x 16x16 gag props + 5 x 8x8 FX */
+#define SPR1_POP_ZIPPO      92   /* 16x16 Chrome Zippo lighter + roaring flame (4 tiles) */
+#define SPR1_POP_FIST       96   /* 16x16 Stone-faced Mr. Porky haymaker fist (4 tiles) */
+#define SPR1_POP_DEFIB     100   /* 16x16 Twin defibrillator paddles + arc (4 tiles) */
+#define SPR1_POP_SAUCE     104   /* 16x16 Nuclear hot sauce bottle + skull label (4 tiles) */
+#define SPR1_POP_PHONES    108   /* 16x16 Spiked heavy-metal headphones (4 tiles) */
+#define SPR1_POP_SMOKE_L   112   /* 8x8 Puffy popcorn smoke cloud */
+#define SPR1_POP_SMOKE_S   113   /* 8x8 Small "pfft" smoke puff */
+#define SPR1_POP_SPARK     114   /* 8x8 Fresh-cob ready sparkle */
+#define SPR1_POP_BLAST     115   /* 8x8 Comic starburst blast */
+#define SPR1_POP_ZAP       116   /* 8x8 Electric zap / metal bolt */
 
 /* Portrait VRAM Layout (VRAM Bank 1: 0..79 = 5 x 16 tiles) */
 #define PORTRAIT_TILE_COUNT 80

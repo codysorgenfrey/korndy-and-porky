@@ -93,7 +93,7 @@ void tiles_load_vram_data(void) {
     set_sprite_data(SPR1_PASTERICK_BASE, 18, market_npcs_tiles);
     set_sprite_data(SPR1_DISG_TAXI,      14, disguises_tiles);
     set_sprite_data(SPR1_ALEXANDER_BASE, 24, camp_npcs_tiles);
-    set_sprite_data(SPR1_POP_BASE,       10, pop_fx_tiles);
+    set_sprite_data(SPR1_POP_BASE,       25, pop_fx_tiles);
     set_bkg_data(0, PORTRAIT_TILE_COUNT, portraits_tiles);
     VBK_REG = VBK_BANK_0;
 }

@@ -116,7 +116,7 @@ static void play_trigger_anim_b8(PopState *ps, SceneRenderState *rs,
     int16_t mid_x = (kx + px) >> 1;
     int16_t mid_y = (ky + py) >> 1;
 
-    for (f = 0; f < 26; f++) {
+    for (f = 0; f < 30; f++) {
         int16_t cur_px = px;
         int16_t cur_kx = kx;
         rs->pop_fx_tile    = 0;
@@ -126,78 +126,78 @@ static void play_trigger_anim_b8(PopState *ps, SceneRenderState *rs,
         rs->shake_y        = 0;
 
         if (trig == 0) {
-            /* 1. Chrome Zippo lighter flicked under Korndy's corn chin */
+            /* 1. Giant 16x16 Chrome Zippo lighter flicked under Korndy's corn chin */
             rs->pop_fx_tile = SPR1_POP_ZIPPO;
             rs->pop_fx_pal  = OPAL_EXTRA;
-            rs->pop_fx_x    = kx + ((px >= kx) ? 12 : -4);
-            rs->pop_fx_y    = ky + 2 - ((f >= 16) ? 3 : 0);
-            if (f == 16) sfx_zippo();
+            rs->pop_fx_x    = kx + ((px >= kx) ? 8 : -8);
+            rs->pop_fx_y    = ky - 2 - ((f >= 18) ? 3 : 0);
+            if (f == 18) sfx_zippo();
         } else if (trig == 1) {
-            /* 2. Stone-faced Mr. Porky haymaker */
+            /* 2. Giant 16x16 Stone-faced Mr. Porky haymaker fist */
             if (f < 12) {
                 cur_px = px + ((px >= kx) ? 3 : -3);
             } else {
                 cur_px = px + ((px >= kx) ? -4 : 4);
                 rs->pop_fx_tile = SPR1_POP_FIST;
                 rs->pop_fx_pal  = OPAL_PORKY_SKIN;
-                rs->pop_fx_x    = kx + 4;
-                rs->pop_fx_y    = ky + 2;
+                rs->pop_fx_x    = kx + ((f < 16) ? -4 : 0);
+                rs->pop_fx_y    = ky - 2;
                 if (f == 12) {
                     sfx_bump();
                     rs->shake_x = 2;
                 }
             }
         } else if (trig == 2) {
-            /* 3. Defibrillator paddles rubbed together & zapping Korndy's temples */
+            /* 3. Giant 16x16 Twin defibrillator paddles rubbed together & zapping Korndy */
             rs->pop_fx_tile = SPR1_POP_DEFIB;
             rs->pop_fx_pal  = OPAL_KORNDY_SHOES;
-            if (f < 14) {
+            if (f < 15) {
                 /* Rub paddles together with sparks */
-                rs->pop_fx_x = mid_x + ((f & 2) ? 2 : -2);
-                rs->pop_fx_y = mid_y;
+                rs->pop_fx_x = mid_x - 4 + ((f & 2) ? 2 : -2);
+                rs->pop_fx_y = mid_y - 4;
                 if (f & 4) {
                     rs->pop_fx2_tile = SPR1_POP_ZAP;
                     rs->pop_fx2_pal  = OPAL_KORNDY_BODY;
                     rs->pop_fx2_x    = mid_x;
-                    rs->pop_fx2_y    = mid_y - 6;
+                    rs->pop_fx2_y    = mid_y - 10;
                 }
                 if (f == 4) sfx_equip();
             } else {
                 /* Zap Korndy's temples! */
-                rs->pop_fx_x     = kx + 4;
-                rs->pop_fx_y     = ky - 2;
+                rs->pop_fx_x     = kx;
+                rs->pop_fx_y     = ky - 6;
                 rs->pop_fx2_tile = SPR1_POP_ZAP;
                 rs->pop_fx2_pal  = OPAL_KORNDY_BODY;
-                rs->pop_fx2_x    = kx + ((f & 2) ? -2 : 12);
-                rs->pop_fx2_y    = ky - 4;
+                rs->pop_fx2_x    = kx + ((f & 2) ? -4 : 12);
+                rs->pop_fx2_y    = ky - 8;
                 cur_kx           = kx + ((f & 1) ? 1 : -1);
-                if (f == 14) sfx_rage();
+                if (f == 15) sfx_rage();
             }
         } else if (trig == 3) {
-            /* 4. Nuclear hot sauce poured onto Korndy's kernels until bright red */
+            /* 4. Giant 16x16 Nuclear hot sauce bottle poured onto Korndy's kernels */
             rs->pop_fx_tile = SPR1_POP_SAUCE;
             rs->pop_fx_pal  = OPAL_EXTRA;
-            rs->pop_fx_x    = kx + 4;
-            rs->pop_fx_y    = ky - 10 + ((f < 10) ? (int16_t)(f >> 1) : 5);
-            if (f >= 10) {
+            rs->pop_fx_x    = kx;
+            rs->pop_fx_y    = ky - 16 + ((f < 12) ? (int16_t)(f >> 1) : 6);
+            if (f >= 12) {
                 rs->korndy_hot_red = 1;
                 cur_kx = kx + ((f & 1) ? 1 : -1);
             }
-            if (f == 10 || f == 18) sfx_talk();
+            if (f == 12 || f == 20) sfx_talk();
         } else {
-            /* 5. Max-volume heavy-metal headphones jammed onto Korndy's ears */
+            /* 5. Giant 16x16 Max-volume heavy-metal headphones jammed onto Korndy's ears */
             rs->pop_fx_tile = SPR1_POP_PHONES;
             rs->pop_fx_pal  = OPAL_KORNDY_SHOES;
-            rs->pop_fx_x    = kx + 4;
-            rs->pop_fx_y    = (f < 10) ? (ky - 12 + (int16_t)f) : (ky - 2);
-            if (f >= 10) {
+            rs->pop_fx_x    = kx;
+            rs->pop_fx_y    = (f < 12) ? (ky - 16 + (int16_t)f) : (ky - 4);
+            if (f >= 12) {
                 rs->pop_fx2_tile = SPR1_POP_ZAP;
                 rs->pop_fx2_pal  = OPAL_KORNDY_BODY;
-                rs->pop_fx2_x    = kx + ((f & 2) ? -4 : 14);
-                rs->pop_fx2_y    = ky - 4;
+                rs->pop_fx2_x    = kx + ((f & 2) ? -6 : 14);
+                rs->pop_fx2_y    = ky - 6;
                 cur_kx           = kx + ((f & 1) ? 2 : -2);
                 rs->shake_x      = (f & 1) ? 1 : -1;
-                if (f == 10) sfx_rage();
+                if (f == 12) sfx_rage();
             }
         }
 
@@ -280,11 +280,11 @@ void pop_run_ravine_cutscene_b8(PopState *ps, SceneRenderState *rs,
     dialogue_show_pages(dlg_ravine_pace, 2);
 
     /* 2. Silent Mr. Porky turns deadpan toward Korndy & pulls out chrome Zippo lighter */
-    for (f = 0; f < 22; f++) {
+    for (f = 0; f < 24; f++) {
         rs->pop_fx_tile = (f >= 8) ? SPR1_POP_ZIPPO : 0;
         rs->pop_fx_pal  = OPAL_EXTRA;
-        rs->pop_fx_x    = kx + 14;
-        rs->pop_fx_y    = ky + 2;
+        rs->pop_fx_x    = kx + 10;
+        rs->pop_fx_y    = ky - 2;
         if (f == 8) sfx_zippo();
         sync_and_render_b8(ps, rs, kx, ky, DIR_RIGHT, CHAR_KORNDY, 0,
                            px, py, DIR_LEFT, 0, 0);
@@ -293,11 +293,11 @@ void pop_run_ravine_cutscene_b8(PopState *ps, SceneRenderState *rs,
     dialogue_show_pages(dlg_ravine_zippo, 2);
 
     /* 3. Mr. Porky flicks the Zippo under Korndy's chin -> KABOOM!! */
-    for (f = 0; f < 10; f++) {
+    for (f = 0; f < 12; f++) {
         rs->pop_fx_tile = SPR1_POP_ZIPPO;
         rs->pop_fx_pal  = OPAL_EXTRA;
-        rs->pop_fx_x    = kx + 12;
-        rs->pop_fx_y    = ky - 1;
+        rs->pop_fx_x    = kx + 8;
+        rs->pop_fx_y    = ky - 5;
         if (f == 2) sfx_zippo();
         sync_and_render_b8(ps, rs, kx, ky, DIR_RIGHT, CHAR_KORNDY, 0,
                            px, py, DIR_LEFT, 0, 0);
@@ -606,8 +606,22 @@ void pop_run_bridge_drop_and_rejoin_b8(PopState *ps, SceneRenderState *rs,
         int16_t ky = ps->korndy_wait_y;
         uint8_t kdir = DIR_RIGHT;
         uint8_t step = 0;
-        int16_t target_x = (*lead_x > 136) ? (*lead_x - 16) : (*lead_x + 16);
+        int16_t target_x = *lead_x;
         int16_t target_y = *lead_y;
+        int16_t safe_y;
+
+        /* Pick a guaranteed walkable spot right beside Mr. Porky (never in ravine or trees!) */
+        if (spot_walkable_b8(*lead_x - 16, *lead_y)) {
+            target_x = *lead_x - 16; target_y = *lead_y;
+        } else if (spot_walkable_b8(*lead_x, *lead_y - 16)) {
+            target_x = *lead_x; target_y = *lead_y - 16;
+        } else if (spot_walkable_b8(*lead_x + 16, *lead_y)) {
+            target_x = *lead_x + 16; target_y = *lead_y;
+        } else if (spot_walkable_b8(*lead_x, *lead_y + 16)) {
+            target_x = *lead_x; target_y = *lead_y + 16;
+        }
+
+        safe_y = (target_y <= 76) ? target_y : 76;
 
         /* Phase A: jog horizontally to bridge south entrance x=120 */
         while (kx != 120) {
@@ -617,18 +631,26 @@ void pop_run_bridge_drop_and_rejoin_b8(PopState *ps, SceneRenderState *rs,
             sync_and_render_b8(ps, rs, *lead_x, *lead_y, DIR_DOWN, CHAR_PORKY, 0,
                                kx, ky, kdir, (uint8_t)((step >> 2) & 1), 1);
         }
-        /* Phase B: jog straight north across the new log bridge to y=target_y */
-        while (ky > target_y) {
+        /* Phase B: jog straight north across the new log bridge into safe far-ledge clearing */
+        while (ky > safe_y) {
             ky -= 2;
-            if (ky < target_y) ky = target_y;
+            if (ky < safe_y) ky = safe_y;
             step++;
             sync_and_render_b8(ps, rs, *lead_x, *lead_y, DIR_DOWN, CHAR_PORKY, 0,
                                kx, ky, DIR_UP, (uint8_t)((step >> 2) & 1), 1);
         }
-        /* Phase C: jog over to stand right beside Mr. Porky */
+        /* Phase C: jog horizontally to target_x on the clear far ledge */
         while (kx != target_x) {
             if (kx < target_x) { kx += 2; if (kx > target_x) kx = target_x; kdir = DIR_RIGHT; }
             else               { kx -= 2; if (kx < target_x) kx = target_x; kdir = DIR_LEFT;  }
+            step++;
+            sync_and_render_b8(ps, rs, *lead_x, *lead_y, DIR_LEFT, CHAR_PORKY, 0,
+                               kx, ky, kdir, (uint8_t)((step >> 2) & 1), 1);
+        }
+        /* Phase D: adjust vertically to target_y if needed */
+        while (ky != target_y) {
+            if (ky < target_y) { ky += 2; if (ky > target_y) ky = target_y; kdir = DIR_DOWN; }
+            else               { ky -= 2; if (ky < target_y) ky = target_y; kdir = DIR_UP;   }
             step++;
             sync_and_render_b8(ps, rs, *lead_x, *lead_y, DIR_LEFT, CHAR_PORKY, 0,
                                kx, ky, kdir, (uint8_t)((step >> 2) & 1), 1);

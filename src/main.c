@@ -53,6 +53,17 @@ static void init_trail(int16_t start_x, int16_t start_y) {
     trail_head = TRAIL_LEN - 1;
 }
 
+static void init_trail_from(int16_t lx, int16_t ly, int16_t fx, int16_t fy, uint8_t dir) {
+    uint8_t i;
+    for (i = 0; i < TRAIL_LEN; i++) {
+        trail[i].x = fx + (int16_t)(((lx - fx) * (int16_t)i) / (TRAIL_LEN - 1));
+        trail[i].y = fy + (int16_t)(((ly - fy) * (int16_t)i) / (TRAIL_LEN - 1));
+        trail[i].dir = dir;
+        trail[i].frame = 0;
+    }
+    trail_head = TRAIL_LEN - 1;
+}
+
 static void push_trail(int16_t x, int16_t y, uint8_t dir, uint8_t frame) {
     trail_head++;
     if (trail_head >= TRAIL_LEN) trail_head = 0;
@@ -285,11 +296,11 @@ static void run_overworld(uint8_t scene_preset) {
                                        &lead_x, &lead_y, &lead_dir, &lead_char,
                                        &fx, &fy, &fdir);
             if (pop_res == 2 && !pop_state.solo_porky) {
-                init_trail(lead_x, lead_y);
+                init_trail_from(lead_x, lead_y, fx, fy, lead_dir);
             } else if (pop_res == 1 && map_current() == MAP_BRAMBLOS_RAVINE &&
                        !map_is_ravine_bridge_dropped() &&
                        pop_state.hh_x >= 140 && pop_state.hh_x <= 172 &&
-                       pop_state.hh_y >= 56 && pop_state.hh_y <= 88) {
+                       pop_state.hh_y >= 52 && pop_state.hh_y <= 88) {
                 /* Launched hedgehog landed right on the far wooden switch! */
                 pop_run_bridge_drop_and_rejoin_b8(&pop_state, &g_rs,
                                                   &lead_x, &lead_y, &lead_dir, &lead_char,
@@ -516,17 +527,17 @@ static void run_overworld(uint8_t scene_preset) {
                 prev_keys = joypad();
                 continue;
             }
-            /* Far-ledge chunky wooden bridge-release switch (x=19..20, y=9 -> px=152..167, py=72..79) */
+            /* Far-ledge chunky 16x16 bridge-release floor switch (x=19..20, y=8..9 -> px=152..167, py=64..79) */
             if (!map_is_ravine_bridge_dropped() &&
                 lead_x + 12 >= 152 && lead_x + 3 < 168 &&
-                lead_y + 14 >= 72 && lead_y + 7 < 82) {
+                lead_y + 14 >= 64 && lead_y + 7 < 82) {
                 int16_t fx = pop_state.korndy_wait_x;
                 int16_t fy = pop_state.korndy_wait_y;
                 uint8_t fdir = pop_state.korndy_wait_dir;
                 pop_run_bridge_drop_and_rejoin_b8(&pop_state, &g_rs,
                                                   &lead_x, &lead_y, &lead_dir, &lead_char,
                                                   &fx, &fy, &fdir);
-                init_trail(lead_x, lead_y);
+                init_trail_from(lead_x, lead_y, fx, fy, lead_dir);
                 cam_x = g_rs.out_cam_x;
                 cam_y = g_rs.out_cam_y;
                 prev_keys = joypad();
@@ -540,7 +551,8 @@ static void run_overworld(uint8_t scene_preset) {
                 if (rdy < 0) rdy = -rdy;
                 if (rdx <= 20 && rdy <= 20) {
                     pop_state.solo_porky = 0;
-                    init_trail(lead_x, lead_y);
+                    init_trail_from(lead_x, lead_y,
+                                    pop_state.korndy_wait_x, pop_state.korndy_wait_y, lead_dir);
                     sfx_heal();
                 }
             }

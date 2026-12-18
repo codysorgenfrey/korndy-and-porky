@@ -5,15 +5,15 @@
 #include <stdint.h>
 #include "scene_render.h"
 
-#define POP_COOLDOWN_FRAMES  120  /* ~2.0 seconds at 60fps */
+#define POP_COOLDOWN_FRAMES  300  /* ~5.0 seconds at 60fps */
 #define POP_TRIGGER_COUNT      5  /* 5 rotating deadpan Mr. Porky micro-animations */
 
 typedef struct {
-    uint8_t unlocked;
-    uint8_t cutscene_done;
-    uint8_t trigger_idx;
-    uint8_t cooldown;
-    uint8_t pfft_timer;
+    uint8_t  unlocked;
+    uint8_t  cutscene_done;
+    uint8_t  trigger_idx;
+    uint16_t cooldown;
+    uint8_t  pfft_timer;
     uint8_t ready_sparkle;
     uint8_t solo_porky;
     int16_t korndy_wait_x;

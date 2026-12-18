@@ -62,10 +62,26 @@ static void sort_actors_by_foot_y_desc(ActorDraw *a, uint8_t n) {
 
 static uint8_t draw_pop_fx_sprite(uint8_t oam, uint8_t tile, uint8_t pal,
                                   int16_t sx, int16_t sy) {
-    if (tile != 0 && oam < 40 && sx >= -8 && sx < 168 && sy >= -8 && sy < 152) {
+    uint8_t prop, bx, by, r, c;
+    if (tile == 0) return oam;
+    if (sx < -16 || sx >= 168 || sy < -16 || sy >= 152) return oam;
+    prop = (uint8_t)(OAM_BANK1 | pal);
+    bx = (uint8_t)(sx + 8);
+    by = (uint8_t)(sy + 16);
+    if (tile >= SPR1_POP_ZIPPO && tile < SPR1_POP_SMOKE_L) {
+        if (oam + 3 >= 40) return oam;
+        for (r = 0; r < 2; r++) {
+            for (c = 0; c < 2; c++) {
+                set_sprite_tile(oam, tile++);
+                set_sprite_prop(oam, prop);
+                move_sprite(oam, (uint8_t)(bx + (c << 3)), (uint8_t)(by + (r << 3)));
+                oam++;
+            }
+        }
+    } else if (oam < 40) {
         set_sprite_tile(oam, tile);
-        set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | pal));
-        move_sprite(oam, (uint8_t)(sx + 8), (uint8_t)(sy + 16));
+        set_sprite_prop(oam, prop);
+        move_sprite(oam, bx, by);
         oam++;
     }
     return oam;
