@@ -749,6 +749,9 @@ void main(void) {
     uint8_t scene_preset;
 
     DISPLAY_OFF;
+    if (_cpu == CGB_TYPE) {
+        cpu_fast();
+    }
     sound_init();
     tiles_load_all_vram();
     SPRITES_8x8;

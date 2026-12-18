@@ -236,9 +236,7 @@ void render_scene_banked(SceneRenderState *s) BANKED {
 
     sort_actors_by_foot_y_desc(actors, count);
 
-    vsync();
-    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
-
+    /* Build shadow OAM BEFORE vsync() so VBlank OAM DMA and move_bkg() lock to the same frame */
     oam = 0;
     if (s->couch_snuggle) {
         oam = draw_ground_prop(oam, SPR1_SNUGGLE_ARM, OPAL_PORKY_SKIN,
@@ -250,6 +248,10 @@ void render_scene_banked(SceneRenderState *s) BANKED {
                                  (s->lead_y - cam_y) - 14 + (s->lead_frame ? 1 : 0));
     }
     for (i = 0; i < count; i++) {
+        if (actors[i].sx < -24 || actors[i].sx >= 168 ||
+            actors[i].sy < -24 || actors[i].sy >= 152) {
+            continue;
+        }
         switch (actors[i].kind) {
             case ACTOR_KORNDY:
                 oam = draw_korndy(oam, actors[i].sx, actors[i].sy,
@@ -314,6 +316,9 @@ void render_scene_banked(SceneRenderState *s) BANKED {
     }
 
     hide_sprites_from(oam);
+
+    vsync();
+    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 
     s->out_cam_x = cam_x;
     s->out_cam_y = cam_y;
