@@ -107,7 +107,7 @@ static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
                        int16_t *lead_x, int16_t *lead_y,
                        uint8_t *lead_dir, int16_t *cam_x, int16_t *cam_y) {
     sfx_door();
-    screen_fade_out_black(bg_palettes, 8, spr_palettes, 8);
+    screen_fade_out_black(tiles_bg_palettes_for_map(map_current()), 8, spr_palettes, 8);
 
     /* Load next map & reposition camera/sprites while LCD stays ON and palettes are black */
     if (carrying_booth) {
@@ -128,7 +128,7 @@ static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
     SHOW_BKG;
     SHOW_SPRITES;
 
-    screen_fade_in_black(bg_palettes, 8, spr_palettes, 8);
+    screen_fade_in_black(tiles_bg_palettes_for_map(next_map), 8, spr_palettes, 8);
 }
 
 static void run_overworld(uint8_t scene_preset) {
@@ -198,6 +198,7 @@ static void run_overworld(uint8_t scene_preset) {
     map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
     map_set_m3_state(cur_rift_state, cur_boss_done);
     map_load(start_map);
+    set_bkg_palette(0, 8, tiles_bg_palettes_for_map(start_map));
     init_trail(lead_x, lead_y);
 
     SHOW_BKG;

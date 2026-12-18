@@ -130,7 +130,7 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
     }
 
     /* 1. Smooth fade-to-black out of overworld (LCD stays ON - zero white flash!) */
-    screen_fade_out_black(bg_palettes, 8, spr_palettes, 8);
+    screen_fade_out_black(tiles_bg_palettes_for_map(map_current()), 8, spr_palettes, 8);
 
     HIDE_WIN;
     HIDE_SPRITES;
@@ -312,5 +312,5 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
     SHOW_SPRITES;
 
     /* Smooth fade back into overworld from black */
-    screen_fade_in_black(bg_palettes, 8, spr_palettes, 8);
+    screen_fade_in_black(tiles_bg_palettes_for_map(map_current()), 8, spr_palettes, 8);
 }

@@ -60,7 +60,10 @@ static void place_stall_b3(uint8_t *buf, uint8_t x, uint8_t y) {
 static uint8_t tile_palette_b3(uint8_t t) {
     if (t >= TILE_GRASS && t <= TILE_FLOWERS) return PAL_GRASS;
     if (t >= TILE_TREE_TL && t <= TILE_HEDGE) return PAL_GRASS;
-    if ((t >= TILE_PINE_TL && t <= TILE_PINE_BR) || t == TILE_BRAMBLE) return PAL_GRASS;
+    if ((t >= TILE_PINE_TL && t <= TILE_PINE_BR) ||
+        t == TILE_BRAMBLE || t == TILE_PINE_FLOOR || t == TILE_FERN) {
+        return PAL_GRASS;
+    }
     if ((t >= TILE_PATH && t <= TILE_COBBLE) ||
         t == TILE_FENCE_H || t == TILE_FENCE_POST ||
         t == TILE_DOOR_TOP || t == TILE_DOOR_BOT ||
@@ -71,6 +74,8 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_PASTE_CRATE ||
         t == TILE_EMPTY_CRATE ||
         t == TILE_LOG_BENCH ||
+        t == TILE_PASTE_JAR ||
+        t == TILE_STUMP || t == TILE_MOSS_DIRT ||
         (t >= TILE_BRIDGE_PLANK && t <= TILE_BRIDGE_RAIL_R) ||
         (t >= TILE_STALL_CTR_L && t <= TILE_STALL_CTR_R)) {
         return PAL_WOOD;
@@ -82,7 +87,8 @@ static uint8_t tile_palette_b3(uint8_t t) {
         (t >= TILE_STALL_AWN_L && t <= TILE_STALL_AWN_R)) {
         return PAL_HOUSE;
     }
-    if (t == TILE_WINDOW || (t >= TILE_WATER && t <= TILE_LILYPAD)) {
+    if (t == TILE_WINDOW || (t >= TILE_WATER && t <= TILE_LILYPAD) ||
+        t == TILE_CAMP_ROCK || t == TILE_CAMP_HEARTH) {
         return PAL_WATER;
     }
     if ((t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) ||
@@ -92,7 +98,8 @@ static uint8_t tile_palette_b3(uint8_t t) {
     if (t == TILE_CORN_PHOTO) return PAL_GRASS;
     if ((t >= TILE_TV_TL && t <= TILE_TV_BR) ||
         t == TILE_MICROWAVE || t == TILE_SCORCH_WALL ||
-        t == TILE_PASTE_MAILBOX) {
+        t == TILE_PASTE_MAILBOX ||
+        (t >= TILE_TAPPED_TL && t <= TILE_PASTE_DRUM)) {
         return PAL_TV;
     }
     if (t == TILE_RUG || t == TILE_POSTER_L || t == TILE_POSTER_R || t == TILE_BLACK) {
@@ -512,21 +519,19 @@ static void build_bridge_b3(uint8_t *buf) {
 static void build_bramblos_camp_b3(uint8_t *buf) {
     uint8_t x, y;
 
-    /* 1. Lush Bramblos forest floor with grass tufts & wildflowers */
+    /* 1. Deep PNW pine-needle forest floor with lush ferns (distinct from Burrowen!) */
     for (y = 0; y < MAP_H; y++) {
         for (x = 0; x < MAP_W; x++) {
             uint8_t h = (uint8_t)((x * 5 + y * 9) & 15);
-            if (h == 1 || h == 7) {
-                set_t(buf, x, y, TILE_GRASS_TUFT);
-            } else if (h == 11) {
-                set_t(buf, x, y, TILE_FLOWERS);
+            if (h == 2 || h == 11) {
+                set_t(buf, x, y, TILE_FERN);
             } else {
-                set_t(buf, x, y, TILE_GRASS);
+                set_t(buf, x, y, TILE_PINE_FLOOR);
             }
         }
     }
 
-    /* 2. Dense pine-and-bramble forest perimeter (open at south x=14..17 & north x=14..17) */
+    /* 2. Dense 3-tier evergreen pine forest perimeter (open south & north trails) */
     for (x = 0; x < MAP_W; x += 2) {
         if (x < 12 || x >= 20) {
             place_pine_b3(buf, x, 0);
@@ -541,25 +546,36 @@ static void build_bramblos_camp_b3(uint8_t *buf) {
         place_pine_b3(buf, 28, y);
         place_pine_b3(buf, 30, y);
     }
-    /* Extra lush pines framing corners */
+    /* Extra evergreen pines & bramble thickets framing camp */
     place_pine_b3(buf, 4,  4);
     place_pine_b3(buf, 6,  4);
+    place_pine_b3(buf, 8,  4);
     place_pine_b3(buf, 24, 4);
     place_pine_b3(buf, 26, 4);
     place_pine_b3(buf, 4,  26);
     place_pine_b3(buf, 26, 26);
+    set_t(buf, 5,  7,  TILE_BRAMBLE);
+    set_t(buf, 26, 7,  TILE_BRAMBLE);
+    set_t(buf, 25, 25, TILE_BRAMBLE);
+    set_t(buf, 11, 6,  TILE_BRAMBLE);
+    set_t(buf, 20, 7,  TILE_BRAMBLE);
 
-    /* 3. North-South campground trail & central campfire clearing */
+    /* 3. Woodland pine-needle dirt trail & central campfire clearing */
     fill_r(buf, 13, 0,  1, 32, TILE_PATH_W);
-    fill_r(buf, 14, 0,  4, 32, TILE_PATH);
+    fill_r(buf, 14, 0,  4, 32, TILE_MOSS_DIRT);
     fill_r(buf, 18, 0,  1, 32, TILE_PATH_E);
 
     /* Central campfire clearing (x=10..21, y=10..19) */
-    fill_r(buf, 10, 10, 12, 10, TILE_PATH);
-    fill_r(buf, 13, 13, 6,  5,  TILE_COBBLE);
+    fill_r(buf, 10, 10, 12, 10, TILE_MOSS_DIRT);
+    fill_r(buf, 13, 13, 6,  5,  TILE_CAMP_HEARTH);
+    /* Dirt tent pads under both tents so tent corners blend seamlessly */
+    fill_r(buf, 6,  8,  4,  4,  TILE_MOSS_DIRT);
+    fill_r(buf, 22, 8,  4,  4,  TILE_MOSS_DIRT);
+    /* Dirt patch beside hedgehogs for overturned PASTE(TM) buckets */
+    fill_r(buf, 20, 17, 4,  4,  TILE_MOSS_DIRT);
 
-    /* Sunny path spur west to Pillowhead's Bramblos couch clearing (x=5..13, y=23..25) */
-    fill_r(buf, 5, 23, 9, 3, TILE_PATH);
+    /* Woodland spur west to Pillowhead's Bramblos couch clearing (x=5..13, y=23..25) */
+    fill_r(buf, 5, 23, 9, 3, TILE_MOSS_DIRT);
 
     /* 4. North Ravine Trail Exit (Scene 2 stub cleanly blocked by brambles) */
     set_t(buf, 13, 4, TILE_ARCH_L);
@@ -587,14 +603,14 @@ static void build_bramblos_camp_b3(uint8_t *buf) {
     /* Empty wooden crate beside him where his TV used to sit */
     set_t(buf, 9, 22, TILE_EMPTY_CRATE);
     set_t(buf, 9, 23, TILE_EMPTY_CRATE);
-    set_t(buf, 4, 22, TILE_FLOWERS);
-    set_t(buf, 10, 22, TILE_FLOWERS);
+    set_t(buf, 4, 22, TILE_FERN);
+    set_t(buf, 10, 22, TILE_STUMP);
 
     /* 8. Two Campground Tents flanking the campfire clearing */
     place_tent_b3(buf, 7,  9);
     place_tent_b3(buf, 23, 9);
 
-    /* 9. Crackling Campfire, Rustic Log Benches & Open PASTE(TM) Jars */
+    /* 9. Crackling Campfire, Rustic Log Benches, Stumps, Hearth Rocks & PASTE(TM) Jars */
     set_t(buf, 15, 15, TILE_CAMPFIRE);
     set_t(buf, 16, 15, TILE_CAMPFIRE);
     set_t(buf, 15, 17, TILE_LOG_BENCH);
@@ -604,14 +620,20 @@ static void build_bramblos_camp_b3(uint8_t *buf) {
     /* Open PASTE(TM) jars right beside Alexander & Brad's campfire */
     set_t(buf, 14, 15, TILE_PASTE_JAR);
     set_t(buf, 17, 15, TILE_PASTE_JAR);
+    /* Cut tree stumps & mountain boulders framing the clearing */
+    set_t(buf, 10, 10, TILE_STUMP);
+    set_t(buf, 21, 10, TILE_STUMP);
+    set_t(buf, 10, 19, TILE_CAMP_ROCK);
+    set_t(buf, 11, 21, TILE_STUMP);
+    set_t(buf, 20, 25, TILE_CAMP_ROCK);
 
     /* 10. Overturned PASTE(TM) buckets/jars beside the Campfire Hedgehogs (SE of fire) */
     set_t(buf, 20, 17, TILE_PASTE_JAR);
     set_t(buf, 22, 20, TILE_PASTE_JAR);
     set_t(buf, 23, 18, TILE_PASTE_CRATE);
 
-    /* 11. Corporate Encroachment: Pale/Dry Tapped Pines + Sap Hoses + PASTE(TM) Bulk Drums */
-    /* West sap extraction stations */
+    /* 11. Corporate Encroachment: Pale/Dry 3-Tier Tapped Pines + Hoses + Bulk Drums */
+    /* West sap extraction stations (spigot right -> hose -> drum) */
     place_tapped_pine_b3(buf, 4, 13);
     set_t(buf, 6, 14, TILE_SAP_HOSE);
     set_t(buf, 7, 14, TILE_PASTE_DRUM);
@@ -620,14 +642,14 @@ static void build_bramblos_camp_b3(uint8_t *buf) {
     set_t(buf, 6, 18, TILE_SAP_HOSE);
     set_t(buf, 7, 18, TILE_PASTE_DRUM);
 
-    /* East sap extraction stations */
-    place_tapped_pine_b3(buf, 26, 13);
+    /* East sap extraction stations (spigot right -> hose -> drum) */
+    place_tapped_pine_b3(buf, 23, 13);
     set_t(buf, 25, 14, TILE_SAP_HOSE);
-    set_t(buf, 24, 14, TILE_PASTE_DRUM);
+    set_t(buf, 26, 14, TILE_PASTE_DRUM);
 
-    place_tapped_pine_b3(buf, 26, 21);
+    place_tapped_pine_b3(buf, 23, 21);
     set_t(buf, 25, 22, TILE_SAP_HOSE);
-    set_t(buf, 24, 22, TILE_PASTE_DRUM);
+    set_t(buf, 26, 22, TILE_PASTE_DRUM);
 
     /* NE tapped pine & drum */
     place_tapped_pine_b3(buf, 21, 5);
@@ -714,7 +736,9 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
     if ((t >= TILE_GRASS && t <= TILE_COBBLE) ||
         t == TILE_PORCH || t == TILE_INT_FLOOR ||
         t == TILE_RUG || t == TILE_DOORMAT ||
-        t == TILE_BRIDGE_PLANK || t == TILE_RIFT_PATCH) {
+        t == TILE_BRIDGE_PLANK || t == TILE_RIFT_PATCH ||
+        t == TILE_PINE_FLOOR || t == TILE_FERN ||
+        t == TILE_MOSS_DIRT || t == TILE_CAMP_HEARTH) {
         return 0;
     }
     return 1;

@@ -138,7 +138,13 @@
 #define TILE_LOG_BENCH      169
 #define TILE_PASTE_JAR      170
 #define TILE_BRAMBLE        171
-#define BG_TILE_COUNT       172
+#define TILE_PINE_FLOOR     172
+#define TILE_FERN           173
+#define TILE_STUMP          174
+#define TILE_MOSS_DIRT      175
+#define TILE_CAMP_ROCK      176
+#define TILE_CAMP_HEARTH    177
+#define BG_TILE_COUNT       178
 
 /* Sprite VRAM Bank 0 Layout (0..115 = 116 tiles) */
 #define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */
@@ -206,8 +212,10 @@
 #define DISGUISE_POPPED  0xFFU /* Popped Korndy transformation state */
 
 extern const palette_color_t bg_palettes[8 * 4];
+extern const palette_color_t bg_palettes_bramblos[8 * 4];
 extern const palette_color_t spr_palettes[8 * 4];
 
+const palette_color_t *tiles_bg_palettes_for_map(uint8_t map_id);
 void tiles_load_vram_data(void);
 void tiles_load_all_vram(void);
 uint8_t char_to_tile(char c);

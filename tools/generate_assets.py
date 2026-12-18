@@ -1710,114 +1710,114 @@ WORLD_TILES = [
         "22232230",
         "33333330",
     ],
-    # 154: TILE_PINE_TL (BG Pal 1: lush Bramblos pine tree top-left)
+    # 154: TILE_PINE_TL (BG Pal 1: 3-tier pointed PNW pine tree top-left)
     [
-        "00000022",
+        "00000002",
+        "00000021",
         "00000211",
         "00002111",
-        "00021122",
-        "00211111",
-        "02111122",
-        "02111111",
-        "21111222",
+        "00021221",
+        "00000211",
+        "00002111",
+        "00021111",
     ],
-    # 155: TILE_PINE_TR (BG Pal 1: lush Bramblos pine tree top-right)
+    # 155: TILE_PINE_TR (BG Pal 1: 3-tier pointed PNW pine tree top-right)
     [
+        "20000000",
+        "12000000",
+        "11200000",
+        "11120000",
+        "12212000",
+        "11200000",
+        "11120000",
+        "11112000",
+    ],
+    # 156: TILE_PINE_BL (BG Pal 1: 3-tier pointed PNW pine tree bottom-left)
+    [
+        "00212211",
+        "00002111",
+        "00021111",
+        "00211112",
+        "02122222",
+        "00000022",
+        "00000022",
+        "00000222",
+    ],
+    # 157: TILE_PINE_BR (BG Pal 1: 3-tier pointed PNW pine tree bottom-right)
+    [
+        "11221200",
+        "11120000",
+        "11112000",
+        "21111200",
+        "22222120",
         "22000000",
-        "12200000",
-        "11220000",
-        "22122000",
-        "11112200",
-        "22111220",
-        "11112220",
-        "22222222",
-    ],
-    # 156: TILE_PINE_BL (BG Pal 1: lush Bramblos pine tree bottom-left)
-    [
-        "02111111",
-        "21111222",
-        "21122222",
-        "02222222",
-        "00000222",
-        "00000222",
-        "00000222",
-        "00002222",
-    ],
-    # 157: TILE_PINE_BR (BG Pal 1: lush Bramblos pine tree bottom-right)
-    [
-        "11112220",
-        "22222222",
-        "22222222",
-        "22222220",
+        "22000000",
         "22200000",
-        "22200000",
-        "22200000",
-        "22220000",
     ],
-    # 158: TILE_TAPPED_TL (BG Pal 0: pale/dry corporate-tapped pine top-left)
+    # 158: TILE_TAPPED_TL (BG Pal 5: pale/dry 3-tier tapped pine top-left)
     [
-        "00000033",
+        "00000003",
+        "00000031",
         "00000311",
-        "00003101",
-        "00031111",
-        "00310111",
-        "03111111",
-        "03101111",
-        "31111111",
+        "00003112",
+        "00031321",
+        "00000311",
+        "00003112",
+        "00031121",
     ],
-    # 159: TILE_TAPPED_TR (BG Pal 0: pale/dry corporate-tapped pine top-right)
+    # 159: TILE_TAPPED_TR (BG Pal 5: pale/dry 3-tier tapped pine top-right)
     [
-        "33000000",
+        "30000000",
+        "13000000",
         "11300000",
-        "10130000",
-        "11113000",
-        "11101300",
-        "11111130",
-        "11110130",
-        "11111113",
+        "21130000",
+        "12313000",
+        "11300000",
+        "21130000",
+        "12113000",
     ],
-    # 160: TILE_TAPPED_BL (BG Pal 0: tapped pine trunk w/ beige sap-tap valve)
+    # 160: TILE_TAPPED_BL (BG Pal 5: pale/dry 3-tier tapped pine bottom-left)
     [
-        "03111111",
-        "31111111",
-        "31113333",
-        "03333111",
-        "00003111",
-        "00003133",
-        "00003111",
-        "00033111",
+        "00313221",
+        "00003112",
+        "00031121",
+        "00311222",
+        "03233322",
+        "00000032",
+        "00000032",
+        "00000332",
     ],
-    # 161: TILE_TAPPED_BR (BG Pal 0: tapped pine trunk w/ industrial sap hose)
+    # 161: TILE_TAPPED_BR (BG Pal 5: tapped pine bottom-right w/ sap spigot)
     [
-        "11111130",
-        "11111113",
-        "33331113",
-        "11133330",
-        "11130000",
-        "33133333",
-        "11131111",
-        "11133333",
+        "12231300",
+        "21130000",
+        "12113000",
+        "22211300",
+        "22333230",
+        "23333333",
+        "13112111",
+        "23333333",
     ],
-    # 162: TILE_SAP_HOSE (BG Pal 0: industrial beige sap-extraction hose)
+    # 162: TILE_SAP_HOSE (BG Pal 5: industrial beige sap-extraction hose)
     [
+        "00000000",
         "00000000",
         "00000000",
         "00000000",
         "00000000",
         "33333333",
-        "11011011",
-        "11111111",
+        "11211211",
         "33333333",
     ],
-    # 163: TILE_PASTE_DRUM (BG Pal 0: PASTE(TM) Bulk Drum stenciled ZONE 2)
+    # 163: TILE_PASTE_DRUM (BG Pal 5: PASTE(TM) Bulk Drum stenciled ZONE 2)
     [
         "03333330",
-        "30000003",
+        "31111113",
         "33333333",
         "31111113",
-        "31303013",
-        "31111113",
+        "31313113",
         "32222223",
+        "32122123",
         "03333330",
     ],
     # 164: TILE_TENT_TL (BG Pal 3: cozy campground tent top-left)
@@ -1825,11 +1825,11 @@ WORLD_TILES = [
         "00000033",
         "00000311",
         "00003111",
-        "00031110",
-        "00311100",
-        "03111000",
-        "31110000",
-        "31100000",
+        "00031111",
+        "00311112",
+        "03111122",
+        "31111222",
+        "31112222",
     ],
     # 165: TILE_TENT_TR (BG Pal 3: cozy campground tent top-right)
     [
@@ -1844,12 +1844,12 @@ WORLD_TILES = [
     ],
     # 166: TILE_TENT_BL (BG Pal 3: cozy campground tent bottom-left doorway)
     [
-        "31100033",
-        "31100333",
-        "31100333",
-        "31103333",
-        "31103333",
-        "31103333",
+        "31112233",
+        "31112333",
+        "31112333",
+        "31113333",
+        "31113333",
+        "31123333",
         "32223333",
         "33333333",
     ],
@@ -1866,11 +1866,11 @@ WORLD_TILES = [
     ],
     # 168: TILE_CAMPFIRE (BG Pal 3: crackling campfire w/ orange flames & logs)
     [
-        "00010000",
-        "00101000",
-        "01001100",
-        "01000110",
-        "02101120",
+        "00020000",
+        "00212000",
+        "02112200",
+        "02111220",
+        "02211120",
         "32211223",
         "33222233",
         "03333330",
@@ -1879,22 +1879,22 @@ WORLD_TILES = [
     [
         "00000000",
         "33333333",
-        "30000003",
+        "31111113",
         "31111113",
         "32122123",
         "33333333",
         "03200230",
         "03300330",
     ],
-    # 170: TILE_PASTE_JAR (BG Pal 0: open PASTE(TM) jar / bucket on ground)
+    # 170: TILE_PASTE_JAR (BG Pal 5: open PASTE(TM) jar / bucket on ground)
     [
         "00333300",
-        "03000030",
         "03111130",
+        "03222230",
         "03333330",
-        "03011030",
-        "03022030",
         "03111130",
+        "03122130",
+        "03222230",
         "00333300",
     ],
     # 171: TILE_BRAMBLE (BG Pal 1: thorny bramble bush blocking ravine trail)
@@ -1907,6 +1907,72 @@ WORLD_TILES = [
         "22211222",
         "02122120",
         "00222200",
+    ],
+    # 172: TILE_PINE_FLOOR (BG Pal 1: deep mossy forest floor w/ fallen pine needles)
+    [
+        "00000000",
+        "01000020",
+        "00100200",
+        "00000000",
+        "00001000",
+        "02000100",
+        "00000000",
+        "00010020",
+    ],
+    # 173: TILE_FERN (BG Pal 1: lush PNW forest fern frond)
+    [
+        "00010000",
+        "00121000",
+        "01212100",
+        "00121210",
+        "01212100",
+        "00121010",
+        "00020000",
+        "00222000",
+    ],
+    # 174: TILE_STUMP (BG Pal 2: cut pine tree stump w/ growth rings)
+    [
+        "00333300",
+        "03000030",
+        "30111103",
+        "30100103",
+        "33000033",
+        "32121223",
+        "32212223",
+        "03333330",
+    ],
+    # 175: TILE_MOSS_DIRT (BG Pal 2: dark pine-needle campground dirt clearing)
+    [
+        "00000000",
+        "00100000",
+        "00000200",
+        "00000000",
+        "01000000",
+        "00001000",
+        "00200000",
+        "00000010",
+    ],
+    # 176: TILE_CAMP_ROCK (BG Pal 6: cool slate mountain boulder / hearth rock)
+    [
+        "00333300",
+        "03001130",
+        "30011223",
+        "30112223",
+        "31122223",
+        "32222223",
+        "03222230",
+        "00333300",
+    ],
+    # 177: TILE_CAMP_HEARTH (BG Pal 6: walkable slate stone campfire clearing)
+    [
+        "11121112",
+        "10021012",
+        "10121112",
+        "22222222",
+        "11211112",
+        "10210012",
+        "11210112",
+        "22222222",
     ],
 ]
 
@@ -3095,9 +3161,9 @@ def build_bg_tileset():
         tiles.append(FONT_GLYPHS[ch])
     tiles.extend(UI_TILES)
     tiles.extend(WORLD_TILES)
-    assert len(tiles) == 172, f"Expected 172 BG tiles, got {len(tiles)}"
+    assert len(tiles) == 178, f"Expected 178 BG tiles, got {len(tiles)}"
 
-    img = make_indexed_img(128, 88)
+    img = make_indexed_img(128, 96)
     for i, t in enumerate(tiles):
         blit_tile(img, i % 16, i // 16, t)
     out = os.path.join(ROOT, "assets", "tiles", "bg_tileset.png")
