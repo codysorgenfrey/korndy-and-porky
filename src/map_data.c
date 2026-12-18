@@ -713,9 +713,9 @@ static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
     place_pine_b3(buf, 26, 4);
     place_pine_b3(buf, 4,  24);
     place_pine_b3(buf, 26, 24);
-    set_t(buf, 5,  8,  TILE_CAMP_ROCK);
+    set_t(buf, 5,  10, TILE_CAMP_ROCK);
     set_t(buf, 26, 8,  TILE_CAMP_ROCK);
-    set_t(buf, 6,  19, TILE_STUMP);
+    set_t(buf, 5,  22, TILE_STUMP);
     set_t(buf, 25, 19, TILE_STUMP);
 
     /* 3. North-South Woodland Trail + Near Bank & Far Ledge clearings */
@@ -753,15 +753,17 @@ static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
         set_t(buf, RAVINE_SWITCH_TX + 1, RAVINE_SWITCH_TY,     TILE_SWITCH_UP_BR);
     }
 
-    /* 6. Near-bank contractor sign + PASTE(TM) encroachment props */
+    /* 6. Near-bank contractor sign + PASTE(TM) encroachment props (on green pine floor!) */
     set_t(buf, 11, 17, TILE_SIGN);
-    place_tapped_pine_b3(buf, 5, 20);
-    set_t(buf, 7, 21, TILE_SAP_HOSE_WAVE);
-    place_drum_b3(buf, 8, 20);
+    place_tapped_pine_b3(buf, 4, 18);
+    set_t(buf, 6, 19, TILE_SAP_HOSE_RD);
+    place_drum_b3(buf, 6, 20);
 
-    /* Far-ledge PASTE(TM) 16x16 drum & jar */
-    place_drum_b3(buf, 9,  7);
-    set_t(buf, 11, 8, TILE_PASTE_JAR);
+    /* Far-ledge PASTE(TM) tapped pine & 16x16 drum on green pine floor + jar on clearing edge */
+    place_tapped_pine_b3(buf, 4, 6);
+    set_t(buf, 6, 7, TILE_SAP_HOSE_RD);
+    place_drum_b3(buf, 6, 8);
+    set_t(buf, 9, 7, TILE_PASTE_JAR);
     set_t(buf, 22, 8,  TILE_STUMP);
 
     /* 7. North Bulk Depot Trail Exit Stub (Milestone 5) */
