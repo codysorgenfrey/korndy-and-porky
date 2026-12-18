@@ -109,9 +109,10 @@ uint8_t draw_carried_booth(uint8_t oam, int16_t sx, int16_t sy) BANKED {
 uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
                     uint8_t step, uint8_t active_disguise) BANKED {
     uint8_t popped = (active_disguise == DISGUISE_POPPED);
-    uint8_t flip_x = (!popped && dir == DIR_LEFT) ? 1 : 0;
+    uint8_t flip_x = (dir == DIR_LEFT) ? 1 : 0;
     uint8_t fidx = dir_to_frame_index(dir, step);
     uint8_t base = popped ? SPR_KORNDY_POPPED : (uint8_t)(SPR_KORNDY_BASE + fidx * 6);
+    uint8_t pop_bob = (popped && step) ? 1 : 0;
     uint8_t shoe_tile, r, c;
     uint8_t p_shoe;
     int16_t ky = sy - 8;
@@ -157,9 +158,7 @@ uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
         oam++;
     }
 
-    if (popped) {
-        shoe_tile = SPR_KORNDY_SHOES;
-    } else if (dir == DIR_LEFT || dir == DIR_RIGHT) {
+    if (dir == DIR_LEFT || dir == DIR_RIGHT) {
         shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 2));
     } else {
         shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 0));
@@ -179,7 +178,7 @@ uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
             uint8_t src_c = flip_x ? (uint8_t)(1 - c) : c;
             set_sprite_tile(oam, (uint8_t)(base + r * 2 + src_c));
             set_sprite_prop(oam, prop);
-            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(ky + 16 + r * 8));
+            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(ky + 16 + r * 8 - pop_bob));
             oam++;
         }
     }
