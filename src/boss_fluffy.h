@@ -15,7 +15,8 @@
 #define SCENE_PRESET_S3_MARKET   2
 #define SCENE_PRESET_S5_DEADLIFT 3
 #define SCENE_PRESET_S6_BRIDGE   4
-#define SCENE_PRESET_COUNT       5
+#define SCENE_PRESET_M4_BRAMBLOS 5
+#define SCENE_PRESET_COUNT       6
 
 /* Bank 6: Pure-OAM overworld sprite helpers */
 uint8_t draw_16x16_npc(uint8_t oam, uint8_t base_tile, uint8_t prop,

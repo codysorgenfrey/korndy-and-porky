@@ -1710,6 +1710,204 @@ WORLD_TILES = [
         "22232230",
         "33333330",
     ],
+    # 154: TILE_PINE_TL (BG Pal 1: lush Bramblos pine tree top-left)
+    [
+        "00000022",
+        "00000211",
+        "00002111",
+        "00021122",
+        "00211111",
+        "02111122",
+        "02111111",
+        "21111222",
+    ],
+    # 155: TILE_PINE_TR (BG Pal 1: lush Bramblos pine tree top-right)
+    [
+        "22000000",
+        "12200000",
+        "11220000",
+        "22122000",
+        "11112200",
+        "22111220",
+        "11112220",
+        "22222222",
+    ],
+    # 156: TILE_PINE_BL (BG Pal 1: lush Bramblos pine tree bottom-left)
+    [
+        "02111111",
+        "21111222",
+        "21122222",
+        "02222222",
+        "00000222",
+        "00000222",
+        "00000222",
+        "00002222",
+    ],
+    # 157: TILE_PINE_BR (BG Pal 1: lush Bramblos pine tree bottom-right)
+    [
+        "11112220",
+        "22222222",
+        "22222222",
+        "22222220",
+        "22200000",
+        "22200000",
+        "22200000",
+        "22220000",
+    ],
+    # 158: TILE_TAPPED_TL (BG Pal 0: pale/dry corporate-tapped pine top-left)
+    [
+        "00000033",
+        "00000311",
+        "00003101",
+        "00031111",
+        "00310111",
+        "03111111",
+        "03101111",
+        "31111111",
+    ],
+    # 159: TILE_TAPPED_TR (BG Pal 0: pale/dry corporate-tapped pine top-right)
+    [
+        "33000000",
+        "11300000",
+        "10130000",
+        "11113000",
+        "11101300",
+        "11111130",
+        "11110130",
+        "11111113",
+    ],
+    # 160: TILE_TAPPED_BL (BG Pal 0: tapped pine trunk w/ beige sap-tap valve)
+    [
+        "03111111",
+        "31111111",
+        "31113333",
+        "03333111",
+        "00003111",
+        "00003133",
+        "00003111",
+        "00033111",
+    ],
+    # 161: TILE_TAPPED_BR (BG Pal 0: tapped pine trunk w/ industrial sap hose)
+    [
+        "11111130",
+        "11111113",
+        "33331113",
+        "11133330",
+        "11130000",
+        "33133333",
+        "11131111",
+        "11133333",
+    ],
+    # 162: TILE_SAP_HOSE (BG Pal 0: industrial beige sap-extraction hose)
+    [
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "33333333",
+        "11011011",
+        "11111111",
+        "33333333",
+    ],
+    # 163: TILE_PASTE_DRUM (BG Pal 0: PASTE(TM) Bulk Drum stenciled ZONE 2)
+    [
+        "03333330",
+        "30000003",
+        "33333333",
+        "31111113",
+        "31303013",
+        "31111113",
+        "32222223",
+        "03333330",
+    ],
+    # 164: TILE_TENT_TL (BG Pal 3: cozy campground tent top-left)
+    [
+        "00000033",
+        "00000311",
+        "00003111",
+        "00031110",
+        "00311100",
+        "03111000",
+        "31110000",
+        "31100000",
+    ],
+    # 165: TILE_TENT_TR (BG Pal 3: cozy campground tent top-right)
+    [
+        "33000000",
+        "11300000",
+        "11130000",
+        "21113000",
+        "22111300",
+        "22211130",
+        "22221113",
+        "22222113",
+    ],
+    # 166: TILE_TENT_BL (BG Pal 3: cozy campground tent bottom-left doorway)
+    [
+        "31100033",
+        "31100333",
+        "31100333",
+        "31103333",
+        "31103333",
+        "31103333",
+        "32223333",
+        "33333333",
+    ],
+    # 167: TILE_TENT_BR (BG Pal 3: cozy campground tent bottom-right)
+    [
+        "33222113",
+        "33322113",
+        "33322113",
+        "33332113",
+        "33332113",
+        "33332113",
+        "33332223",
+        "33333333",
+    ],
+    # 168: TILE_CAMPFIRE (BG Pal 3: crackling campfire w/ orange flames & logs)
+    [
+        "00010000",
+        "00101000",
+        "01001100",
+        "01000110",
+        "02101120",
+        "32211223",
+        "33222233",
+        "03333330",
+    ],
+    # 169: TILE_LOG_BENCH (BG Pal 2: rustic split-log campfire bench)
+    [
+        "00000000",
+        "33333333",
+        "30000003",
+        "31111113",
+        "32122123",
+        "33333333",
+        "03200230",
+        "03300330",
+    ],
+    # 170: TILE_PASTE_JAR (BG Pal 0: open PASTE(TM) jar / bucket on ground)
+    [
+        "00333300",
+        "03000030",
+        "03111130",
+        "03333330",
+        "03011030",
+        "03022030",
+        "03111130",
+        "00333300",
+    ],
+    # 171: TILE_BRAMBLE (BG Pal 1: thorny bramble bush blocking ravine trail)
+    [
+        "02200220",
+        "21222212",
+        "22112122",
+        "02211220",
+        "21222212",
+        "22211222",
+        "02122120",
+        "00222200",
+    ],
 ]
 
 # =============================================================================
@@ -2767,15 +2965,139 @@ SPR_SNUGGLE_ARM = [
 ]
 
 
+# =========================================================================
+# Bramblos Base Camp NPCs (16x24, 2 frames each -> assets/sprites/camp_npcs.png)
+# =========================================================================
+# Alexander (concept art bottom row): dark straight hair w/ bangs, round glasses,
+# intentionally deformed winking face ("Always This Face lol"), light-blue shirt,
+# dark pants, wearing beige PASTE(TM) lanyard & holding clipboard!
+#   Row 0 (y=0..7):  OPAL_HEDGEHOG    (dark straight hair w/ bangs)
+#   Row 1 (y=8..15): OPAL_KORNDY_HEAD (deformed winking face + round glasses + silly grin)
+#   Row 2 (y=16..23): OPAL_PILLOWHEAD (blue t-shirt + beige/tan lanyard & clipboard + dark pants)
+ALEXANDER_0 = [
+    "................",
+    "....33333333....",
+    "...3222222223...",
+    "..322221222223..",
+    "..322222222223..",
+    "..322333333223..",
+    "..323111111323..",
+    "..331111111133..",
+    "..333311133333..",
+    "..331311133133..",
+    "..333311133333..",
+    "..311133311113..",
+    "...3131113113...",
+    "....33333333....",
+    "....32211223....",
+    "...3222112223...",
+    "..322221123333..",
+    "..322221123113..",
+    "..332221123113..",
+    "...32222223333..",
+    "...3333333333...",
+    "...3333..3333...",
+    "...3333..3333...",
+    "...3333..3333...",
+]
+
+ALEXANDER_1 = [
+    "................",
+    "....33333333....",
+    "...3222222223...",
+    "..322221222223..",
+    "..322222222223..",
+    "..322333333223..",
+    "..323111111323..",
+    "..331111111133..",
+    "..333311133333..",
+    "..331311133133..",
+    "..333311133333..",
+    "..311133311113..",
+    "...3131113113...",
+    "....33333333....",
+    "....32211223....",
+    "...32221123333..",
+    "..322221123113..",
+    "..322221123113..",
+    "..332221123333..",
+    "...3222222223...",
+    "...3333333333...",
+    "...3333..3333...",
+    "...3333..3333...",
+    "...3333..3333...",
+]
+
+# Brad (concept art top row): tall, big voluminous curly brown hair, intentionally
+# deformed tilted silly grin ("Same Weird Face Always"), khaki button-down shirt,
+# olive cargo pants, and acoustic guitar slung diagonally across his chest!
+#   Row 0 (y=0..7):  OPAL_HEDGEHOG    (big voluminous curly brown hair)
+#   Row 1 (y=8..15): OPAL_KORNDY_HEAD (deformed tilted grinning face + mustache/chin fuzz)
+#   Row 2 (y=16..23): OPAL_PORKY_PANTS (khaki shirt + olive cargo pants + acoustic guitar)
+BRAD_0 = [
+    "...333333333....",
+    "..32222122223...",
+    ".3221222221223..",
+    ".3222222222223..",
+    ".3212223322213..",
+    ".3222331133223..",
+    "..323111111323..",
+    "..331111111133..",
+    "..311311131113..",
+    "..311111111113..",
+    "..313333133313..",
+    "..311311113113..",
+    "...3113333113...",
+    "....33311333....",
+    "....31111113....",
+    "...3111113323...",
+    "..311113322313..",
+    "..311322223113..",
+    "..33322322333...",
+    "...3222223223...",
+    "...3333333223...",
+    "...3223..3223...",
+    "...3223..3223...",
+    "...3333..3333...",
+]
+
+BRAD_1 = [
+    "................",
+    "...333333333....",
+    "..32222122223...",
+    ".3221222221223..",
+    ".3222222222223..",
+    ".3212223322213..",
+    ".3222331133223..",
+    "..323111111323..",
+    "..311311131113..",
+    "..311111111113..",
+    "..313333133313..",
+    "..311311113113..",
+    "...3113333113...",
+    "....33311333....",
+    "....31111113....",
+    "...3111133223...",
+    "..311133223113..",
+    "..313222231113..",
+    "..33223223333...",
+    "...3222232223...",
+    "...3333332223...",
+    "...3223..3223...",
+    "...3223..3223...",
+    "...3333..3333...",
+]
+
+
 def build_bg_tileset():
     tiles = []
     for ch in FONT_CHARS:
         tiles.append(FONT_GLYPHS[ch])
     tiles.extend(UI_TILES)
     tiles.extend(WORLD_TILES)
-    assert len(tiles) == 154, f"Expected 154 BG tiles, got {len(tiles)}"
+    assert len(tiles) == 172, f"Expected 172 BG tiles, got {len(tiles)}"
 
-    img = make_indexed_img(128, 80)
+    img = make_indexed_img(128, 88)
     for i, t in enumerate(tiles):
         blit_tile(img, i % 16, i // 16, t)
     out = os.path.join(ROOT, "assets", "tiles", "bg_tileset.png")
@@ -2874,6 +3196,17 @@ def build_disguises_sheet():
     print(f"Wrote {out} ({len(tiles)} tiles)")
 
 
+def build_camp_npcs_sheet():
+    img = make_indexed_img(16, 96)
+    blit_block(img, 0,  0, ALEXANDER_0, 16, 24)
+    blit_block(img, 0, 24, ALEXANDER_1, 16, 24)
+    blit_block(img, 0, 48, BRAD_0,      16, 24)
+    blit_block(img, 0, 72, BRAD_1,      16, 24)
+    out = os.path.join(ROOT, "assets", "sprites", "camp_npcs.png")
+    img.save(out)
+    print(f"Wrote {out} (24 tiles)")
+
+
 if __name__ == "__main__":
     build_bg_tileset()
     build_korndy_sheet()
@@ -2883,3 +3216,4 @@ if __name__ == "__main__":
     build_fluffy_sheet()
     build_market_npcs_sheet()
     build_disguises_sheet()
+    build_camp_npcs_sheet()

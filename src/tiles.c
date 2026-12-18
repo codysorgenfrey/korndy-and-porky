@@ -7,6 +7,7 @@
 #include "fluffy_spr.h"
 #include "market_npcs.h"
 #include "disguises.h"
+#include "camp_npcs.h"
 
 const palette_color_t bg_palettes[8 * 4] = {
     /* 0: UI / Dialogue Box & Crisp High-Contrast Font */
@@ -62,6 +63,7 @@ void tiles_load_vram_data(void) {
     set_sprite_data(SPR1_FLUFFY_BASE,    18, fluffy_spr_tiles);
     set_sprite_data(SPR1_PASTERICK_BASE, 18, market_npcs_tiles);
     set_sprite_data(SPR1_DISG_TAXI,      14, disguises_tiles);
+    set_sprite_data(SPR1_ALEXANDER_BASE, 24, camp_npcs_tiles);
     set_bkg_data(0, PORTRAIT_TILE_COUNT, portraits_tiles);
     VBK_REG = VBK_BANK_0;
 }

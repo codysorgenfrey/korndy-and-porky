@@ -212,6 +212,20 @@ void sfx_victory(void) BANKED {
     }
 }
 
+void sfx_strum(void) BANKED {
+    /* Bland C-major acoustic guitar chord strum (C-E-G) for Brad */
+    uint8_t i;
+    static const uint8_t lo[3] = { 0x06, 0x42, 0x83 };
+    static const uint8_t hi[3] = { 0x86, 0x86, 0x86 };
+    for (i = 0; i < 3; i++) {
+        NR21_REG = 0x40;
+        NR22_REG = 0xB2;
+        NR23_REG = lo[i];
+        NR24_REG = hi[i];
+        vsync(); vsync(); vsync();
+    }
+}
+
 /* Smoothly fade a CGB RGB555 color toward pure black RGB(0,0,0) (steps 0..5) */
 static palette_color_t blend_to_black(palette_color_t c, uint8_t step) {
     uint8_t r = (uint8_t)(c & 0x1F);

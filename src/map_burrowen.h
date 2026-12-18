@@ -8,10 +8,11 @@
 #define MAP_H 32
 
 /* Active map IDs */
-#define MAP_BUNGALOW 0
-#define MAP_BURROWEN 1
-#define MAP_MARKET   2
-#define MAP_BRIDGE   3
+#define MAP_BUNGALOW      0
+#define MAP_BURROWEN      1
+#define MAP_MARKET        2
+#define MAP_BRIDGE        3
+#define MAP_BRAMBLOS_CAMP 4
 
 /* Milestone 3 Rift / Bridge progression states */
 #define RIFT_NONE    0  /* Pre-Scene 4: normal PASTE demo booth */
@@ -53,6 +54,15 @@
 #define INTERACT_RIFT_PATCH  30
 #define INTERACT_BRIDGE_SIGN 31
 #define INTERACT_BRAMBLOS_SIGN 32
+#define INTERACT_CAMP_NOTICE   33
+#define INTERACT_ALEXANDER     34
+#define INTERACT_BRAD          35
+#define INTERACT_CAMP_HEDGEHOG 36
+#define INTERACT_PASTE_DRUM    37
+#define INTERACT_TAPPED_TREE   38
+#define INTERACT_TENT          39
+#define INTERACT_CAMPFIRE      40
+#define INTERACT_RAVINE_BLOCK  41
 
 /* Fixed NPC world coordinates (top-left of sprite) */
 #define PILLOWHEAD_X         172
@@ -90,6 +100,18 @@
 #define TOWNIE2_Y            184
 #define TOWNIE3_X            192
 #define TOWNIE3_Y            112
+
+/* Bramblos Base Camp (MAP_BRAMBLOS_CAMP) NPCs */
+#define CAMP_PILLOWHEAD_X     52
+#define CAMP_PILLOWHEAD_Y    174
+#define CAMP_ALEXANDER_X      96
+#define CAMP_ALEXANDER_Y     104
+#define CAMP_BRAD_X          144
+#define CAMP_BRAD_Y          104
+#define CAMP_HH1_X           164
+#define CAMP_HH1_Y           140
+#define CAMP_HH2_X           184
+#define CAMP_HH2_Y           150
 
 /* Dynamic state setters for collision & interactables */
 void map_set_gate_state(uint8_t megaphone_heard, uint8_t fluffy_met,

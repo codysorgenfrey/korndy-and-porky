@@ -13,6 +13,8 @@
 #include "conv_fluffy.h"
 #include "conv_pasterick.h"
 #include "conv_porky_front.h"
+#include "conv_alexander.h"
+#include "conv_brad.h"
 #include "tiles.h"
 #include "map_burrowen.h"
 #include "sound.h"
@@ -162,6 +164,10 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
         set_bkg_data(NPC_TILE_BASE, 49, conv_pasterick_tiles);
     } else if (npc_id == CONV_NPC_PORKY) {
         set_bkg_data(NPC_TILE_BASE, 49, conv_porky_front_tiles);
+    } else if (npc_id == CONV_NPC_ALEXANDER) {
+        set_bkg_data(NPC_TILE_BASE, 49, conv_alexander_tiles);
+    } else if (npc_id == CONV_NPC_BRAD) {
+        set_bkg_data(NPC_TILE_BASE, 49, conv_brad_tiles);
     } else {
         set_bkg_data(NPC_TILE_BASE, 49, conv_pillowhead_tiles);
     }
@@ -182,8 +188,35 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
     }
 
     /* 6. Step through conversation pages */
+    {
+    uint8_t active_npc = npc_id;
     for (idx = 0; idx < count; idx++) {
+        uint8_t just_swapped_brad = 0;
         if (idx > 0) {
+            /* Mid-campfire swap: when Brad strums/speaks in Alexander's exchange, show Brad! */
+            if (active_npc == CONV_NPC_ALEXANDER) {
+                uint8_t is_brad = 0;
+                SWITCH_ROM(SCRIPTS_BANK);
+                if (pages[idx].speaker && pages[idx].speaker[0] == 'B') {
+                    is_brad = 1;
+                } else if (pages[idx].text && pages[idx].text[0] == '(' &&
+                           pages[idx].text[1] == 'B') {
+                    is_brad = 1;
+                }
+                SWITCH_ROM(1);
+                if (is_brad) {
+                    active_npc = CONV_NPC_BRAD;
+                    just_swapped_brad = 1;
+                    VBK_REG = VBK_BANK_1;
+                    SWITCH_ROM(2);
+                    set_bkg_data(NPC_TILE_BASE, 49, conv_brad_tiles);
+                    SWITCH_ROM(1);
+                    VBK_REG = VBK_BANK_0;
+                    conv_fill_palettes_banked(lead_char, CONV_NPC_BRAD, active_disguise, conv_pals);
+                    conv_draw_stage_banked(lead_char, CONV_NPC_BRAD, active_disguise);
+                    set_bkg_palette(0, 8, conv_pals);
+                }
+            }
             draw_conv_dialogue_box(&pages[idx]);
         }
         if (idx == rumble_page) {
@@ -196,7 +229,33 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
             vsync();
             move_bkg(0, 0);
         } else {
-            if (npc_id == CONV_NPC_PASTERICK && idx == 2) {
+            if (npc_id == CONV_NPC_ALEXANDER && idx == 0) {
+                /* Live Campfire PASTE(TM) Re-Application Gag:
+                 * Portrait flashes beige & wobbles as PASTE(TM) tries to smooth it,
+                 * then BOING! snaps right back to his unbroken-line face! */
+                static const palette_color_t paste_beige[4] = {
+                    RGB(31, 31, 29), RGB(26, 24, 20), RGB(20, 18, 14), RGB(9, 8, 6)
+                };
+                static const int8_t boing_y[6] = { -4, 3, -2, 1, -1, 0 };
+                sfx_bump();
+                set_bkg_palette(4, 1, paste_beige);
+                set_bkg_palette(5, 1, paste_beige);
+                set_bkg_palette(6, 1, paste_beige);
+                for (i = 0; i < 16; i++) {
+                    vsync();
+                    move_bkg((uint8_t)((i & 2) ? 2 : -2), (uint8_t)((i & 1) ? 1 : -1));
+                }
+                vsync();
+                set_bkg_palette(0, 8, conv_pals);
+                sfx_pop();
+                for (i = 0; i < 6; i++) {
+                    vsync();
+                    move_bkg(0, (uint8_t)boing_y[i]);
+                }
+            } else if (just_swapped_brad || (npc_id == CONV_NPC_BRAD && idx == 0)) {
+                /* Bland C-major acoustic guitar chord strum when Brad chimes in */
+                sfx_strum();
+            } else if (npc_id == CONV_NPC_PASTERICK && idx == 2) {
                 /* Cold corporate palette glitch flash (~6 frames) before snapping back */
                 static const palette_color_t corp_glitch[4] = {
                     RGB(26, 30, 31), RGB(14, 21, 26), RGB(5, 10, 16), RGB(1, 2, 5)
@@ -233,6 +292,7 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
             }
             prev_keys = keys;
         }
+    }
     }
 
     while (joypad() & (J_A | J_B)) {

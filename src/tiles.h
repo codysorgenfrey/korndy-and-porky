@@ -120,8 +120,25 @@
 #define TILE_BRIDGE_PLANK   151
 #define TILE_BRIDGE_RAIL_L  152
 #define TILE_BRIDGE_RAIL_R  153
-
-#define BG_TILE_COUNT       154
+#define TILE_PINE_TL        154
+#define TILE_PINE_TR        155
+#define TILE_PINE_BL        156
+#define TILE_PINE_BR        157
+#define TILE_TAPPED_TL      158
+#define TILE_TAPPED_TR      159
+#define TILE_TAPPED_BL      160
+#define TILE_TAPPED_BR      161
+#define TILE_SAP_HOSE       162
+#define TILE_PASTE_DRUM     163
+#define TILE_TENT_TL        164
+#define TILE_TENT_TR        165
+#define TILE_TENT_BL        166
+#define TILE_TENT_BR        167
+#define TILE_CAMPFIRE       168
+#define TILE_LOG_BENCH      169
+#define TILE_PASTE_JAR      170
+#define TILE_BRAMBLE        171
+#define BG_TILE_COUNT       172
 
 /* Sprite VRAM Bank 0 Layout (0..115 = 116 tiles) */
 #define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */
@@ -145,6 +162,8 @@
 #define SPR1_BOOTH_R        62   /*  1 tile: 8x8 Carried PASTE Booth Right */
 #define SPR1_TV_BASE        63   /*  4 tiles: 16x16 Opaque Carried Pink Pillow TV Sprite */
 #define SPR1_SNUGGLE_ARM    67   /*  1 tile: 8x8 Pillowhead's cozy 1-arm snuggle */
+#define SPR1_ALEXANDER_BASE 68   /* 12 tiles: 2 frames x 6 tiles (16x24) */
+#define SPR1_BRAD_BASE      80   /* 12 tiles: 2 frames x 6 tiles (16x24) */
 
 /* Portrait VRAM Layout (VRAM Bank 1: 0..79 = 5 x 16 tiles) */
 #define PORTRAIT_TILE_COUNT 80

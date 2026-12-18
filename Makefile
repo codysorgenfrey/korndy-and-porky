@@ -21,7 +21,8 @@ GEN_SRCS   = $(GEN_DIR)/bg_tileset.c \
              $(GEN_DIR)/portraits.c \
              $(GEN_DIR)/fluffy_spr.c \
              $(GEN_DIR)/market_npcs.c \
-             $(GEN_DIR)/disguises.c
+             $(GEN_DIR)/disguises.c \
+             $(GEN_DIR)/camp_npcs.c
 
 CONV_SRCS  = $(GEN_DIR)/conv_stage.c \
              $(GEN_DIR)/conv_korndy_back.c \
@@ -35,7 +36,9 @@ CONV_SRCS  = $(GEN_DIR)/conv_stage.c \
              $(GEN_DIR)/conv_tv.c \
              $(GEN_DIR)/conv_hedgehog.c \
              $(GEN_DIR)/conv_fluffy.c \
-             $(GEN_DIR)/conv_pasterick.c
+             $(GEN_DIR)/conv_pasterick.c \
+             $(GEN_DIR)/conv_alexander.c \
+             $(GEN_DIR)/conv_brad.c
 
 GEN_HDRS   = $(GEN_SRCS:.c=.h) $(CONV_SRCS:.c=.h)
 SRC_HDRS   = $(wildcard $(SRC_DIR)/*.h)
@@ -90,6 +93,9 @@ $(GEN_DIR)/market_npcs.c $(GEN_DIR)/market_npcs.h: assets/sprites/market_npcs.pn
 
 $(GEN_DIR)/disguises.c $(GEN_DIR)/disguises.h: assets/sprites/disguises.png | $(GEN_DIR)
 	$(PNG2ASSET) $< $(P2A_FLAGS) -b 1 -o $(GEN_DIR)/disguises.c
+
+$(GEN_DIR)/camp_npcs.c $(GEN_DIR)/camp_npcs.h: assets/sprites/camp_npcs.png | $(GEN_DIR)
+	$(PNG2ASSET) $< $(P2A_FLAGS) -b 1 -o $(GEN_DIR)/camp_npcs.c
 
 $(GEN_DIR)/conv_%.c $(GEN_DIR)/conv_%.h: assets/conv/conv_%.png | $(GEN_DIR)
 	$(PNG2ASSET) $< $(P2A_FLAGS) -b 2 -o $(GEN_DIR)/conv_$*.c

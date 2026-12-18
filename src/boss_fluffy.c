@@ -1233,6 +1233,7 @@ static const char *const dev_scene_labels[SCENE_PRESET_COUNT] = {
     "3.S3: MARKET",
     "4.S5: DEADLIFT",
     "5.S6: BRIDGE BOSS",
+    "6.M4: BRAMBLOS",
 };
 
 static uint8_t dev_scene_select_run_b6(void) {
@@ -1268,11 +1269,11 @@ static uint8_t dev_scene_select_run_b6(void) {
 
     put_bg_str(2, 2, "DEV SCENE SELECT", PAL_TITLE);
     for (i = 0; i < SCENE_PRESET_COUNT; i++) {
-        uint8_t row = (uint8_t)(5 + i * 2);
+        uint8_t row = (uint8_t)(4 + i * 2);
         put_bg_str(1, row, (i == sel) ? ">" : " ", PAL_TITLE);
         put_bg_str(2, row, dev_scene_labels[i], (i == sel) ? PAL_TITLE : PAL_UI);
     }
-    put_bg_str(2, 15, "A:GO    B:TITLE", PAL_UI);
+    put_bg_str(2, 16, "A:GO    B:TITLE", PAL_UI);
 
     SHOW_BKG;
     HIDE_SPRITES;

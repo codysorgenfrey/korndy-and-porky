@@ -22,5 +22,6 @@ void sfx_toss(void) BANKED;
 void sfx_chomp(void) BANKED;
 void sfx_flatline(void) BANKED;
 void sfx_victory(void) BANKED;
+void sfx_strum(void) BANKED;
 
 #endif

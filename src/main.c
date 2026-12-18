@@ -147,6 +147,7 @@ static void run_overworld(uint8_t scene_preset) {
     uint8_t fluffy_cleared = 0;
     uint8_t active_disguise = DISGUISE_NONE;
     uint8_t schedule_read = 0;
+    uint8_t camp_met_duo = 0;
     uint8_t walk_ticks = 0;
     uint8_t npc_ticks = 0;
     uint8_t keys, prev_keys = 0;
@@ -178,6 +179,13 @@ static void run_overworld(uint8_t scene_preset) {
         porky_joined = 1; stubbed_toe = 1; had_coffee = 1; megaphone_heard = 1;
         fluffy_met = 1; fluffy_cleared = 1; schedule_read = 1;
         cur_rift_state = RIFT_CLEARED;
+    } else if (scene_preset == SCENE_PRESET_M4_BRAMBLOS) {
+        start_map = MAP_BRAMBLOS_CAMP;
+        lead_x = 120; lead_y = 212; lead_dir = DIR_UP;
+        porky_joined = 1; stubbed_toe = 1; had_coffee = 1; megaphone_heard = 1;
+        fluffy_met = 1; fluffy_cleared = 1; schedule_read = 1;
+        cur_rift_state = RIFT_CLEARED;
+        cur_boss_done = 1;
     }
 #else
     (void)scene_preset;
@@ -399,17 +407,20 @@ static void run_overworld(uint8_t scene_preset) {
                 prev_keys = joypad();
                 continue;
             }
-            /* North Bramblos Archway -> Replay Act 1 Complete screen anytime */
+            /* North Bramblos Archway -> Enter Bramblos Base Camp (Milestone 4 Scene 1) */
             if (cur_boss_done && (keys & J_UP) && lead_y <= 12) {
-                act1_complete_screen_run();
-                map_load(MAP_BRIDGE);
-                lead_x = 120; lead_y = 32; lead_dir = DIR_DOWN;
-                init_trail(lead_x, lead_y);
-                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             active_disguise, &cam_x, &cam_y);
-                SHOW_BKG; SHOW_SPRITES;
-                screen_fade_in_black(bg_palettes, 8, spr_palettes, 8);
+                switch_map(MAP_BRAMBLOS_CAMP, 120, 220, DIR_UP, lead_char, npc_ticks,
+                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                prev_keys = joypad();
+                continue;
+            }
+        } else if (map_current() == MAP_BRAMBLOS_CAMP) {
+            /* South Camp Exit -> Return cleanly to Burrowen Bridge */
+            if ((keys & J_DOWN) && lead_y >= 228 && lead_x >= 104 && lead_x <= 144) {
+                switch_map(MAP_BRIDGE, 120, 18, DIR_DOWN, lead_char, npc_ticks,
+                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
                 prev_keys = joypad();
                 continue;
             }
@@ -625,7 +636,12 @@ static void run_overworld(uint8_t scene_preset) {
                 keys = joypad();
             } else if (target == INTERACT_PILLOWHEAD && lead_char == CHAR_KORNDY) {
                 uint8_t in_market = (map_current() == MAP_MARKET);
-                if (in_market && cur_rift_state >= RIFT_BLOCKED && !schedule_read) {
+                uint8_t in_camp   = (map_current() == MAP_BRAMBLOS_CAMP);
+                if (in_camp) {
+                    /* Milestone 4 Scene 1: Pillowhead's Bramblos Couch Rest / Heal & Save */
+                    conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
+                                  dlg_camp_pillowhead_korndy, 2, cam_x, cam_y);
+                } else if (in_market && cur_rift_state >= RIFT_BLOCKED && !schedule_read) {
                     /* Scene 5: Cleanly paced one beat at a time (no couch-snuggle mixed in) */
                     /* Beat 1: TV Confiscation ONLY */
                     conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
@@ -656,8 +672,8 @@ static void run_overworld(uint8_t scene_preset) {
 
                 /* Hop onto couch cushion beside Pillowhead for cozy rest/save */
                 couch_snuggle = 1;
-                lead_x = in_market ? 60 : 180;
-                lead_y = in_market ? 158 : 70;
+                lead_x = in_camp ? 60 : (in_market ? 60 : 180);
+                lead_y = in_camp ? 174 : (in_market ? 158 : 70);
                 lead_dir = DIR_DOWN;
                 render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                              npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
@@ -670,7 +686,9 @@ static void run_overworld(uint8_t scene_preset) {
                                  active_disguise, &cam_x, &cam_y);
                 }
 
-                if (!had_coffee && !in_market) {
+                if (in_camp) {
+                    dialogue_show_pages(&dlg_camp_pillowhead_korndy[2], 1);
+                } else if (!had_coffee && !in_market) {
                     dialogue_show_pages(dlg_couch_save_first, 1);
                 } else {
                     dialogue_show_pages(dlg_couch_save_repeat, 1);
@@ -678,14 +696,14 @@ static void run_overworld(uint8_t scene_preset) {
 
                 /* Hop back onto porch deck */
                 couch_snuggle = 0;
-                lead_x = in_market ? 56 : 176;
-                lead_y = in_market ? 172 : 84;
+                lead_x = in_camp ? 56 : (in_market ? 56 : 176);
+                lead_y = in_camp ? 188 : (in_market ? 172 : 84);
                 lead_dir = DIR_UP;
                 render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
                              npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
                              active_disguise, &cam_x, &cam_y);
 
-                if (!had_coffee && !in_market) {
+                if (!had_coffee && !in_market && !in_camp) {
                     had_coffee = 1;
                     megaphone_heard = 1;
                     map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
@@ -693,6 +711,21 @@ static void run_overworld(uint8_t scene_preset) {
                     sfx_megaphone();
                     fx_tremor_banked(14, cam_x, cam_y);
                     dialogue_show_pages(dlg_megaphone, 5);
+                }
+                keys = joypad();
+            } else if (target == INTERACT_ALEXANDER || target == INTERACT_BRAD) {
+                if (!camp_met_duo) {
+                    /* First campfire exchange: Alexander PASTE(TM) BOING! gag + Brad C-major strum */
+                    conv_view_run(lead_char, CONV_NPC_ALEXANDER, active_disguise, CONV_NO_RUMBLE,
+                                  dlg_camp_campfire, 7, cam_x, cam_y);
+                    camp_met_duo = 1;
+                } else if (target == INTERACT_ALEXANDER) {
+                    conv_view_run(lead_char, CONV_NPC_ALEXANDER, active_disguise, CONV_NO_RUMBLE,
+                                  dlg_alexander_repeat, 2, cam_x, cam_y);
+                } else {
+                    sfx_strum();
+                    conv_view_run(lead_char, CONV_NPC_BRAD, active_disguise, CONV_NO_RUMBLE,
+                                  dlg_brad_repeat, 2, cam_x, cam_y);
                 }
                 keys = joypad();
             } else if (target != INTERACT_NONE) {

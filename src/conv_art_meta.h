@@ -73,6 +73,18 @@ static const palette_color_t conv_pal_porky_front[12] = {
     RGB(31, 31, 29), RGB(31, 22, 20), RGB(24, 13, 13), RGB(4, 2, 2),
 };
 
+static const palette_color_t conv_pal_alexander[12] = {
+    RGB(31, 31, 29), RGB(27, 24, 19), RGB(13, 8, 5), RGB(4, 2, 2),
+    RGB(31, 31, 29), RGB(31, 23, 18), RGB(24, 13, 11), RGB(4, 2, 2),
+    RGB(31, 31, 29), RGB(18, 23, 30), RGB(10, 13, 19), RGB(3, 3, 5),
+};
+
+static const palette_color_t conv_pal_brad[12] = {
+    RGB(31, 31, 29), RGB(27, 17, 7), RGB(13, 7, 3), RGB(4, 2, 2),
+    RGB(31, 31, 29), RGB(31, 23, 18), RGB(24, 13, 11), RGB(4, 2, 2),
+    RGB(31, 31, 29), RGB(27, 24, 19), RGB(15, 14, 10), RGB(4, 3, 2),
+};
+
 static const uint8_t conv_attr_korndy[49] = {
     (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U),
     (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U), (BKGF_BANK1 | 2U),
@@ -190,6 +202,26 @@ static const uint8_t conv_attr_pasterick[49] = {
     (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U),
     (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U),
     (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U),
+    (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U),
+};
+
+static const uint8_t conv_attr_alexander[49] = {
+    (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U),
+    (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U),
+    (BKGF_BANK1 | 6U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 6U),
+    (BKGF_BANK1 | 6U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 6U),
+    (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U),
+    (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U),
+    (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U),
+};
+
+static const uint8_t conv_attr_brad[49] = {
+    (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U),
+    (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U),
+    (BKGF_BANK1 | 6U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 6U),
+    (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 5U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U),
+    (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U),
+    (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U), (BKGF_BANK1 | 4U),
     (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U), (BKGF_BANK1 | 6U),
 };
 
