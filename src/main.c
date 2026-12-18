@@ -723,7 +723,6 @@ static void run_overworld(uint8_t scene_preset) {
                     conv_view_run(lead_char, CONV_NPC_ALEXANDER, active_disguise, CONV_NO_RUMBLE,
                                   dlg_alexander_repeat, 2, cam_x, cam_y);
                 } else {
-                    sfx_strum();
                     conv_view_run(lead_char, CONV_NPC_BRAD, active_disguise, CONV_NO_RUMBLE,
                                   dlg_brad_repeat, 2, cam_x, cam_y);
                 }

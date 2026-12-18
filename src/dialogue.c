@@ -295,7 +295,7 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
             break;
         case INTERACT_CAMP_HEDGEHOG:
             conv_view_run(lead_char, CONV_NPC_HEDGEHOG, active_disguise, CONV_NO_RUMBLE,
-                          dlg_camp_hedgehogs, 5, cam_x, cam_y);
+                          dlg_camp_hedgehogs, 6, cam_x, cam_y);
             break;
         case INTERACT_RAVINE_BLOCK:
             run_dialogue(dlg_ravine_block, 2);

@@ -271,8 +271,10 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
                 vsync();
                 move_bkg(0, 0);
                 set_bkg_palette(0, 8, conv_pals);
+                sfx_talk();
+            } else {
+                sfx_talk();
             }
-            sfx_talk();
         }
         prev_keys = joypad();
         blink = 0;

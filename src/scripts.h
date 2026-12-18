@@ -92,7 +92,7 @@ extern const DialoguePage dlg_camp_empty_crate[1];
 extern const DialoguePage dlg_camp_campfire[7];
 extern const DialoguePage dlg_alexander_repeat[2];
 extern const DialoguePage dlg_brad_repeat[2];
-extern const DialoguePage dlg_camp_hedgehogs[5];
+extern const DialoguePage dlg_camp_hedgehogs[6];
 extern const DialoguePage dlg_camp_notice[1];
 extern const DialoguePage dlg_paste_drum[2];
 extern const DialoguePage dlg_tapped_tree[1];

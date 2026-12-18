@@ -389,7 +389,7 @@ const DialoguePage dlg_camp_campfire[7] = {
 
 const DialoguePage dlg_alexander_repeat[2] = {
     { "", PORTRAIT_NONE, "ALEXANDER DABS MORE PASTE(TM)... BOING!" },
-    { "ALEXANDER", PORTRAIT_NONE, "OUR QUOTA IS SMOOTH. MY FACE IS FINAL." },
+    { "ALEXANDER", PORTRAIT_NONE, "SMOOTHING MY FACE WAS OUT OF SCOPE FOR Q2." },
 };
 
 const DialoguePage dlg_brad_repeat[2] = {
@@ -397,8 +397,9 @@ const DialoguePage dlg_brad_repeat[2] = {
     { "BRAD", PORTRAIT_NONE, "NEXT SONG: QUARTERLY ALIGNMENT." },
 };
 
-const DialoguePage dlg_camp_hedgehogs[5] = {
-    { "", PORTRAIT_NONE, "PASTE(TM) SLIDES RIGHT OFF THEIR QUILLS!" },
+const DialoguePage dlg_camp_hedgehogs[6] = {
+    { "", PORTRAIT_NONE, "THEY PAW DABS OF PASTE(TM) ONTO THEIR QUILLS..." },
+    { "", PORTRAIT_NONE, "...IT SLIDES RIGHT OFF! TOTALLY UNAFFECTED." },
     { "KORNDY", PORTRAIT_KORNDY, "LOOKS LIKE THAT PASTE(TM) WON'T STICK TO 'EM -" },
     { "KORNDY", PORTRAIT_KORNDY, "GUESS THEY'RE JUST TOO SHARP!" },
     { "MR. PORKY", PORTRAIT_PORKY, "..." },
