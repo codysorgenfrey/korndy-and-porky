@@ -2194,6 +2194,182 @@ WORLD_TILES = [
         "00000000",
         "00000000",
     ],
+    # 198: TILE_PASTE_PUDDLE (BG Pal 5: slick leaking beige PASTE(TM) puddle)
+    [
+        "00011100",
+        "01122110",
+        "11200211",
+        "12001221",
+        "12222211",
+        "01122110",
+        "00111100",
+        "00000000",
+    ],
+    # 199: TILE_SWITCH_PASTE_TL (BG Pal 5: West Switch coated in slick PASTE TL)
+    [
+        "03333333",
+        "33111111",
+        "31333333",
+        "31300111",
+        "31301122",
+        "31311222",
+        "31312211",
+        "31312110",
+    ],
+    # 200: TILE_SWITCH_PASTE_TR (BG Pal 5: West Switch coated in slick PASTE TR)
+    [
+        "33333330",
+        "11111133",
+        "33333313",
+        "11001313",
+        "22101313",
+        "22111313",
+        "11221313",
+        "01121313",
+    ],
+    # 201: TILE_SWITCH_PASTE_BL (BG Pal 5: West Switch coated in slick PASTE BL)
+    [
+        "31311001",
+        "31312211",
+        "31333333",
+        "31133333",
+        "33111111",
+        "33333333",
+        "03333333",
+        "00000000",
+    ],
+    # 202: TILE_SWITCH_PASTE_BR (BG Pal 5: West Switch coated in slick PASTE BR)
+    [
+        "10011313",
+        "11221313",
+        "33333313",
+        "33333113",
+        "11111133",
+        "33333333",
+        "33333330",
+        "00000000",
+    ],
+    # 203: TILE_DEPOT_FLOOR (BG Pal 5: sterile corporate beige concrete floor)
+    [
+        "11111112",
+        "10000001",
+        "10000001",
+        "10001001",
+        "10000001",
+        "10000001",
+        "10000001",
+        "21111112",
+    ],
+    # 204: TILE_DEPOT_STRIPE (BG Pal 3: industrial loading dock caution stripe)
+    [
+        "33333333",
+        "11331133",
+        "13311331",
+        "33113311",
+        "31133113",
+        "11331133",
+        "13311331",
+        "33333333",
+    ],
+    # 205: TILE_DOCK_TOP (BG Pal 2: raised loading dock / stacked pallet surface)
+    [
+        "33333333",
+        "11111112",
+        "10000012",
+        "22222222",
+        "33333333",
+        "11111112",
+        "10000012",
+        "22222222",
+    ],
+    # 206: TILE_DOCK_EDGE (BG Pal 2: solid raised loading dock vertical drop-off)
+    [
+        "33333333",
+        "22222222",
+        "23322332",
+        "23322332",
+        "33333333",
+        "22222222",
+        "32233223",
+        "33333333",
+    ],
+    # 207: TILE_CHUTE_L (BG Pal 6: sap-drum loading chute left rail)
+    [
+        "33112222",
+        "33113333",
+        "33111111",
+        "33112222",
+        "33113333",
+        "33111111",
+        "33112222",
+        "33113333",
+    ],
+    # 208: TILE_CHUTE_M (BG Pal 6: sap-drum loading chute rollers center)
+    [
+        "22222222",
+        "33333333",
+        "11111111",
+        "22222222",
+        "33333333",
+        "11111111",
+        "22222222",
+        "33333333",
+    ],
+    # 209: TILE_CHUTE_R (BG Pal 6: sap-drum loading chute right rail)
+    [
+        "22221133",
+        "33331133",
+        "11111133",
+        "22221133",
+        "33331133",
+        "11111133",
+        "22221133",
+        "33331133",
+    ],
+    # 210: TILE_CLIPBOARD (BG Pal 0: Zone 2 Report clipboard manifest on stand)
+    [
+        "00333300",
+        "03222230",
+        "03000030",
+        "03033030",
+        "03000030",
+        "03033030",
+        "03222230",
+        "00333300",
+    ],
+    # 211: TILE_CART_L (BG Pal 6: PASTE(TM) Freight Cart left half)
+    [
+        "00000000",
+        "33333333",
+        "31111111",
+        "32222222",
+        "33333333",
+        "03300000",
+        "32130000",
+        "03300000",
+    ],
+    # 212: TILE_CART_R (BG Pal 6: PASTE(TM) Freight Cart right half)
+    [
+        "00000033",
+        "33333330",
+        "11111130",
+        "22222230",
+        "33333330",
+        "00003300",
+        "00031230",
+        "00003300",
+    ],
+    # 213: TILE_DEPOT_WALL (BG Pal 6: corrugated industrial steel depot wall)
+    [
+        "33333333",
+        "12121212",
+        "12121212",
+        "22222222",
+        "12121212",
+        "12121212",
+        "23232323",
+        "33333333",
+    ],
 ]
 
 # =============================================================================
@@ -3541,15 +3717,107 @@ POP_ZAP = [
 ]
 
 
+# =============================================================================
+# 10. MILESTONE 5 DEPOT SPRITES (VRAM Bank 1 slots 36..53 = 18 tiles)
+#     0..3  (36..39): 16x16 Heavy PASTE(TM) Crate
+#     4..7  (40..43): 16x16 Heavy PASTE(TM) Bulk Drum
+#     8..11 (44..47): 16x16 Sleek Beige PASTE(TM) Scooter
+#     12..17(48..53): 16x24 Atomic Mushroom Cloud (Ravine Crate Gag!)
+# =============================================================================
+DEPOT_CRATE_16 = [
+    ".33333333333333.",
+    "3111111111111123",
+    "3133333333333323",
+    "3132222222221323",
+    "3132332223321323",
+    "3132223332221323",
+    "3132231113221323",
+    "3132311111321323",
+    "3132311111321323",
+    "3132231113221323",
+    "3132223332221323",
+    "3132332223321323",
+    "3132222222221323",
+    "3133333333333323",
+    "3222222222222223",
+    ".33333333333333.",
+]
+
+DEPOT_DRUM_16 = [
+    "...3333333333...",
+    "..311111111223..",
+    ".31112222222223.",
+    ".33333333333333.",
+    ".31122222222223.",
+    ".31122111122223.",
+    ".33333333333333.",
+    ".31122222222223.",
+    ".31133133313323.",
+    ".31122222222223.",
+    ".33333333333333.",
+    ".31122222222223.",
+    ".31122222222223.",
+    "..333333333333..",
+    "................",
+    "................",
+]
+
+DEPOT_SCOOTER_16 = [
+    "...........333..",
+    "..........3113..",
+    "...........323..",
+    "..........3123..",
+    ".........31123..",
+    "..33333..31123..",
+    ".3222223.31123..",
+    ".3111113331123..",
+    "31111111111113..",
+    "312222222221113.",
+    "333333333333333.",
+    ".3213.....3213..",
+    "321123...321123.",
+    "321123...321123.",
+    ".3333.....3333..",
+    "................",
+]
+
+DEPOT_MUSHROOM_16x24 = [
+    "....33333333....",
+    "..331111111133..",
+    ".31111111111123.",
+    "3111111111111223",
+    "3111112221111223",
+    "3111222222212223",
+    "3222222222222223",
+    ".33333333333333.",
+    "...3222222223...",
+    "....32211223....",
+    ".....321123.....",
+    ".....321123.....",
+    "....32211223....",
+    "...3111111123...",
+    "....33333333....",
+    ".....321123.....",
+    ".....321123.....",
+    "....32111123....",
+    "....32111123....",
+    "...3221111223...",
+    "..322211112223..",
+    ".32222222222223.",
+    "3333333333333333",
+    "................",
+]
+
+
 def build_bg_tileset():
     tiles = []
     for ch in FONT_CHARS:
         tiles.append(FONT_GLYPHS[ch])
     tiles.extend(UI_TILES)
     tiles.extend(WORLD_TILES)
-    assert len(tiles) == 198, f"Expected 198 BG tiles, got {len(tiles)}"
+    assert len(tiles) == 214, f"Expected 214 BG tiles, got {len(tiles)}"
 
-    img = make_indexed_img(128, 104)
+    img = make_indexed_img(128, 112)
     for i, t in enumerate(tiles):
         blit_tile(img, i % 16, i // 16, t)
     out = os.path.join(ROOT, "assets", "tiles", "bg_tileset.png")
@@ -3682,6 +3950,25 @@ def build_pop_fx_sheet():
     print(f"Wrote {out} ({len(tiles)} tiles)")
 
 
+def build_depot_spr_sheet():
+    tiles = []
+    for p16 in [DEPOT_CRATE_16, DEPOT_DRUM_16, DEPOT_SCOOTER_16]:
+        tiles.append([row[0:8]  for row in p16[0:8]])
+        tiles.append([row[8:16] for row in p16[0:8]])
+        tiles.append([row[0:8]  for row in p16[8:16]])
+        tiles.append([row[8:16] for row in p16[8:16]])
+    for r in range(3):
+        tiles.append([row[0:8]  for row in DEPOT_MUSHROOM_16x24[r * 8:(r + 1) * 8]])
+        tiles.append([row[8:16] for row in DEPOT_MUSHROOM_16x24[r * 8:(r + 1) * 8]])
+    assert len(tiles) == 18, f"Expected 18 depot_spr tiles, got {len(tiles)}"
+    img = make_indexed_img(8, 8 * len(tiles))
+    for i, t in enumerate(tiles):
+        blit_tile(img, 0, i, t)
+    out = os.path.join(ROOT, "assets", "sprites", "depot_spr.png")
+    img.save(out)
+    print(f"Wrote {out} ({len(tiles)} tiles)")
+
+
 if __name__ == "__main__":
     build_bg_tileset()
     build_korndy_sheet()
@@ -3693,3 +3980,4 @@ if __name__ == "__main__":
     build_disguises_sheet()
     build_camp_npcs_sheet()
     build_pop_fx_sheet()
+    build_depot_spr_sheet()

@@ -23,7 +23,8 @@ GEN_SRCS   = $(GEN_DIR)/bg_tileset.c \
              $(GEN_DIR)/market_npcs.c \
              $(GEN_DIR)/disguises.c \
              $(GEN_DIR)/camp_npcs.c \
-             $(GEN_DIR)/pop_fx.c
+             $(GEN_DIR)/pop_fx.c \
+             $(GEN_DIR)/depot_spr.c
 
 CONV_SRCS  = $(GEN_DIR)/conv_stage.c \
              $(GEN_DIR)/conv_korndy_back.c \
@@ -58,6 +59,7 @@ OBJS       = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS_B0)) \
              $(BUILD_DIR)/boss_fluffy.o \
              $(BUILD_DIR)/scene_render.o \
              $(BUILD_DIR)/popping.o \
+             $(BUILD_DIR)/depot.o \
              $(patsubst $(GEN_DIR)/%.c,$(BUILD_DIR)/gen_%.o,$(GEN_SRCS)) \
              $(patsubst $(GEN_DIR)/%.c,$(BUILD_DIR)/gen_%.o,$(CONV_SRCS))
 
@@ -102,6 +104,9 @@ $(GEN_DIR)/camp_npcs.c $(GEN_DIR)/camp_npcs.h: assets/sprites/camp_npcs.png | $(
 $(GEN_DIR)/pop_fx.c $(GEN_DIR)/pop_fx.h: assets/sprites/pop_fx.png | $(GEN_DIR)
 	$(PNG2ASSET) $< $(P2A_FLAGS) -b 1 -o $(GEN_DIR)/pop_fx.c
 
+$(GEN_DIR)/depot_spr.c $(GEN_DIR)/depot_spr.h: assets/sprites/depot_spr.png | $(GEN_DIR)
+	$(PNG2ASSET) $< $(P2A_FLAGS) -b 1 -o $(GEN_DIR)/depot_spr.c
+
 $(GEN_DIR)/conv_%.c $(GEN_DIR)/conv_%.h: assets/conv/conv_%.png | $(GEN_DIR)
 	$(PNG2ASSET) $< $(P2A_FLAGS) -b 2 -o $(GEN_DIR)/conv_$*.c
 
@@ -132,6 +137,9 @@ $(BUILD_DIR)/scene_render.o: $(SRC_DIR)/scene_render.c $(SRC_HDRS) $(GEN_HDRS) |
 
 $(BUILD_DIR)/popping.o: $(SRC_DIR)/popping.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -Wf-bo8 -c -o $@ $<
+
+$(BUILD_DIR)/depot.o: $(SRC_DIR)/depot.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
+	$(LCC) $(CFLAGS) -Wf-bo9 -c -o $@ $<
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c $(SRC_HDRS) $(GEN_HDRS) | $(BUILD_DIR)
 	$(LCC) $(CFLAGS) -c -o $@ $<

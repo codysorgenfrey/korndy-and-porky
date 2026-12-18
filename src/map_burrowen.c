@@ -1,5 +1,6 @@
 #include "map_burrowen.h"
 #include "tiles.h"
+#include "depot.h"
 #include <gb/gb.h>
 #include <gb/cgb.h>
 
@@ -40,50 +41,19 @@ uint8_t map_is_ravine_bridge_dropped(void) {
 
 void map_drop_ravine_bridge(void) {
     uint8_t x, y;
-    uint8_t tile_row[4];
-    uint8_t attr_row[4];
-    uint8_t sw_tiles[2];
-    uint8_t sw_attrs[2];
-
     st_ravine_bridge = 1;
     if (active_map != MAP_BRAMBLOS_RAVINE) return;
 
-    /* Depress 16x16 (2x2) chunky floor switch at (19..20, 8..9) */
-    sw_tiles[0] = TILE_SWITCH_DN;
-    sw_tiles[1] = TILE_SWITCH_DN_TR;
-    sw_attrs[0] = PAL_WOOD;
-    sw_attrs[1] = PAL_WOOD;
-    burrowen_map[(uint16_t)(RAVINE_SWITCH_TY - 1) * MAP_W + RAVINE_SWITCH_TX]     = TILE_SWITCH_DN;
-    burrowen_map[(uint16_t)(RAVINE_SWITCH_TY - 1) * MAP_W + RAVINE_SWITCH_TX + 1] = TILE_SWITCH_DN_TR;
-    VBK_REG = VBK_TILES;
-    set_bkg_tiles(RAVINE_SWITCH_TX, (uint8_t)(RAVINE_SWITCH_TY - 1), 2, 1, sw_tiles);
-    VBK_REG = VBK_ATTRIBUTES;
-    set_bkg_tiles(RAVINE_SWITCH_TX, (uint8_t)(RAVINE_SWITCH_TY - 1), 2, 1, sw_attrs);
+    map_set_tile_live(RAVINE_SWITCH_TX,     (uint8_t)(RAVINE_SWITCH_TY - 1), TILE_SWITCH_DN,    PAL_WOOD);
+    map_set_tile_live(RAVINE_SWITCH_TX + 1, (uint8_t)(RAVINE_SWITCH_TY - 1), TILE_SWITCH_DN_TR, PAL_WOOD);
+    map_set_tile_live(RAVINE_SWITCH_TX,     RAVINE_SWITCH_TY,                TILE_SWITCH_DN_BL, PAL_WOOD);
+    map_set_tile_live(RAVINE_SWITCH_TX + 1, RAVINE_SWITCH_TY,                TILE_SWITCH_DN_BR, PAL_WOOD);
 
-    sw_tiles[0] = TILE_SWITCH_DN_BL;
-    sw_tiles[1] = TILE_SWITCH_DN_BR;
-    burrowen_map[(uint16_t)RAVINE_SWITCH_TY * MAP_W + RAVINE_SWITCH_TX]     = TILE_SWITCH_DN_BL;
-    burrowen_map[(uint16_t)RAVINE_SWITCH_TY * MAP_W + RAVINE_SWITCH_TX + 1] = TILE_SWITCH_DN_BR;
-    VBK_REG = VBK_TILES;
-    set_bkg_tiles(RAVINE_SWITCH_TX, RAVINE_SWITCH_TY, 2, 1, sw_tiles);
-    VBK_REG = VBK_ATTRIBUTES;
-    set_bkg_tiles(RAVINE_SWITCH_TX, RAVINE_SWITCH_TY, 2, 1, sw_attrs);
-
-    /* Drop log bridge across the 2-logical-tile ravine (x=14..17, y=12..15) */
-    for (x = 0; x < 4; x++) {
-        tile_row[x] = TILE_LOG_BRIDGE;
-        attr_row[x] = PAL_WOOD;
-    }
     for (y = RAVINE_BRIDGE_Y_TOP; y <= RAVINE_BRIDGE_Y_BOT; y++) {
         for (x = 14; x <= 17; x++) {
-            burrowen_map[(uint16_t)y * MAP_W + x] = TILE_LOG_BRIDGE;
+            map_set_tile_live(x, y, TILE_LOG_BRIDGE, PAL_WOOD);
         }
-        VBK_REG = VBK_TILES;
-        set_bkg_tiles(14, y, 4, 1, tile_row);
-        VBK_REG = VBK_ATTRIBUTES;
-        set_bkg_tiles(14, y, 4, 1, attr_row);
     }
-    VBK_REG = VBK_TILES;
 }
 
 uint8_t map_disguises_unlocked(void) {
@@ -107,12 +77,26 @@ static void map_upload_vram(void) {
 
 void map_load(uint8_t map_id) {
     active_map = map_id;
-    map_build_banked(map_id, st_rift_state, st_ravine_bridge, burrowen_map);
+    if (map_id >= MAP_BRAMBLOS_YARD) {
+        depot_build_map_b9(map_id, burrowen_map);
+    } else {
+        map_build_banked(map_id, st_rift_state, st_ravine_bridge, burrowen_map);
+    }
     map_upload_vram();
 }
 
 uint8_t map_current(void) {
     return active_map;
+}
+
+void map_set_tile_live(uint8_t tx, uint8_t ty, uint8_t tile, uint8_t attr) {
+    if (tx >= MAP_W || ty >= MAP_H) return;
+    burrowen_map[(uint16_t)ty * MAP_W + tx] = tile;
+    VBK_REG = VBK_TILES;
+    set_bkg_tiles(tx, ty, 1, 1, &tile);
+    VBK_REG = VBK_ATTRIBUTES;
+    set_bkg_tiles(tx, ty, 1, 1, &attr);
+    VBK_REG = VBK_TILES;
 }
 
 uint8_t map_is_solid_tile(uint8_t tx, uint8_t ty) {
@@ -126,13 +110,19 @@ uint8_t map_is_solid_tile(uint8_t tx, uint8_t ty) {
         t == TILE_PINE_FLOOR || t == TILE_FERN ||
         t == TILE_MOSS_DIRT || t == TILE_CAMP_HEARTH ||
         t == TILE_SWITCH_UP || t == TILE_SWITCH_DN ||
-        t == TILE_LOG_BRIDGE) {
+        t == TILE_LOG_BRIDGE ||
+        (t >= TILE_SWITCH_UP_TR && t <= TILE_DOCK_TOP)) {
         return 0;
     }
     return 1;
 }
 
 uint8_t map_is_solid_px(int16_t px, int16_t py) {
+    if (active_map >= MAP_BRAMBLOS_YARD) {
+        if (px < 0 || py < 0 || px >= (MAP_W * 8) || py >= (MAP_H * 8)) return 1;
+        if (map_is_solid_tile((uint8_t)(px >> 3), (uint8_t)(py >> 3))) return 1;
+        return depot_is_solid_px_b9(active_map, px, py);
+    }
     return map_is_solid_px_banked(burrowen_map, active_map,
                                   st_megaphone, st_fluffy_clear,
                                   st_rift_state,
@@ -141,6 +131,9 @@ uint8_t map_is_solid_px(int16_t px, int16_t py) {
 }
 
 uint8_t map_check_interact(int16_t px, int16_t py) {
+    if (active_map >= MAP_BRAMBLOS_YARD) {
+        return depot_check_interact_b9(burrowen_map, active_map, px, py);
+    }
     return map_check_interact_banked(burrowen_map, active_map,
                                      st_megaphone, st_fluffy_met,
                                      st_fluffy_clear, st_disguise,

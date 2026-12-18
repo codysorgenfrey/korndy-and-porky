@@ -10,6 +10,7 @@
 #include "disguises.h"
 #include "camp_npcs.h"
 #include "pop_fx.h"
+#include "depot_spr.h"
 
 const palette_color_t bg_palettes[8 * 4] = {
     /* 0: UI / Dialogue Box & Crisp High-Contrast Font */
@@ -51,7 +52,7 @@ const palette_color_t bg_palettes_bramblos[8 * 4] = {
 };
 
 const palette_color_t *tiles_bg_palettes_for_map(uint8_t map_id) {
-    if (map_id == MAP_BRAMBLOS_CAMP || map_id == MAP_BRAMBLOS_RAVINE) {
+    if (map_id >= MAP_BRAMBLOS_CAMP) {
         return bg_palettes_bramblos;
     }
     return bg_palettes;
@@ -91,6 +92,7 @@ void tiles_load_vram_data(void) {
     VBK_REG = VBK_BANK_1;
     set_sprite_data(SPR1_FLUFFY_BASE,    18, fluffy_spr_tiles);
     set_sprite_data(SPR1_PASTERICK_BASE, 18, market_npcs_tiles);
+    set_sprite_data(SPR1_DEPOT_CRATE,    18, depot_spr_tiles);
     set_sprite_data(SPR1_DISG_TAXI,      14, disguises_tiles);
     set_sprite_data(SPR1_ALEXANDER_BASE, 24, camp_npcs_tiles);
     set_sprite_data(SPR1_POP_BASE,       25, pop_fx_tiles);

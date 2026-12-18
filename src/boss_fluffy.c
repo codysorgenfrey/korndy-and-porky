@@ -1234,6 +1234,7 @@ static const char *const dev_scene_labels[SCENE_PRESET_COUNT] = {
     "5.S6: BRIDGE BOSS",
     "6.M4: BRAMBLOS",
     "7.M4: RAVINE POP",
+    "8.M5: BULK DEPOT",
 };
 
 static uint8_t dev_scene_select_run_b6(void) {

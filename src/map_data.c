@@ -86,7 +86,8 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_SWITCH_DN || t == TILE_LOG_BRIDGE || t == TILE_RAVINE_POST ||
         (t >= TILE_SWITCH_DN_TR && t <= TILE_SWITCH_DN_BR) ||
         (t >= TILE_BRIDGE_PLANK && t <= TILE_BRIDGE_RAIL_R) ||
-        (t >= TILE_STALL_CTR_L && t <= TILE_STALL_CTR_R)) {
+        (t >= TILE_STALL_CTR_L && t <= TILE_STALL_CTR_R) ||
+        t == TILE_DOCK_TOP || t == TILE_DOCK_EDGE) {
         return PAL_WOOD;
     }
     if ((t >= TILE_ROOF_L && t <= TILE_WALL_R) ||
@@ -95,12 +96,15 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_SWITCH_UP ||
         (t >= TILE_SWITCH_UP_TR && t <= TILE_SWITCH_UP_BR) ||
         (t >= TILE_TENT_TL && t <= TILE_CAMPFIRE) ||
-        (t >= TILE_STALL_AWN_L && t <= TILE_STALL_AWN_R)) {
+        (t >= TILE_STALL_AWN_L && t <= TILE_STALL_AWN_R) ||
+        t == TILE_DEPOT_STRIPE) {
         return PAL_HOUSE;
     }
     if (t == TILE_WINDOW || (t >= TILE_WATER && t <= TILE_LILYPAD) ||
         t == TILE_CAMP_ROCK || t == TILE_CAMP_HEARTH ||
-        (t >= TILE_RAVINE_TOP && t <= TILE_RAVINE_BOT)) {
+        (t >= TILE_RAVINE_TOP && t <= TILE_RAVINE_BOT) ||
+        (t >= TILE_CHUTE_L && t <= TILE_CHUTE_R) ||
+        (t >= TILE_CART_L && t <= TILE_DEPOT_WALL)) {
         return PAL_WATER;
     }
     if ((t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) ||
@@ -113,7 +117,8 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_PASTE_MAILBOX ||
         (t >= TILE_TAPPED_TL && t <= TILE_PASTE_DRUM) ||
         (t >= TILE_PASTE_DRUM_TR && t <= TILE_PASTE_DRUM_BR) ||
-        (t >= TILE_SAP_HOSE_WAVE && t <= TILE_SAP_HOSE_DR)) {
+        (t >= TILE_SAP_HOSE_WAVE && t <= TILE_SAP_HOSE_DR) ||
+        (t >= TILE_PASTE_PUDDLE && t <= TILE_SWITCH_PASTE_BR)) {
         return PAL_TV;
     }
     if (t == TILE_RUG || t == TILE_POSTER_L || t == TILE_POSTER_R || t == TILE_BLACK) {
@@ -766,11 +771,10 @@ static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
     set_t(buf, 9, 7, TILE_PASTE_JAR);
     set_t(buf, 22, 8,  TILE_STUMP);
 
-    /* 7. North Bulk Depot Trail Exit Stub (Milestone 5) */
+    /* 7. North Bulk Depot Trail Exit -> MAP_BRAMBLOS_YARD (Milestone 5) */
     set_t(buf, 13, 4, TILE_ARCH_L);
     set_t(buf, 18, 4, TILE_ARCH_R);
-    fill_r(buf, 14, 3, 4, 1, TILE_BRAMBLE);
-    fill_r(buf, 14, 1, 4, 2, TILE_BRAMBLE);
+    fill_r(buf, 14, 0, 4, 4, TILE_MOSS_DIRT);
     set_t(buf, 12, 5, TILE_SIGN);
 
     /* 8. South Archway back to Bramblos Base Camp */

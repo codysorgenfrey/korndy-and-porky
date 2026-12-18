@@ -229,52 +229,7 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
             vsync();
             move_bkg(0, 0);
         } else {
-            if (npc_id == CONV_NPC_ALEXANDER && idx == 0) {
-                /* Live Campfire PASTE(TM) Re-Application Gag:
-                 * Portrait flashes beige & wobbles as PASTE(TM) tries to smooth it,
-                 * then BOING! snaps right back to his unbroken-line face! */
-                static const palette_color_t paste_beige[4] = {
-                    RGB(31, 31, 29), RGB(26, 24, 20), RGB(20, 18, 14), RGB(9, 8, 6)
-                };
-                static const int8_t boing_y[6] = { -4, 3, -2, 1, -1, 0 };
-                sfx_bump();
-                set_bkg_palette(4, 1, paste_beige);
-                set_bkg_palette(5, 1, paste_beige);
-                set_bkg_palette(6, 1, paste_beige);
-                for (i = 0; i < 16; i++) {
-                    vsync();
-                    move_bkg((uint8_t)((i & 2) ? 2 : -2), (uint8_t)((i & 1) ? 1 : -1));
-                }
-                vsync();
-                set_bkg_palette(0, 8, conv_pals);
-                sfx_pop();
-                for (i = 0; i < 6; i++) {
-                    vsync();
-                    move_bkg(0, (uint8_t)boing_y[i]);
-                }
-            } else if (just_swapped_brad || (npc_id == CONV_NPC_BRAD && idx == 0)) {
-                /* Bland C-major acoustic guitar chord strum when Brad chimes in */
-                sfx_strum();
-            } else if (npc_id == CONV_NPC_PASTERICK && idx == 2) {
-                /* Cold corporate palette glitch flash (~6 frames) before snapping back */
-                static const palette_color_t corp_glitch[4] = {
-                    RGB(26, 30, 31), RGB(14, 21, 26), RGB(5, 10, 16), RGB(1, 2, 5)
-                };
-                set_bkg_palette(1, 1, corp_glitch);
-                set_bkg_palette(4, 1, corp_glitch);
-                set_bkg_palette(5, 1, corp_glitch);
-                set_bkg_palette(6, 1, corp_glitch);
-                for (i = 0; i < 6; i++) {
-                    vsync();
-                    move_bkg((uint8_t)((i & 1) ? 2 : -2), 0);
-                }
-                vsync();
-                move_bkg(0, 0);
-                set_bkg_palette(0, 8, conv_pals);
-                sfx_talk();
-            } else {
-                sfx_talk();
-            }
+            conv_page_fx_banked(npc_id, idx, just_swapped_brad, conv_pals);
         }
         prev_keys = joypad();
         blink = 0;

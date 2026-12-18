@@ -3,6 +3,7 @@
 #include "map_burrowen.h"
 #include "conv_view.h"
 #include "boss_fluffy.h"
+#include "depot.h"
 
 #define ACTOR_KORNDY     0
 #define ACTOR_PORKY      1
@@ -15,6 +16,38 @@
 #define ACTOR_TOWNIE3    8
 #define ACTOR_ALEXANDER  9
 #define ACTOR_BRAD       10
+
+static uint8_t draw_16x16_b1(uint8_t oam, uint8_t base_tile, uint8_t pal,
+                             int16_t sx, int16_t sy) {
+    uint8_t r, c;
+    uint8_t prop = (uint8_t)(OAM_BANK1 | pal);
+    if (sx < -16 || sx >= 168 || sy < -16 || sy >= 152) return oam;
+    for (r = 0; r < 2; r++) {
+        for (c = 0; c < 2; c++) {
+            set_sprite_tile(oam, (uint8_t)(base_tile + r * 2 + c));
+            set_sprite_prop(oam, prop);
+            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16 + r * 8));
+            oam++;
+        }
+    }
+    return oam;
+}
+
+static uint8_t draw_16x24_b1(uint8_t oam, uint8_t base_tile, uint8_t pal,
+                             int16_t sx, int16_t sy) {
+    uint8_t r, c;
+    uint8_t prop = (uint8_t)(OAM_BANK1 | pal);
+    if (sx < -16 || sx >= 168 || sy < -24 || sy >= 152) return oam;
+    for (r = 0; r < 3; r++) {
+        for (c = 0; c < 2; c++) {
+            set_sprite_tile(oam, (uint8_t)(base_tile + r * 2 + c));
+            set_sprite_prop(oam, prop);
+            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16 + r * 8));
+            oam++;
+        }
+    }
+    return oam;
+}
 
 static uint8_t draw_camp_human_b7(uint8_t oam, uint8_t base_tile,
                                   uint8_t body_pal, int16_t sx, int16_t sy,
@@ -125,41 +158,61 @@ static uint8_t draw_korndy_pop_fx(uint8_t oam, uint8_t k_start, int16_t sx, int1
     return oam;
 }
 
-void render_scene_banked(SceneRenderState *s) BANKED {
-    int16_t cam_x, cam_y;
-    uint8_t count = 0, i, oam;
-    ActorDraw actors[8];
-
-    if (s->map_id == MAP_BUNGALOW) {
-        cam_x = 0;
-        cam_y = (int16_t)s->bungalow_cam_y;
-    } else {
-        cam_x = s->lead_x - 72;
-        cam_y = s->lead_y - 64;
-        if (cam_x < 0) cam_x = 0;
-        if (cam_x > 96) cam_x = 96;
-        if (cam_y < 0) cam_y = 0;
-        if (cam_y > 112) cam_y = 112;
+static uint8_t draw_depot_props_b7(uint8_t oam, const SceneRenderState *s,
+                                   int16_t cam_x, int16_t cam_y) {
+    if (s->map_id == MAP_BRAMBLOS_YARD) {
+        if (depot_state.crate_state == PROP_GROUND) {
+            oam = draw_16x16_b1(oam, SPR1_DEPOT_CRATE, OPAL_HEDGEHOG,
+                                depot_state.crate_x - cam_x,
+                                (depot_state.crate_y - depot_state.crate_z) - cam_y);
+        } else if (depot_state.crate_state == PROP_CARRIED && s->lead_char == CHAR_PORKY) {
+            oam = draw_16x16_b1(oam, SPR1_DEPOT_CRATE, OPAL_HEDGEHOG,
+                                (s->lead_x + 4) - cam_x,
+                                (s->lead_y - 14 + (s->lead_frame ? 1 : 0)) - cam_y);
+        }
+        if (depot_state.drum_state == PROP_GROUND || depot_state.drum_state == PROP_TOSSED) {
+            oam = draw_16x16_b1(oam, SPR1_DEPOT_DRUM, OPAL_KORNDY_SHOES,
+                                depot_state.drum_x - cam_x,
+                                (depot_state.drum_y - depot_state.drum_z) - cam_y);
+        } else if (depot_state.drum_state == PROP_CARRIED && s->lead_char == CHAR_PORKY) {
+            oam = draw_16x16_b1(oam, SPR1_DEPOT_DRUM, OPAL_KORNDY_SHOES,
+                                (s->lead_x + 4) - cam_x,
+                                (s->lead_y - 14 + (s->lead_frame ? 1 : 0)) - cam_y);
+        }
+        if (depot_state.nuke_active) {
+            oam = draw_16x24_b1(oam, SPR1_DEPOT_MUSHROOM, OPAL_EXTRA,
+                                depot_state.nuke_x - cam_x,
+                                depot_state.nuke_y - cam_y);
+        }
+    } else if (s->map_id == MAP_BRAMBLOS_DEPOT) {
+        oam = draw_16x16_b1(oam, SPR1_DEPOT_DRUM, OPAL_KORNDY_SHOES,
+                            depot_state.chute_drum_x - cam_x, 44 - cam_y);
+        if (s->npc_ticks & 0x08) {
+            oam = draw_ground_prop(oam, (s->npc_ticks & 0x10) ? SPR1_POP_ZAP : SPR1_POP_SPARK,
+                                   OPAL_KORNDY_SHOES, 196 - cam_x, 48 - cam_y,
+                                   (uint8_t)((s->npc_ticks >> 2) & 1));
+        }
+        if (depot_state.tv_on_cart) {
+            oam = draw_16x16_b1(oam, SPR1_TV_BASE, OPAL_PORKY_SKIN,
+                                DEPOT_TV_X - cam_x, DEPOT_TV_Y - cam_y);
+        }
+        if (depot_state.scooter_vis) {
+            oam = draw_16x16_b1(oam, SPR1_DEPOT_SCOOTER, OPAL_KORNDY_SHOES,
+                                depot_state.scooter_x - cam_x,
+                                depot_state.scooter_y - cam_y);
+        }
+        if (depot_state.tv_on_scooter) {
+            oam = draw_16x16_b1(oam, SPR1_TV_BASE, OPAL_PORKY_SKIN,
+                                (depot_state.scooter_x - 10) - cam_x,
+                                (depot_state.scooter_y - 4) - cam_y);
+        }
     }
+    return oam;
+}
 
-    actors[count].kind   = (s->lead_char == CHAR_KORNDY) ? ACTOR_KORNDY : ACTOR_PORKY;
-    actors[count].sx     = s->lead_x - cam_x;
-    actors[count].sy     = (s->lead_y - s->lead_z) - cam_y;
-    actors[count].foot_y = s->lead_y + 15;
-    actors[count].dir    = s->lead_dir;
-    actors[count].frame  = s->lead_frame;
-    count++;
-
-    if (s->porky_joined) {
-        actors[count].kind   = (s->lead_char == CHAR_KORNDY) ? ACTOR_PORKY : ACTOR_KORNDY;
-        actors[count].sx     = s->fol_x - cam_x;
-        actors[count].sy     = s->fol_y - cam_y;
-        actors[count].foot_y = s->fol_y + 15;
-        actors[count].dir    = s->fol_dir;
-        actors[count].frame  = s->moved ? s->fol_frame : 0;
-        count++;
-    }
-
+static uint8_t populate_map_actors_b7(ActorDraw *actors, uint8_t count,
+                                      const SceneRenderState *s,
+                                      int16_t cam_x, int16_t cam_y) {
     if (s->map_id == MAP_BUNGALOW) {
         actors[count].kind   = ACTOR_HEDGEHOG;
         actors[count].sx     = HEDGEHOG_INT_X - cam_x;
@@ -221,7 +274,6 @@ void render_scene_banked(SceneRenderState *s) BANKED {
             actors[count].dir    = DIR_DOWN;
             actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
         } else {
-            /* Dead upside-down Fluffy left sprawled on the side of the bridge */
             actors[count].sx     = 132 - cam_x;
             actors[count].sy     = 92 - cam_y;
             actors[count].foot_y = 92 + 23;
@@ -277,6 +329,41 @@ void render_scene_banked(SceneRenderState *s) BANKED {
         actors[count].dir    = DIR_DOWN;
         actors[count].frame  = (s->ravine_hh_z > 0 || (s->npc_ticks & 0x20)) ? 1 : 0;
         count++;
+    } else if (s->map_id == MAP_BRAMBLOS_YARD) {
+        actors[count].kind   = ACTOR_HEDGEHOG;
+        actors[count].sx     = depot_state.hh_x - cam_x;
+        actors[count].sy     = (depot_state.hh_y - depot_state.hh_z) - cam_y;
+        actors[count].foot_y = depot_state.hh_y + 14;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (depot_state.hh_z > 0 || (s->npc_ticks & 0x20)) ? 1 : 0;
+        count++;
+    } else if (s->map_id == MAP_BRAMBLOS_DEPOT) {
+        if (depot_state.pasterick_vis) {
+            actors[count].kind   = ACTOR_PASTERICK;
+            actors[count].sx     = depot_state.pasterick_x - cam_x;
+            actors[count].sy     = depot_state.pasterick_y - cam_y;
+            actors[count].foot_y = depot_state.pasterick_y + 23;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
+            count++;
+        }
+        if (depot_state.boss_duo_out) {
+            actors[count].kind   = ACTOR_ALEXANDER;
+            actors[count].sx     = DEPOT_ALEX_X - cam_x;
+            actors[count].sy     = DEPOT_ALEX_Y - cam_y;
+            actors[count].foot_y = DEPOT_ALEX_Y + 23;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
+            count++;
+
+            actors[count].kind   = ACTOR_BRAD;
+            actors[count].sx     = DEPOT_BRAD_X - cam_x;
+            actors[count].sy     = DEPOT_BRAD_Y - cam_y;
+            actors[count].foot_y = DEPOT_BRAD_Y + 23;
+            actors[count].dir    = DIR_DOWN;
+            actors[count].frame  = (s->npc_ticks & 0x40) ? 1 : 0;
+            count++;
+        }
     } else {
         actors[count].kind   = ACTOR_PILLOWHEAD;
         actors[count].sx     = PILLOWHEAD_X - cam_x;
@@ -306,6 +393,45 @@ void render_scene_banked(SceneRenderState *s) BANKED {
             count++;
         }
     }
+    return count;
+}
+
+void render_scene_banked(SceneRenderState *s) BANKED {
+    int16_t cam_x, cam_y;
+    uint8_t count = 0, i, oam;
+    ActorDraw actors[8];
+
+    if (s->map_id == MAP_BUNGALOW) {
+        cam_x = 0;
+        cam_y = (int16_t)s->bungalow_cam_y;
+    } else {
+        cam_x = s->lead_x - 72;
+        cam_y = s->lead_y - 64;
+        if (cam_x < 0) cam_x = 0;
+        if (cam_x > 96) cam_x = 96;
+        if (cam_y < 0) cam_y = 0;
+        if (cam_y > 112) cam_y = 112;
+    }
+
+    actors[count].kind   = (s->lead_char == CHAR_KORNDY) ? ACTOR_KORNDY : ACTOR_PORKY;
+    actors[count].sx     = s->lead_x - cam_x;
+    actors[count].sy     = (s->lead_y - s->lead_z) - cam_y;
+    actors[count].foot_y = s->lead_y + 15;
+    actors[count].dir    = s->lead_dir;
+    actors[count].frame  = s->lead_frame;
+    count++;
+
+    if (s->porky_joined) {
+        actors[count].kind   = (s->lead_char == CHAR_KORNDY) ? ACTOR_PORKY : ACTOR_KORNDY;
+        actors[count].sx     = s->fol_x - cam_x;
+        actors[count].sy     = (s->fol_y - ((s->map_id == MAP_BRAMBLOS_YARD) ? depot_state.fol_z : 0)) - cam_y;
+        actors[count].foot_y = s->fol_y + 15;
+        actors[count].dir    = s->fol_dir;
+        actors[count].frame  = s->moved ? s->fol_frame : 0;
+        count++;
+    }
+
+    count = populate_map_actors_b7(actors, count, s, cam_x, cam_y);
 
     sort_actors_by_foot_y_desc(actors, count);
 
@@ -395,6 +521,10 @@ void render_scene_banked(SceneRenderState *s) BANKED {
 
     if (s->map_id == MAP_MARKET && s->cur_rift_state == RIFT_CLEARED && s->carrying_booth == 0) {
         oam = draw_carried_booth(oam, s->booth_x - cam_x, s->booth_y - cam_y);
+    }
+
+    if (s->map_id >= MAP_BRAMBLOS_YARD) {
+        oam = draw_depot_props_b7(oam, s, cam_x, cam_y);
     }
 
     hide_sprites_from(oam);

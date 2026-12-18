@@ -469,10 +469,120 @@ const DialoguePage dlg_ravine_hh[2] = {
 };
 
 const DialoguePage dlg_depot_gate[2] = {
-    { "DEPOT TRAIL", PORTRAIT_NONE, "PASTE(TM) BULK DEPOT AHEAD - MILESTONE 5!" },
-    { "KORNDY", PORTRAIT_KORNDY, "WE CROSSED THE RAVINE! ONWARD TO THE DEPOT!" },
+    { "DEPOT TRAIL", PORTRAIT_NONE, "NORTH: RAVINE PUZZLE YARD -> BULK DEPOT." },
+    { "KORNDY", PORTRAIT_KORNDY, "HEAD NORTH! LET'S FIND PILLOWHEAD'S TV!" },
 };
 
 const DialoguePage dlg_ravine_bridge_drop[1] = {
     { "", PORTRAIT_NONE, "CLUNK! A LOG BRIDGE DROPPED ACROSS THE RAVINE!" },
+};
+
+/* =========================================================================
+ * MILESTONE 5, SCENE 3: TWO-WING RAVINE PUZZLE YARD
+ * ========================================================================= */
+
+const DialoguePage dlg_yard_sign[2] = {
+    { "DEPOT SAFETY", PORTRAIT_NONE, "BOTH WING SWITCHES OPEN THE DEPOT BRIDGE!" },
+    { "DEPOT SAFETY", PORTRAIT_NONE, "WEST: SLICK PASTE SPILL! EAST: HEAVY DRUM." },
+};
+
+const DialoguePage dlg_yard_heavy_korndy[2] = {
+    { "KORNDY", PORTRAIT_KORNDY, "TOO HEAVY FOR A CORN COB!" },
+    { "", PORTRAIT_NONE, "PRESS SELECT FOR MR. PORKY & A TO DEADLIFT!" },
+};
+
+const DialoguePage dlg_yard_crate_blocking[1] = {
+    { "KORNDY", PORTRAIT_KORNDY, "THAT CRATE IS IN THE WAY! DEADLIFT IT WITH A!" },
+};
+
+const DialoguePage dlg_yard_porky_slip[2] = {
+    { "", PORTRAIT_NONE, "WHOOOP! MR. PORKY SLIPPED RIGHT BACK OVER!" },
+    { "KORNDY", PORTRAIT_KORNDY, "TOO SLICK! WE NEED SOMETHING PASTE-IMMUNE!" },
+};
+
+const DialoguePage dlg_yard_nuke_gag[2] = {
+    { "", PORTRAIT_NONE, "...KA-BOOOOM!! A MUSHROOM CLOUD RISES!" },
+    { "KORNDY", PORTRAIT_KORNDY, "WHAT IN THE FARMER'S NAME WAS IN THAT CRATE?!" },
+};
+
+const DialoguePage dlg_yard_hh_landed[2] = {
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "*BLINK* ... *BLINK*" },
+    { "KORNDY", PORTRAIT_KORNDY, "STUCK RIGHT ON THE PASTE! WEST LOCK ENGAGED!" },
+};
+
+const DialoguePage dlg_yard_east_first[2] = {
+    { "", PORTRAIT_NONE, "CLANK! EAST LOCK SET! RETURN PLANK DROPPED!" },
+    { "KORNDY", PORTRAIT_KORNDY, "NOW LET'S WEIGH DOWN THAT SLICK WEST SWITCH!" },
+};
+
+const DialoguePage dlg_yard_both_locks[1] = {
+    { "", PORTRAIT_NONE, "CLUNK! BOTH LOCKS SET! DEPOT BRIDGE DROPPED!" },
+};
+
+const DialoguePage dlg_yard_wswitch_slick[1] = {
+    { "WEST SWITCH", PORTRAIT_NONE, "COATED IN SLICK LEAKING PASTE(TM)!" },
+};
+
+const DialoguePage dlg_yard_eswitch_drum[1] = {
+    { "EAST SWITCH", PORTRAIT_NONE, "A HEAVY PASTE(TM) DRUM SITS ON THIS SWITCH." },
+};
+
+const DialoguePage dlg_yard_hh_hint[2] = {
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "SNORT... *BLINK*" },
+    { "KORNDY", PORTRAIT_KORNDY, "PASTE-IMMUNE! CLEAR THE CRATE & POP (B) HIM!" },
+};
+
+/* =========================================================================
+ * MILESTONE 5, SCENE 4: BRAMBLOS BULK DEPOT, RIFT & PASTERICK CAMEO
+ * ========================================================================= */
+
+const DialoguePage dlg_depot_clipboard[3] = {
+    { "ZONE 2 REPORT", PORTRAIT_NONE, "ZONE 2 REPORT: A & B: FACES UNFIXABLE..." },
+    { "ZONE 2 REPORT", PORTRAIT_NONE, "(ONE LINE). BRAINS COMPLIANT." },
+    { "ZONE 2 REPORT", PORTRAIT_NONE, "HEDGEHOGS: IMMUNE TO PASTE(TM). DO NOT ENGAGE." },
+};
+
+const DialoguePage dlg_depot_rift[2] = {
+    { "BASELINE RIFT", PORTRAIT_NONE, "A FLICKERING GRAY-BEIGE RIFT HUMS OPENLY!" },
+    { "KORNDY", PORTRAIT_KORNDY, "THEY'RE DUMPING BRAMBLOS TREE SAP STRAIGHT IN!" },
+};
+
+const DialoguePage dlg_depot_chute[1] = {
+    { "LOADING CHUTE", PORTRAIT_NONE, "SAP DRUMS ROLL STRAIGHT INTO THE RIFT..." },
+};
+
+const DialoguePage dlg_depot_tv_intro[2] = {
+    { "PINK PILLOW", PORTRAIT_TV, "KORNDY! THEY'RE TRYING TO DOWNGRADE ME TO..." },
+    { "PINK PILLOW", PORTRAIT_TV, "STANDARD DEF! THIS CART HAS AWFUL SUSPENSION!" },
+};
+
+const DialoguePage dlg_depot_pasterick_slip[3] = {
+    { "PASTERICK", PORTRAIT_NONE, "BATCH NO. 04?! HOW'D YOU GET OUT OF- UH, HEY!" },
+    { "PASTERICK", PORTRAIT_NONE, "RESTRICTED AREA! YOU CAN'T BE IN HERE!" },
+    { "KORNDY", PORTRAIT_KORNDY, "FARMER'S NAME! HAND OVER PILLOWHEAD'S GIRL!" },
+};
+
+const DialoguePage dlg_depot_scooter_tv[1] = {
+    { "PINK PILLOW", PORTRAIT_TV, "HEY WATCH YOUR HANDS YOU IDIOT!" },
+};
+
+const DialoguePage dlg_depot_scooter_exit[4] = {
+    { "PASTERICK", PORTRAIT_NONE, "GOTTA RUN! SPONSORING A FISHING CONTEST..." },
+    { "PASTERICK", PORTRAIT_NONE, "AT URCHMERE WATERFRONT! ALEXANDER, BRAD -" },
+    { "PASTERICK", PORTRAIT_NONE, "PLEASE HANDLE THEIR ONBOARDING!" },
+    { "PASTERICK", PORTRAIT_NONE, "PASTE MAKES LIFE BETTER! *" },
+};
+
+const DialoguePage dlg_depot_boss_cliff[3] = {
+    { "ALEXANDER", PORTRAIT_NONE, "LET'S TAKE THIS OFFLINE - PERMANENTLY." },
+    { "BRAD", PORTRAIT_NONE, "HOLD MUSIC STARTS NOW. STAY ON THE LINE." },
+    { "", PORTRAIT_NONE, "MILESTONE 5 CLEAR! BOSS FIGHT IN MILESTONE 6!" },
+};
+
+const DialoguePage dlg_depot_alex_idle[1] = {
+    { "ALEXANDER", PORTRAIT_NONE, "DUO BOSS COMING IN MILESTONE 6. STAY TUNED." },
+};
+
+const DialoguePage dlg_depot_brad_idle[1] = {
+    { "BRAD", PORTRAIT_NONE, "ONBOARDING SCHEDULED FOR MILESTONE 6." },
 };

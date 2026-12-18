@@ -10,6 +10,7 @@
 #include "boss_fluffy.h"
 #include "scene_render.h"
 #include "popping.h"
+#include "depot.h"
 
 #define TRAIL_LEN  20
 
@@ -40,6 +41,14 @@ static uint8_t can_move_to(int16_t nx, int16_t ny) {
     if (map_is_solid_px(nx + 3,  ny + 14)) return 0;
     if (map_is_solid_px(nx + 12, ny + 14)) return 0;
     return 1;
+}
+
+static void get_follower_pos(int16_t *fx, int16_t *fy, uint8_t *fdir) {
+    uint8_t fol_idx = (uint8_t)(trail_head + 1);
+    if (fol_idx >= TRAIL_LEN) fol_idx = 0;
+    *fx   = pop_state.solo_porky ? pop_state.korndy_wait_x   : trail[fol_idx].x;
+    *fy   = pop_state.solo_porky ? pop_state.korndy_wait_y   : trail[fol_idx].y;
+    *fdir = pop_state.solo_porky ? pop_state.korndy_wait_dir : trail[fol_idx].dir;
 }
 
 static void init_trail(int16_t start_x, int16_t start_y) {
@@ -188,6 +197,7 @@ static void run_overworld(uint8_t scene_preset) {
     cur_rift_state = RIFT_NONE;
     cur_boss_done  = 0;
     pop_init_b8(&pop_state);
+    depot_init_b9();
 
 #if DEV_BUILD
     if (scene_preset == SCENE_PRESET_S2_BURROWEN) {
@@ -227,6 +237,16 @@ static void run_overworld(uint8_t scene_preset) {
         cur_rift_state = RIFT_CLEARED;
         cur_boss_done = 1;
         camp_met_duo = 1;
+    } else if (scene_preset == SCENE_PRESET_M5_DEPOT) {
+        start_map = MAP_BRAMBLOS_YARD;
+        lead_x = 120; lead_y = 212; lead_dir = DIR_UP;
+        porky_joined = 1; stubbed_toe = 1; had_coffee = 1; megaphone_heard = 1;
+        fluffy_met = 1; fluffy_cleared = 1; schedule_read = 1;
+        cur_rift_state = RIFT_CLEARED;
+        cur_boss_done = 1;
+        camp_met_duo = 1;
+        pop_state.unlocked = 1;
+        pop_state.cutscene_done = 1;
     }
 #else
     (void)scene_preset;
@@ -270,9 +290,11 @@ static void run_overworld(uint8_t scene_preset) {
 
         keys = joypad();
 
-        /* 1. Duo Swap on SELECT (gated behind porky_joined; disabled while carrying booth or solo across ravine) */
+        /* 1. Duo Swap on SELECT (gated behind porky_joined; disabled while carrying booth/prop or solo across ravine) */
         if ((keys & J_SELECT) && !(prev_keys & J_SELECT)) {
-            if (carrying_booth || pop_state.solo_porky) {
+            if (carrying_booth || pop_state.solo_porky ||
+                depot_state.crate_state == PROP_CARRIED ||
+                depot_state.drum_state == PROP_CARRIED) {
                 sfx_bump();
             } else if (porky_joined) {
                 lead_char = (lead_char == CHAR_KORNDY) ? CHAR_PORKY : CHAR_KORNDY;
@@ -284,13 +306,22 @@ static void run_overworld(uint8_t scene_preset) {
 
         /* 1b. On-Demand Popping on B button (reusable core mechanic!) */
         if ((keys & J_B) && !(prev_keys & J_B) && !carrying_booth && porky_joined && pop_state.unlocked) {
-            uint8_t fol_idx = (uint8_t)(trail_head + 1);
             int16_t fx, fy;
             uint8_t fdir, pop_res;
-            if (fol_idx >= TRAIL_LEN) fol_idx = 0;
-            fx = pop_state.solo_porky ? pop_state.korndy_wait_x : trail[fol_idx].x;
-            fy = pop_state.solo_porky ? pop_state.korndy_wait_y : trail[fol_idx].y;
-            fdir = pop_state.solo_porky ? pop_state.korndy_wait_dir : trail[fol_idx].dir;
+            get_follower_pos(&fx, &fy, &fdir);
+
+            if (map_current() >= MAP_BRAMBLOS_YARD) {
+                uint8_t wf = (walk_ticks >> 3) & 1;
+                depot_handle_b_pop_b9(map_current(), &lead_char,
+                                      &lead_x, &lead_y, lead_dir,
+                                      &fx, &fy, &fdir, active_disguise,
+                                      &npc_ticks, &wf, &pop_state);
+                if (!pop_state.solo_porky) {
+                    init_trail_from(lead_x, lead_y, fx, fy, lead_dir);
+                }
+                prev_keys = joypad();
+                continue;
+            }
 
             pop_res = pop_trigger_b_b8(&pop_state, &g_rs,
                                        &lead_x, &lead_y, &lead_dir, &lead_char,
@@ -556,6 +587,43 @@ static void run_overworld(uint8_t scene_preset) {
                     sfx_heal();
                 }
             }
+            /* North Ravine Exit -> Scene 3: Ravine Puzzle Yard (Milestone 5!) */
+            if (!pop_state.solo_porky && (keys & J_UP) && lead_y <= 10 &&
+                lead_x >= 104 && lead_x <= 144) {
+                switch_map(MAP_BRAMBLOS_YARD, 120, 220, DIR_UP, lead_char, npc_ticks,
+                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                prev_keys = joypad();
+                continue;
+            }
+        } else if (map_current() == MAP_BRAMBLOS_YARD) {
+            /* South Yard Exit -> Return to North Trail Ravine */
+            if (!pop_state.solo_porky && (keys & J_DOWN) && lead_y >= 228 &&
+                lead_x >= 104 && lead_x <= 144) {
+                switch_map(MAP_BRAMBLOS_RAVINE, 120, 18, DIR_DOWN, lead_char, npc_ticks,
+                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                prev_keys = joypad();
+                continue;
+            }
+            /* North Yard Exit -> Scene 4: Bramblos Bulk Depot (once Main Depot Log Bridge dropped!) */
+            if (!pop_state.solo_porky && depot_state.main_bridge_dropped &&
+                (keys & J_UP) && lead_y <= 10 && lead_x >= 104 && lead_x <= 144) {
+                switch_map(MAP_BRAMBLOS_DEPOT, 120, 220, DIR_UP, lead_char, npc_ticks,
+                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                prev_keys = joypad();
+                continue;
+            }
+        } else if (map_current() == MAP_BRAMBLOS_DEPOT) {
+            /* South Depot Exit -> Return to Ravine Puzzle Yard */
+            if ((keys & J_DOWN) && lead_y >= 228 && lead_x >= 104 && lead_x <= 144) {
+                switch_map(MAP_BRAMBLOS_YARD, 120, 18, DIR_DOWN, lead_char, npc_ticks,
+                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                prev_keys = joypad();
+                continue;
+            }
         }
 
         /* 4. Interact with A button */
@@ -565,6 +633,19 @@ static void run_overworld(uint8_t scene_preset) {
             int16_t far_x  = lead_x + 8;
             int16_t far_y  = lead_y + 10;
             uint8_t target;
+
+            if (map_current() >= MAP_BRAMBLOS_YARD) {
+                int16_t fx, fy;
+                uint8_t fdir, wf = lead_frame;
+                get_follower_pos(&fx, &fy, &fdir);
+                if (depot_handle_a_b9(map_current(), &lead_char,
+                                      &lead_x, &lead_y, lead_dir,
+                                      &fx, &fy, &fdir, active_disguise,
+                                      &npc_ticks, &wf, &pop_state)) {
+                    prev_keys = joypad();
+                    continue;
+                }
+            }
 
             if (carrying_booth) {
                 int16_t end_x = lead_x - 4;
@@ -859,6 +940,15 @@ static void run_overworld(uint8_t scene_preset) {
                                   dlg_brad_repeat, 2, cam_x, cam_y);
                 }
                 keys = joypad();
+            } else if (target >= INTERACT_YARD_SIGN) {
+                int16_t fx, fy;
+                uint8_t fdir, wf = lead_frame;
+                get_follower_pos(&fx, &fy, &fdir);
+                depot_handle_interact_b9(target, &lead_char,
+                                         &lead_x, &lead_y, &lead_dir,
+                                         &fx, &fy, &fdir, active_disguise,
+                                         &npc_ticks, &wf, &pop_state);
+                keys = joypad();
             } else if (target != INTERACT_NONE) {
                 dialogue_show_interaction(target, lead_char, megaphone_heard,
                                           active_disguise, cam_x, cam_y);
@@ -869,6 +959,20 @@ static void run_overworld(uint8_t scene_preset) {
         prev_keys = keys;
         npc_ticks++;
         pop_tick_b8(&pop_state);
+
+        if (map_current() >= MAP_BRAMBLOS_YARD) {
+            int16_t fx, fy;
+            uint8_t fdir, wf = lead_frame;
+            uint8_t was_solo = pop_state.solo_porky;
+            get_follower_pos(&fx, &fy, &fdir);
+            depot_tick_b9(map_current(), &lead_char,
+                          &lead_x, &lead_y, &lead_dir,
+                          &fx, &fy, &fdir, active_disguise,
+                          &npc_ticks, &wf, &pop_state);
+            if (was_solo && !pop_state.solo_porky) {
+                init_trail_from(lead_x, lead_y, fx, fy, lead_dir);
+            }
+        }
 
         /* 5. Y-Sorted Render & Hardware Update */
         render_scene(lead_x, lead_y, lead_dir, lead_char, lead_frame, moved,

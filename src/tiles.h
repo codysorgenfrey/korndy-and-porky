@@ -164,7 +164,23 @@
 #define TILE_SWITCH_DN_TR   195
 #define TILE_SWITCH_DN_BL   196
 #define TILE_SWITCH_DN_BR   197
-#define BG_TILE_COUNT       198
+#define TILE_PASTE_PUDDLE   198
+#define TILE_SWITCH_PASTE_TL 199
+#define TILE_SWITCH_PASTE_TR 200
+#define TILE_SWITCH_PASTE_BL 201
+#define TILE_SWITCH_PASTE_BR 202
+#define TILE_DEPOT_FLOOR    203
+#define TILE_DEPOT_STRIPE   204
+#define TILE_DOCK_TOP       205
+#define TILE_DOCK_EDGE      206
+#define TILE_CHUTE_L        207
+#define TILE_CHUTE_M        208
+#define TILE_CHUTE_R        209
+#define TILE_CLIPBOARD      210
+#define TILE_CART_L         211
+#define TILE_CART_R         212
+#define TILE_DEPOT_WALL     213
+#define BG_TILE_COUNT       214
 
 /* Sprite VRAM Bank 0 Layout (0..115 = 116 tiles) */
 #define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */
@@ -177,6 +193,10 @@
 /* Sprite VRAM Bank 1 Layout (0..58 = 59 tiles, selected via OAMF_BANK1 / 0x08) */
 #define SPR1_FLUFFY_BASE     0   /* 18 tiles: 2 frames x 9 tiles (24x24) */
 #define SPR1_PASTERICK_BASE 18   /* 18 tiles: 2 frames x 9 tiles (24x24) */
+#define SPR1_DEPOT_CRATE    36   /*  4 tiles: 16x16 Heavy PASTE(TM) Crate */
+#define SPR1_DEPOT_DRUM     40   /*  4 tiles: 16x16 Heavy PASTE(TM) Bulk Drum */
+#define SPR1_DEPOT_SCOOTER  44   /*  4 tiles: 16x16 Sleek Beige PASTE(TM) Scooter */
+#define SPR1_DEPOT_MUSHROOM 48   /*  6 tiles: 16x24 Atomic Mushroom Cloud */
 #define SPR1_DISG_TAXI      54   /*  1 tile: 8x8 Checkered TAXI roof sign */
 #define SPR1_DISG_DUCK_F    55   /*  1 tile: 8x8 Orange Duck Beak (front) */
 #define SPR1_DISG_DUCK_S    56   /*  1 tile: 8x8 Orange Duck Beak (side) */

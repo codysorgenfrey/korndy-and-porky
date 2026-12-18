@@ -14,6 +14,8 @@
 #define MAP_BRIDGE          3
 #define MAP_BRAMBLOS_CAMP   4
 #define MAP_BRAMBLOS_RAVINE 5
+#define MAP_BRAMBLOS_YARD   6
+#define MAP_BRAMBLOS_DEPOT  7
 
 /* Milestone 3 Rift / Bridge progression states */
 #define RIFT_NONE    0  /* Pre-Scene 4: normal PASTE demo booth */
@@ -68,6 +70,18 @@
 #define INTERACT_RAVINE_SWITCH 43
 #define INTERACT_RAVINE_HH     44
 #define INTERACT_DEPOT_GATE    45
+#define INTERACT_YARD_SIGN     46
+#define INTERACT_YARD_CRATE    47
+#define INTERACT_YARD_DRUM     48
+#define INTERACT_YARD_HH       49
+#define INTERACT_YARD_WSWITCH  50
+#define INTERACT_YARD_ESWITCH  51
+#define INTERACT_DEPOT_CLIP    52
+#define INTERACT_DEPOT_RIFT    53
+#define INTERACT_DEPOT_TV      54
+#define INTERACT_DEPOT_ALEX    55
+#define INTERACT_DEPOT_BRAD    56
+#define INTERACT_DEPOT_CHUTE   57
 
 /* Fixed NPC world coordinates (top-left of sprite) */
 #define PILLOWHEAD_X         172
@@ -152,6 +166,7 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
 
 void map_load(uint8_t map_id);
 uint8_t map_current(void);
+void map_set_tile_live(uint8_t tx, uint8_t ty, uint8_t tile, uint8_t attr);
 uint8_t map_is_solid_tile(uint8_t tx, uint8_t ty);
 uint8_t map_is_solid_px(int16_t px, int16_t py);
 uint8_t map_check_interact(int16_t px, int16_t py);

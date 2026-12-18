@@ -111,4 +111,29 @@ extern const DialoguePage dlg_ravine_hh[2];
 extern const DialoguePage dlg_depot_gate[2];
 extern const DialoguePage dlg_ravine_bridge_drop[1];
 
+/* Milestone 5, Scene 3: Two-Wing Ravine Puzzle Yard */
+extern const DialoguePage dlg_yard_sign[2];
+extern const DialoguePage dlg_yard_heavy_korndy[2];
+extern const DialoguePage dlg_yard_crate_blocking[1];
+extern const DialoguePage dlg_yard_porky_slip[2];
+extern const DialoguePage dlg_yard_nuke_gag[2];
+extern const DialoguePage dlg_yard_hh_landed[2];
+extern const DialoguePage dlg_yard_east_first[2];
+extern const DialoguePage dlg_yard_both_locks[1];
+extern const DialoguePage dlg_yard_wswitch_slick[1];
+extern const DialoguePage dlg_yard_eswitch_drum[1];
+extern const DialoguePage dlg_yard_hh_hint[2];
+
+/* Milestone 5, Scene 4: Bramblos Bulk Depot, Rift & Pasterick Cameo */
+extern const DialoguePage dlg_depot_clipboard[3];
+extern const DialoguePage dlg_depot_rift[2];
+extern const DialoguePage dlg_depot_chute[1];
+extern const DialoguePage dlg_depot_tv_intro[2];
+extern const DialoguePage dlg_depot_pasterick_slip[3];
+extern const DialoguePage dlg_depot_scooter_tv[1];
+extern const DialoguePage dlg_depot_scooter_exit[4];
+extern const DialoguePage dlg_depot_boss_cliff[3];
+extern const DialoguePage dlg_depot_alex_idle[1];
+extern const DialoguePage dlg_depot_brad_idle[1];
+
 #endif

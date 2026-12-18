@@ -29,6 +29,8 @@ void conv_draw_stage_banked(uint8_t lead_char, uint8_t npc_id,
 void conv_fill_palettes_banked(uint8_t lead_char, uint8_t npc_id,
                                uint8_t active_disguise,
                                palette_color_t *conv_pals) BANKED;
+void conv_page_fx_banked(uint8_t npc_id, uint8_t idx, uint8_t just_swapped_brad,
+                         const palette_color_t *conv_pals) BANKED;
 
 /*
  * Run a full-screen 160x144 Pokemon Crystal-style zoomed-in perspective
