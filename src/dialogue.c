@@ -176,8 +176,13 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
         /* Character conversations -> Zoomed-in Pokemon Crystal perspective view */
         case INTERACT_PILLOWHEAD:
             if (lead_char == CHAR_PORKY) {
-                conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
-                              dlg_pillowhead_porky, 3, cam_x, cam_y);
+                if (map_current() == MAP_BRAMBLOS_CAMP) {
+                    conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
+                                  dlg_camp_pillowhead_porky, 3, cam_x, cam_y);
+                } else {
+                    conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
+                                  dlg_pillowhead_porky, 3, cam_x, cam_y);
+                }
             }
             break;
         case INTERACT_TV:
@@ -258,7 +263,11 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
             run_dialogue(dlg_bed, 1);
             break;
         case INTERACT_EMPTY_CRATE:
-            run_dialogue(dlg_empty_crate, 1);
+            if (map_current() == MAP_BRAMBLOS_CAMP) {
+                run_dialogue(dlg_camp_empty_crate, 1);
+            } else {
+                run_dialogue(dlg_empty_crate, 1);
+            }
             break;
         case INTERACT_RIFT_PATCH:
             run_dialogue(dlg_rift_patch, 1);
@@ -268,6 +277,28 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
             break;
         case INTERACT_BRAMBLOS_SIGN:
             run_dialogue(dlg_bramblos_sign, 1);
+            break;
+        case INTERACT_CAMP_NOTICE:
+            run_dialogue(dlg_camp_notice, 1);
+            break;
+        case INTERACT_PASTE_DRUM:
+            run_dialogue(dlg_paste_drum, 2);
+            break;
+        case INTERACT_TAPPED_TREE:
+            run_dialogue(dlg_tapped_tree, 1);
+            break;
+        case INTERACT_TENT:
+            run_dialogue(dlg_camp_tent, 1);
+            break;
+        case INTERACT_CAMPFIRE:
+            run_dialogue(dlg_camp_fire, 1);
+            break;
+        case INTERACT_CAMP_HEDGEHOG:
+            conv_view_run(lead_char, CONV_NPC_HEDGEHOG, active_disguise, CONV_NO_RUMBLE,
+                          dlg_camp_hedgehogs, 6, cam_x, cam_y);
+            break;
+        case INTERACT_RAVINE_BLOCK:
+            run_dialogue(dlg_ravine_block, 2);
             break;
         default:
             break;

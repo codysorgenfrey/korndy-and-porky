@@ -27,6 +27,27 @@ static void place_tree_b3(uint8_t *buf, uint8_t x, uint8_t y) {
     set_t(buf, x + 1, y + 1, TILE_TREE_BR);
 }
 
+static void place_pine_b3(uint8_t *buf, uint8_t x, uint8_t y) {
+    set_t(buf, x,     y,     TILE_PINE_TL);
+    set_t(buf, x + 1, y,     TILE_PINE_TR);
+    set_t(buf, x,     y + 1, TILE_PINE_BL);
+    set_t(buf, x + 1, y + 1, TILE_PINE_BR);
+}
+
+static void place_tapped_pine_b3(uint8_t *buf, uint8_t x, uint8_t y) {
+    set_t(buf, x,     y,     TILE_TAPPED_TL);
+    set_t(buf, x + 1, y,     TILE_TAPPED_TR);
+    set_t(buf, x,     y + 1, TILE_TAPPED_BL);
+    set_t(buf, x + 1, y + 1, TILE_TAPPED_BR);
+}
+
+static void place_tent_b3(uint8_t *buf, uint8_t x, uint8_t y) {
+    set_t(buf, x,     y,     TILE_TENT_TL);
+    set_t(buf, x + 1, y,     TILE_TENT_TR);
+    set_t(buf, x,     y + 1, TILE_TENT_BL);
+    set_t(buf, x + 1, y + 1, TILE_TENT_BR);
+}
+
 static void place_stall_b3(uint8_t *buf, uint8_t x, uint8_t y) {
     set_t(buf, x,     y,     TILE_STALL_AWN_L);
     set_t(buf, x + 1, y,     TILE_STALL_AWN_M);
@@ -39,6 +60,10 @@ static void place_stall_b3(uint8_t *buf, uint8_t x, uint8_t y) {
 static uint8_t tile_palette_b3(uint8_t t) {
     if (t >= TILE_GRASS && t <= TILE_FLOWERS) return PAL_GRASS;
     if (t >= TILE_TREE_TL && t <= TILE_HEDGE) return PAL_GRASS;
+    if ((t >= TILE_PINE_TL && t <= TILE_PINE_BR) ||
+        t == TILE_BRAMBLE || t == TILE_PINE_FLOOR || t == TILE_FERN) {
+        return PAL_GRASS;
+    }
     if ((t >= TILE_PATH && t <= TILE_COBBLE) ||
         t == TILE_FENCE_H || t == TILE_FENCE_POST ||
         t == TILE_DOOR_TOP || t == TILE_DOOR_BOT ||
@@ -48,6 +73,9 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_TABLE_L || t == TILE_TABLE_R ||
         t == TILE_PASTE_CRATE ||
         t == TILE_EMPTY_CRATE ||
+        t == TILE_LOG_BENCH ||
+        t == TILE_PASTE_JAR ||
+        t == TILE_STUMP || t == TILE_MOSS_DIRT ||
         (t >= TILE_BRIDGE_PLANK && t <= TILE_BRIDGE_RAIL_R) ||
         (t >= TILE_STALL_CTR_L && t <= TILE_STALL_CTR_R)) {
         return PAL_WOOD;
@@ -55,10 +83,12 @@ static uint8_t tile_palette_b3(uint8_t t) {
     if ((t >= TILE_ROOF_L && t <= TILE_WALL_R) ||
         t == TILE_MAILBOX || t == TILE_CHIMNEY ||
         t == TILE_INT_WALL || t == TILE_COUNTER || t == TILE_DOORMAT ||
+        (t >= TILE_TENT_TL && t <= TILE_CAMPFIRE) ||
         (t >= TILE_STALL_AWN_L && t <= TILE_STALL_AWN_R)) {
         return PAL_HOUSE;
     }
-    if (t == TILE_WINDOW || (t >= TILE_WATER && t <= TILE_LILYPAD)) {
+    if (t == TILE_WINDOW || (t >= TILE_WATER && t <= TILE_LILYPAD) ||
+        t == TILE_CAMP_ROCK || t == TILE_CAMP_HEARTH) {
         return PAL_WATER;
     }
     if ((t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) ||
@@ -68,7 +98,9 @@ static uint8_t tile_palette_b3(uint8_t t) {
     if (t == TILE_CORN_PHOTO) return PAL_GRASS;
     if ((t >= TILE_TV_TL && t <= TILE_TV_BR) ||
         t == TILE_MICROWAVE || t == TILE_SCORCH_WALL ||
-        t == TILE_PASTE_MAILBOX) {
+        t == TILE_PASTE_MAILBOX ||
+        (t >= TILE_TAPPED_TL && t <= TILE_PASTE_DRUM) ||
+        (t >= TILE_SAP_HOSE_WAVE && t <= TILE_SAP_HOSE_DR)) {
         return PAL_TV;
     }
     if (t == TILE_RUG || t == TILE_POSTER_L || t == TILE_POSTER_R || t == TILE_BLACK) {
@@ -485,6 +517,154 @@ static void build_bridge_b3(uint8_t *buf) {
     set_t(buf, 19, 4,  TILE_FLOWERS);
 }
 
+static void build_bramblos_camp_b3(uint8_t *buf) {
+    uint8_t x, y;
+
+    /* 1. Deep PNW pine-needle forest floor with lush ferns (distinct from Burrowen!) */
+    for (y = 0; y < MAP_H; y++) {
+        for (x = 0; x < MAP_W; x++) {
+            uint8_t h = (uint8_t)((x * 5 + y * 9) & 15);
+            if (h == 2 || h == 11) {
+                set_t(buf, x, y, TILE_FERN);
+            } else {
+                set_t(buf, x, y, TILE_PINE_FLOOR);
+            }
+        }
+    }
+
+    /* 2. Dense 3-tier evergreen pine forest perimeter (open south & north trails) */
+    for (x = 0; x < MAP_W; x += 2) {
+        if (x < 12 || x >= 20) {
+            place_pine_b3(buf, x, 0);
+            place_pine_b3(buf, x, 2);
+            place_pine_b3(buf, x, 28);
+            place_pine_b3(buf, x, 30);
+        }
+    }
+    for (y = 4; y < 28; y += 2) {
+        place_pine_b3(buf, 0,  y);
+        place_pine_b3(buf, 2,  y);
+        place_pine_b3(buf, 28, y);
+        place_pine_b3(buf, 30, y);
+    }
+    /* Extra evergreen pines & bramble thickets framing camp */
+    place_pine_b3(buf, 4,  4);
+    place_pine_b3(buf, 6,  4);
+    place_pine_b3(buf, 8,  4);
+    place_pine_b3(buf, 24, 4);
+    place_pine_b3(buf, 26, 4);
+    place_pine_b3(buf, 4,  26);
+    place_pine_b3(buf, 26, 26);
+    set_t(buf, 5,  7,  TILE_BRAMBLE);
+    set_t(buf, 26, 7,  TILE_BRAMBLE);
+    set_t(buf, 25, 25, TILE_BRAMBLE);
+    set_t(buf, 11, 6,  TILE_BRAMBLE);
+    set_t(buf, 20, 7,  TILE_BRAMBLE);
+
+    /* 3. Woodland pine-needle dirt trail & central campfire clearing */
+    fill_r(buf, 13, 0,  1, 32, TILE_PATH_W);
+    fill_r(buf, 14, 0,  4, 32, TILE_MOSS_DIRT);
+    fill_r(buf, 18, 0,  1, 32, TILE_PATH_E);
+
+    /* Central campfire clearing (x=10..21, y=10..19) */
+    fill_r(buf, 10, 10, 12, 10, TILE_MOSS_DIRT);
+    fill_r(buf, 13, 13, 6,  5,  TILE_CAMP_HEARTH);
+    /* Dirt tent pads under both tents so tent corners blend seamlessly */
+    fill_r(buf, 6,  8,  4,  4,  TILE_MOSS_DIRT);
+    fill_r(buf, 22, 8,  4,  4,  TILE_MOSS_DIRT);
+    /* Dirt patch beside hedgehogs for overturned PASTE(TM) buckets */
+    fill_r(buf, 20, 17, 4,  4,  TILE_MOSS_DIRT);
+
+    /* Woodland spur west to Pillowhead's Bramblos couch clearing (x=5..13, y=23..25) */
+    fill_r(buf, 5, 23, 9, 3, TILE_MOSS_DIRT);
+
+    /* 4. North Ravine Trail Exit (Scene 2 stub cleanly blocked by brambles) */
+    set_t(buf, 13, 4, TILE_ARCH_L);
+    set_t(buf, 18, 4, TILE_ARCH_R);
+    fill_r(buf, 14, 3, 4, 1, TILE_BRAMBLE);
+    fill_r(buf, 14, 1, 4, 2, TILE_BRAMBLE);
+    set_t(buf, 12, 5, TILE_SIGN);   /* Blocked ravine trail sign */
+
+    /* 5. South Entrance Archway back to Burrowen Bridge */
+    set_t(buf, 13, 29, TILE_ARCH_L);
+    set_t(buf, 18, 29, TILE_ARCH_R);
+
+    /* 6. Laminated Corporate Notice Sign along entrance path */
+    set_t(buf, 19, 24, TILE_SIGN);
+
+    /* 7. Pillowhead's Bramblos Couch Clearing (SW, right off bridge entrance!) */
+    fill_r(buf, 5, 24, 6, 1, TILE_PORCH);
+    set_t(buf, 5, 23, TILE_COFFEE);
+    set_t(buf, 6, 22, TILE_COUCH_TL);
+    set_t(buf, 7, 22, TILE_COUCH_TM);
+    set_t(buf, 8, 22, TILE_COUCH_TR);
+    set_t(buf, 6, 23, TILE_COUCH_BL);
+    set_t(buf, 7, 23, TILE_COUCH_BM);
+    set_t(buf, 8, 23, TILE_COUCH_BR);
+    /* Empty wooden crate beside him where his TV used to sit */
+    set_t(buf, 9, 22, TILE_EMPTY_CRATE);
+    set_t(buf, 9, 23, TILE_EMPTY_CRATE);
+    set_t(buf, 4, 22, TILE_FERN);
+    set_t(buf, 10, 22, TILE_STUMP);
+
+    /* 8. Two Campground Tents flanking the campfire clearing */
+    place_tent_b3(buf, 7,  9);
+    place_tent_b3(buf, 23, 9);
+
+    /* 9. Crackling Campfire, Rustic Log Benches, Stumps, Hearth Rocks & PASTE(TM) Jars */
+    set_t(buf, 15, 15, TILE_CAMPFIRE);
+    set_t(buf, 16, 15, TILE_CAMPFIRE);
+    set_t(buf, 15, 17, TILE_LOG_BENCH);
+    set_t(buf, 16, 17, TILE_LOG_BENCH);
+    set_t(buf, 15, 12, TILE_LOG_BENCH);
+    set_t(buf, 16, 12, TILE_LOG_BENCH);
+    /* Open PASTE(TM) jars right beside Alexander & Brad's campfire */
+    set_t(buf, 14, 15, TILE_PASTE_JAR);
+    set_t(buf, 17, 15, TILE_PASTE_JAR);
+    /* Cut tree stumps & mountain boulders framing the clearing */
+    set_t(buf, 10, 10, TILE_STUMP);
+    set_t(buf, 21, 10, TILE_STUMP);
+    set_t(buf, 10, 19, TILE_CAMP_ROCK);
+    set_t(buf, 11, 21, TILE_STUMP);
+    set_t(buf, 20, 25, TILE_CAMP_ROCK);
+
+    /* 10. Overturned PASTE(TM) buckets/jars beside the Campfire Hedgehogs (SE of fire) */
+    set_t(buf, 20, 17, TILE_PASTE_JAR);
+    set_t(buf, 22, 20, TILE_PASTE_JAR);
+    set_t(buf, 23, 18, TILE_PASTE_CRATE);
+
+    /* 11. Corporate Encroachment: Pale/Dry 3-Tier Tapped Pines + Varied Snaking Hoses + Bulk Drums */
+    /* West station 1: sagging curved hose straight to drum */
+    place_tapped_pine_b3(buf, 4, 13);
+    set_t(buf, 6, 14, TILE_SAP_HOSE_WAVE);
+    set_t(buf, 7, 14, TILE_PASTE_DRUM);
+
+    /* West station 2: staggered east, hose bends down & right into lower drum */
+    place_tapped_pine_b3(buf, 5, 17);
+    set_t(buf, 7, 18, TILE_SAP_HOSE_RD);
+    set_t(buf, 7, 19, TILE_SAP_HOSE_DR);
+    set_t(buf, 8, 19, TILE_PASTE_DRUM);
+
+    /* East station 1: longer S-curve hose dropping down into drum */
+    place_tapped_pine_b3(buf, 23, 12);
+    set_t(buf, 25, 13, TILE_SAP_HOSE_RD);
+    set_t(buf, 25, 14, TILE_SAP_HOSE_V);
+    set_t(buf, 25, 15, TILE_SAP_HOSE_DR);
+    set_t(buf, 26, 15, TILE_PASTE_DRUM);
+
+    /* East station 2: longer sagging 2-tile run to drum */
+    place_tapped_pine_b3(buf, 22, 21);
+    set_t(buf, 24, 22, TILE_SAP_HOSE_WAVE);
+    set_t(buf, 25, 22, TILE_SAP_HOSE);
+    set_t(buf, 26, 22, TILE_PASTE_DRUM);
+
+    /* NE station: hose bends down & right into drum */
+    place_tapped_pine_b3(buf, 21, 5);
+    set_t(buf, 23, 6, TILE_SAP_HOSE_RD);
+    set_t(buf, 23, 7, TILE_SAP_HOSE_DR);
+    set_t(buf, 24, 7, TILE_PASTE_DRUM);
+}
+
 void map_build_banked(uint8_t map_id, uint8_t rift_state, uint8_t *buf) BANKED {
     if (map_id == MAP_BUNGALOW) {
         build_bungalow_b3(buf);
@@ -492,6 +672,8 @@ void map_build_banked(uint8_t map_id, uint8_t rift_state, uint8_t *buf) BANKED {
         build_market_b3(buf, rift_state);
     } else if (map_id == MAP_BRIDGE) {
         build_bridge_b3(buf);
+    } else if (map_id == MAP_BRAMBLOS_CAMP) {
+        build_bramblos_camp_b3(buf);
     } else {
         build_burrowen_b3(buf);
     }
@@ -543,6 +725,17 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
             if (px >= TOWNIE3_X + 2 && px < TOWNIE3_X + 14 &&
                 py >= TOWNIE3_Y + 6 && py < TOWNIE3_Y + 15) return 1;
         }
+    } else if (map_id == MAP_BRAMBLOS_CAMP) {
+        /* Alexander & Brad around the campfire */
+        if (px >= CAMP_ALEXANDER_X + 2 && px < CAMP_ALEXANDER_X + 14 &&
+            py >= CAMP_ALEXANDER_Y + 8 && py < CAMP_ALEXANDER_Y + 23) return 1;
+        if (px >= CAMP_BRAD_X + 2 && px < CAMP_BRAD_X + 14 &&
+            py >= CAMP_BRAD_Y + 8 && py < CAMP_BRAD_Y + 23) return 1;
+        /* Campfire Hedgehogs */
+        if (px >= CAMP_HH1_X + 2 && px < CAMP_HH1_X + 14 &&
+            py >= CAMP_HH1_Y + 6 && py < CAMP_HH1_Y + 15) return 1;
+        if (px >= CAMP_HH2_X + 2 && px < CAMP_HH2_X + 14 &&
+            py >= CAMP_HH2_Y + 6 && py < CAMP_HH2_Y + 15) return 1;
     }
 
     tx = (uint8_t)(px >> 3);
@@ -551,7 +744,9 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
     if ((t >= TILE_GRASS && t <= TILE_COBBLE) ||
         t == TILE_PORCH || t == TILE_INT_FLOOR ||
         t == TILE_RUG || t == TILE_DOORMAT ||
-        t == TILE_BRIDGE_PLANK || t == TILE_RIFT_PATCH) {
+        t == TILE_BRIDGE_PLANK || t == TILE_RIFT_PATCH ||
+        t == TILE_PINE_FLOOR || t == TILE_FERN ||
+        t == TILE_MOSS_DIRT || t == TILE_CAMP_HEARTH) {
         return 0;
     }
     return 1;
@@ -588,6 +783,45 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
             return INTERACT_TABLE_HEDGEHOG;
         }
         if (t >= TILE_BED_TL && t <= TILE_BED_BR) return INTERACT_BED;
+        return INTERACT_NONE;
+    }
+
+    if (map_id == MAP_BRAMBLOS_CAMP) {
+        /* Pillowhead on his Bramblos couch (plus coffee mug) */
+        if ((t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) || t == TILE_COFFEE ||
+            (px >= CAMP_PILLOWHEAD_X - 6 && px <= CAMP_PILLOWHEAD_X + 22 &&
+             py >= CAMP_PILLOWHEAD_Y - 4 && py <= CAMP_PILLOWHEAD_Y + 20)) {
+            return INTERACT_PILLOWHEAD;
+        }
+        /* Empty wooden crate beside Pillowhead where his TV used to sit */
+        if (t == TILE_EMPTY_CRATE) return INTERACT_EMPTY_CRATE;
+        /* Alexander & Brad around the campfire */
+        if (px >= CAMP_ALEXANDER_X - 6 && px <= CAMP_ALEXANDER_X + 22 &&
+            py >= CAMP_ALEXANDER_Y && py <= CAMP_ALEXANDER_Y + 28) {
+            return INTERACT_ALEXANDER;
+        }
+        if (px >= CAMP_BRAD_X - 6 && px <= CAMP_BRAD_X + 22 &&
+            py >= CAMP_BRAD_Y && py <= CAMP_BRAD_Y + 28) {
+            return INTERACT_BRAD;
+        }
+        /* Campfire Hedgehogs + overturned PASTE(TM) buckets beside them */
+        if ((px >= CAMP_HH1_X - 6 && px <= CAMP_HH1_X + 22 &&
+             py >= CAMP_HH1_Y - 4 && py <= CAMP_HH1_Y + 20) ||
+            (px >= CAMP_HH2_X - 6 && px <= CAMP_HH2_X + 22 &&
+             py >= CAMP_HH2_Y - 4 && py <= CAMP_HH2_Y + 20) ||
+            (t == TILE_PASTE_CRATE)) {
+            return INTERACT_CAMP_HEDGEHOG;
+        }
+        /* Laminated Corporate Notice Sign vs North Ravine Trail Sign */
+        if (t == TILE_SIGN) {
+            if (ty < 12) return INTERACT_RAVINE_BLOCK;
+            return INTERACT_CAMP_NOTICE;
+        }
+        if (t == TILE_BRAMBLE) return INTERACT_RAVINE_BLOCK;
+        if (t == TILE_PASTE_DRUM || t == TILE_SAP_HOSE) return INTERACT_PASTE_DRUM;
+        if (t >= TILE_TAPPED_TL && t <= TILE_TAPPED_BR) return INTERACT_TAPPED_TREE;
+        if (t >= TILE_TENT_TL && t <= TILE_TENT_BR) return INTERACT_TENT;
+        if (t == TILE_CAMPFIRE || t == TILE_PASTE_JAR) return INTERACT_CAMPFIRE;
         return INTERACT_NONE;
     }
 

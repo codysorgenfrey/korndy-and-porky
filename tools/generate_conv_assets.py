@@ -98,6 +98,18 @@ PAL_PORKY_FRONT_555 = [
     [BG0, (31, 22, 20), (24, 13, 13), (4, 2, 2)],   # Pal 6: Unused mirror
 ]
 
+PAL_ALEXANDER_555 = [
+    [BG0, (27, 24, 19), (13, 8, 5),   (4, 2, 2)],   # Pal 4: Dark straight hair + beige PASTE(TM) lanyard & clipboard
+    [BG0, (31, 23, 18), (24, 13, 11), (4, 2, 2)],   # Pal 5: Deformed winking peach face ("Always This Face lol") & round glasses
+    [BG0, (18, 23, 30), (10, 13, 19), (3, 3, 5)],   # Pal 6: Light blue t-shirt & dark pants
+]
+
+PAL_BRAD_555 = [
+    [BG0, (27, 17, 7),  (13, 7, 3),   (4, 2, 2)],   # Pal 4: Voluminous curly brown hair & warm acoustic guitar wood
+    [BG0, (31, 23, 18), (24, 13, 11), (4, 2, 2)],   # Pal 5: Deformed silly peach face ("Same Weird Face Always")
+    [BG0, (27, 24, 19), (15, 14, 10), (4, 3, 2)],   # Pal 6: Khaki button-down shirt & olive cargo pants
+]
+
 
 def make_indexed_img(w, h):
     img = Image.new("P", (w, h), 0)
@@ -701,6 +713,143 @@ def build_pasterick():
                              ink_luma=95, pal_selector=sel, allow_interior_bg=False)
 
 
+def build_alexander():
+    """
+    Crisp 56x56 multi-palette Alexander from concept-art/alexander-and-brad.png
+    BOTTOM ROW (mislabeled 'Brad' in concept art): dark straight hair w/ bangs,
+    round glasses, intentionally deformed winking face ('Always This Face lol')
+    in Pal 5, light-blue t-shirt & dark pants in Pal 6, plus beige PASTE(TM)
+    lanyard & clipboard in Pal 4.
+    """
+    im = Image.open(os.path.join(ROOT, "assets", "concept-art", "alexander-and-brad.png"))
+    pw, ph = im.size
+    # Exact standing front pose on bottom-left (x=0.125..0.260, y=0.495..0.865)
+    crop = im.crop((int(pw * 0.125), int(ph * 0.495), int(pw * 0.260), int(ph * 0.865)))
+    draw = ImageDraw.Draw(crop)
+    cw, ch = crop.size
+    bg = crop.getpixel((cw - 2, 2))
+    # Mask tiny edge speck on left margin
+    draw.rectangle((0, int(ch * 0.55), int(cw * 0.12), ch), fill=bg)
+    rgba = remove_bg_flood(crop, tol=30)
+    canvas = fit_to_canvas(rgba, size=56, align_bottom=True, pad=0)
+
+    def sel(tx, ty):
+        # Dark straight hair w/ bangs at top -> Pal 4
+        if ty <= 1:
+            return 0
+        # Deformed winking face + round glasses (rows 2..3, cols 1..5) -> Pal 5
+        if ty in (2, 3) and tx in (1, 2, 3, 4, 5):
+            return 1
+        # Light blue t-shirt & dark pants -> Pal 6
+        return 2
+
+    out, attrs = quantize_multipal(canvas, PAL_ALEXANDER_555, base_pal_idx=4,
+                                   ink_luma=95, pal_selector=sel, allow_interior_bg=False)
+    opx = out.load()
+
+    def px_set(x, y, c):
+        if 0 <= x < 56 and 0 <= y < 56:
+            opx[x, y] = c
+
+    def rect(x0, y0, x1, y1, c):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                px_set(x, y, c)
+
+    # Composite Alexander's beige PASTE(TM) lanyard on chest (Pal 4: 1=beige, 2=brown, 3=ink)
+    attrs[5 * 7 + 3] = 4
+    attrs[6 * 7 + 3] = 4
+    for dy in range(7):
+        px_set(25 + dy // 3, 36 + dy, 3)
+        px_set(26 + dy // 3, 36 + dy, 1)
+        px_set(30 - dy // 3, 36 + dy, 3)
+        px_set(29 - dy // 3, 36 + dy, 1)
+    # Beige PASTE(TM) lanyard badge (x=25..31, y=43..50)
+    rect(25, 43, 31, 50, 3)
+    rect(26, 44, 30, 49, 1)
+    rect(27, 46, 29, 46, 3)
+    rect(27, 48, 29, 48, 2)
+
+    # Composite Alexander's clipboard held at right side (x=42..53, y=38..54, Pal 4)
+    attrs[5 * 7 + 5] = 4
+    attrs[5 * 7 + 6] = 4
+    attrs[6 * 7 + 5] = 4
+    attrs[6 * 7 + 6] = 4
+    rect(42, 39, 53, 54, 3)
+    rect(43, 40, 52, 53, 2)  # Brown clipboard backing
+    rect(45, 38, 50, 41, 3)  # Metal clip
+    rect(46, 39, 49, 40, 1)
+    rect(44, 42, 51, 52, 1)  # Beige checklist sheet
+    rect(45, 44, 50, 44, 3)
+    rect(45, 46, 50, 46, 3)
+    rect(45, 48, 49, 48, 3)
+    rect(45, 50, 50, 50, 2)
+
+    return out, attrs
+
+
+def build_brad():
+    """
+    Crisp 56x56 multi-palette Brad from concept-art/alexander-and-brad.png
+    TOP ROW (mislabeled 'Alexander' in concept art, guitar pose at x=0.595..0.785):
+    tall, big curly brown hair & warm acoustic guitar in Pal 4, intentionally
+    deformed tilted silly grin ('Same Weird Face Always') in Pal 5, khaki
+    button-down shirt & olive cargo pants in Pal 6.
+    """
+    im = Image.open(os.path.join(ROOT, "assets", "concept-art", "alexander-and-brad.png"))
+    pw, ph = im.size
+    # Exact guitar-strumming pose on top row (x=0.595..0.788, y=0.035..0.485)
+    crop = im.crop((int(pw * 0.595), int(ph * 0.035), int(pw * 0.788), int(ph * 0.485)))
+    draw = ImageDraw.Draw(crop)
+    cw, ch = crop.size
+    bg = crop.getpixel((cw - 2, 2))
+    # Mask out floating music notes, sparkle & neighboring hedgehog edge
+    draw.rectangle((0, 0, int(cw * 0.20), int(ch * 0.56)), fill=bg)
+    draw.rectangle((int(cw * 0.80), int(ch * 0.35), cw, int(ch * 0.62)), fill=bg)
+    draw.rectangle((int(cw * 0.86), int(ch * 0.72), cw, ch), fill=bg)
+    rgba = remove_bg_flood(crop, tol=30)
+    canvas = fit_to_canvas(rgba, size=56, align_bottom=True, pad=0)
+
+    def sel(tx, ty):
+        # Voluminous curly brown hair at top & right side -> Pal 4
+        if ty <= 1:
+            return 0
+        if ty == 2 and tx in (1, 4, 5):
+            return 0
+        # Deformed tilted silly grin (center-left face) -> Pal 5
+        if ty in (1, 2, 3) and tx in (2, 3):
+            return 1
+        # Warm wooden acoustic guitar body & fretboard across rows 4..5 -> Pal 4
+        if ty in (4, 5) and tx in (0, 1, 2, 3, 4, 5, 6):
+            return 0
+        # Khaki shirt & olive cargo pants -> Pal 6
+        return 2
+
+    img, attrs = quantize_multipal(canvas, PAL_BRAD_555, base_pal_idx=4,
+                                   ink_luma=95, pal_selector=sel, allow_interior_bg=False)
+    # Restore crisp squinting/smiling eyes & brows lost during 56x56 downscale
+    px = img.load()
+    # Left eyebrow & eye (viewer's left)
+    for x in (24, 25, 26):
+        px[x, 10] = 2
+    px[24, 12] = 2
+    px[25, 12] = 3
+    px[26, 12] = 3
+    px[25, 13] = 3
+    px[26, 13] = 2
+    # Open a tiny peek under the right curly lock for his right eye & brow
+    for x, y in ((30, 11), (31, 11)):
+        px[x, y] = 2
+    for x, y in ((29, 12), (30, 12), (31, 12), (29, 13), (30, 14)):
+        px[x, y] = 1
+    px[30, 13] = 3
+    px[31, 13] = 3
+    # Subtle nose bridge above mustache
+    px[28, 14] = 2
+    px[28, 15] = 2
+    return img, attrs
+
+
 def build_korndy_disguised(base_img, base_attr, kind):
     """
     Build a 56x56 disguised over-the-shoulder Korndy back view by compositing
@@ -934,6 +1083,8 @@ def write_meta_header(attrs):
     emit_pal("conv_pal_fluffy", PAL_FLUFFY_555)
     emit_pal("conv_pal_pasterick", PAL_PASTERICK_555)
     emit_pal("conv_pal_porky_front", PAL_PORKY_FRONT_555)
+    emit_pal("conv_pal_alexander", PAL_ALEXANDER_555)
+    emit_pal("conv_pal_brad", PAL_BRAD_555)
 
     for name, arr in attrs.items():
         lines.append(f"static const uint8_t {name}[49] = {{")
@@ -1033,6 +1184,8 @@ def main():
     hedge_img, hedge_attr = build_hedgehog()
     fluffy_img, fluffy_attr = build_fluffy()
     pasterick_img, pasterick_attr = build_pasterick()
+    alexander_img, alexander_attr = build_alexander()
+    brad_img, brad_attr = build_brad()
 
     stage_img.save(os.path.join(CONV_DIR, "conv_stage.png"))
     korndy_img.save(os.path.join(CONV_DIR, "conv_korndy_back.png"))
@@ -1047,7 +1200,9 @@ def main():
     hedge_img.save(os.path.join(CONV_DIR, "conv_hedgehog.png"))
     fluffy_img.save(os.path.join(CONV_DIR, "conv_fluffy.png"))
     pasterick_img.save(os.path.join(CONV_DIR, "conv_pasterick.png"))
-    print(f"Wrote 13 perspective PNGs to {CONV_DIR}")
+    alexander_img.save(os.path.join(CONV_DIR, "conv_alexander.png"))
+    brad_img.save(os.path.join(CONV_DIR, "conv_brad.png"))
+    print(f"Wrote 15 perspective PNGs to {CONV_DIR}")
 
     write_meta_header({
         "conv_attr_korndy": korndy_attr,
@@ -1062,9 +1217,21 @@ def main():
         "conv_attr_hedgehog": hedge_attr,
         "conv_attr_fluffy": fluffy_attr,
         "conv_attr_pasterick": pasterick_attr,
+        "conv_attr_alexander": alexander_attr,
+        "conv_attr_brad": brad_attr,
     })
 
     if preview:
+        render_preview(korndy_img, korndy_attr, PAL_KORNDY_555,
+                       alexander_img, alexander_attr, PAL_ALEXANDER_555,
+                       stage_img, "ALEXANDER",
+                       "WELCOME TO ZONE 2:", "SAP EXTRACTION.",
+                       "/tmp/conv_preview_alexander.png")
+        render_preview(korndy_img, korndy_attr, PAL_KORNDY_555,
+                       brad_img, brad_attr, PAL_BRAD_555,
+                       stage_img, "BRAD",
+                       "I USED TO HAVE A BAD", "ANGLE, NOW A GUIDELINE.",
+                       "/tmp/conv_preview_brad.png")
         render_preview(korndy_img, korndy_attr, PAL_KORNDY_555,
                        fluffy_img, fluffy_attr, PAL_FLUFFY_555,
                        stage_img, "FLUFFY",

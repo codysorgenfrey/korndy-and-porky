@@ -356,3 +356,78 @@ const DialoguePage dlg_fluffy_victory[5] = {
 const DialoguePage dlg_fluffy_ko[1] = {
     { "", PORTRAIT_NONE, "OUT COLD. SMELLS LIKE BACON." },
 };
+
+/* =========================================================================
+ * MILESTONE 4, SCENE 1: BRAMBLOS BASE CAMP
+ * ========================================================================= */
+
+const DialoguePage dlg_camp_pillowhead_korndy[3] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "NICE BREEZE UP HERE. QUIET, TOO. TOO QUIET." },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "MISS HER YELLING AT COMMERCIAL BREAKS." },
+    { "", PORTRAIT_NONE, "RESTED ON COUCH! FULL HP & SAVED!" },
+};
+
+const DialoguePage dlg_camp_pillowhead_porky[3] = {
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "OH, HEY BIG GUY. STILL HOVERING?" },
+    { "PILLOWHEAD", PORTRAIT_PILLOWHEAD, "COOL. COOL COOL COOL." },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
+};
+
+const DialoguePage dlg_camp_empty_crate[1] = {
+    { "EMPTY CRATE", PORTRAIT_NONE, "PILLOWHEAD'S TV USED TO SIT RIGHT HERE." },
+};
+
+const DialoguePage dlg_camp_campfire[7] = {
+    { "", PORTRAIT_NONE, "ALEXANDER DABS PASTE(TM) ON HIS CHEEK... BOING!" },
+    { "ALEXANDER", PORTRAIT_NONE, "WELCOME TO ZONE 2: SAP EXTRACTION -" },
+    { "ALEXANDER", PORTRAIT_NONE, "WHERE WE DRAW THE LINE AT ASYMMETRY." },
+    { "KORNDY", PORTRAIT_KORNDY, "OH COB! YOUR FACE!" },
+    { "", PORTRAIT_NONE, "(BRAD STRUMS A BLAND C-MAJOR CHORD.)" },
+    { "BRAD", PORTRAIT_NONE, "I USED TO HAVE A BAD ANGLE..." },
+    { "BRAD", PORTRAIT_NONE, "...NOW I HAVE A BRAND GUIDELINE." },
+};
+
+const DialoguePage dlg_alexander_repeat[2] = {
+    { "", PORTRAIT_NONE, "ALEXANDER DABS MORE PASTE(TM)... BOING!" },
+    { "ALEXANDER", PORTRAIT_NONE, "SMOOTHING MY FACE WAS OUT OF SCOPE FOR Q2." },
+};
+
+const DialoguePage dlg_brad_repeat[2] = {
+    { "", PORTRAIT_NONE, "(BRAD STRUMS A BLAND C-MAJOR CHORD.)" },
+    { "BRAD", PORTRAIT_NONE, "NEXT SONG: QUARTERLY ALIGNMENT." },
+};
+
+const DialoguePage dlg_camp_hedgehogs[6] = {
+    { "", PORTRAIT_NONE, "THEY PAW DABS OF PASTE(TM) ONTO THEIR QUILLS..." },
+    { "", PORTRAIT_NONE, "...IT SLIDES RIGHT OFF! TOTALLY UNAFFECTED." },
+    { "KORNDY", PORTRAIT_KORNDY, "LOOKS LIKE THAT PASTE(TM) WON'T STICK TO 'EM -" },
+    { "KORNDY", PORTRAIT_KORNDY, "GUESS THEY'RE JUST TOO SHARP!" },
+    { "MR. PORKY", PORTRAIT_PORKY, "..." },
+    { "", PORTRAIT_NONE, "(MR. PORKY GIVES A TINY, PROUD NOD.)" },
+};
+
+const DialoguePage dlg_camp_notice[1] = {
+    { "NOTICE", PORTRAIT_NONE, "UNAUTHORIZED WHIMSY WILL BE STANDARDIZED." },
+};
+
+const DialoguePage dlg_paste_drum[2] = {
+    { "BULK DRUM", PORTRAIT_NONE, "STENCILED: ZONE 2: SAP EXTRACTION." },
+    { "BULK DRUM", PORTRAIT_NONE, "BEIGE HOSES DRAIN PINE SAP INTO PASTE(TM) DRUMS." },
+};
+
+const DialoguePage dlg_tapped_tree[1] = {
+    { "TAPPED PINE", PORTRAIT_NONE, "THIS PINE LOOKS PALE AND DRY FROM THE SAP-TAP." },
+};
+
+const DialoguePage dlg_camp_tent[1] = {
+    { "CAMP TENT", PORTRAIT_NONE, "A COZY BRAMBLOS TENT. SMELLS LIKE PINE NEEDLES." },
+};
+
+const DialoguePage dlg_camp_fire[1] = {
+    { "CAMPFIRE", PORTRAIT_NONE, "OPEN PASTE(TM) JARS SIT RIGHT BESIDE THE FIRE." },
+};
+
+const DialoguePage dlg_ravine_block[2] = {
+    { "RAVINE TRAIL", PORTRAIT_NONE, "BRAMBLOS RAVINE AHEAD - BLOCKED BY BRAMBLES." },
+    { "KORNDY", PORTRAIT_KORNDY, "WE'LL TACKLE THAT RAVINE NEXT!" },
+};

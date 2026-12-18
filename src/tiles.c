@@ -1,4 +1,5 @@
 #include "tiles.h"
+#include "map_burrowen.h"
 #include "bg_tileset.h"
 #include "korndy.h"
 #include "porky.h"
@@ -7,6 +8,7 @@
 #include "fluffy_spr.h"
 #include "market_npcs.h"
 #include "disguises.h"
+#include "camp_npcs.h"
 
 const palette_color_t bg_palettes[8 * 4] = {
     /* 0: UI / Dialogue Box & Crisp High-Contrast Font */
@@ -26,6 +28,33 @@ const palette_color_t bg_palettes[8 * 4] = {
     /* 7: Title Screen Midnight Sky & Gold/Pink Accents */
     RGB(3, 5, 15), RGB(31, 26, 4), RGB(31, 13, 20), RGB(31, 31, 31),
 };
+
+/* Dedicated Pacific Northwest Evergreen Biome Palettes for Bramblos Base Camp */
+const palette_color_t bg_palettes_bramblos[8 * 4] = {
+    /* 0: UI / Dialogue Box & Crisp High-Contrast Font (unchanged) */
+    RGB(31, 31, 29), RGB(24, 21, 15), RGB(7, 13, 24), RGB(2, 2, 5),
+    /* 1: Deep PNW Evergreen Pine Canopies, Mossy Floor, Ferns & Brambles */
+    RGB(6, 17, 10), RGB(3, 12, 7), RGB(1, 6, 4), RGB(24, 23, 12),
+    /* 2: Rich Woodland Pine-Needle Dirt, Cedar Stumps, Log Benches & Signs */
+    RGB(17, 13, 8), RGB(24, 19, 12), RGB(11, 7, 4), RGB(3, 2, 2),
+    /* 3: Warm Canvas Tents & Crackling Amber Campfire (Color 0 matches dirt) */
+    RGB(17, 13, 8), RGB(31, 25, 10), RGB(26, 11, 4), RGB(4, 2, 2),
+    /* 4: Pillowhead's Outdoor Couch (Plush Shaded Blue Sofa) */
+    RGB(19, 25, 31), RGB(9, 17, 29), RGB(4, 9, 20), RGB(2, 3, 7),
+    /* 5: Corporate PASTE(TM) Tapped Pines, Hoses & Bulk Drums (Color 0 = forest floor!) */
+    RGB(6, 17, 10), RGB(28, 26, 21), RGB(19, 17, 13), RGB(4, 3, 4),
+    /* 6: Cool Mountain Slate Boulders & Campfire Hearth Stones (Color 0 = dirt) */
+    RGB(17, 13, 8), RGB(20, 23, 24), RGB(10, 13, 15), RGB(3, 5, 6),
+    /* 7: Title Screen Midnight Sky & Gold/Pink Accents */
+    RGB(3, 5, 15), RGB(31, 26, 4), RGB(31, 13, 20), RGB(31, 31, 31),
+};
+
+const palette_color_t *tiles_bg_palettes_for_map(uint8_t map_id) {
+    if (map_id == MAP_BRAMBLOS_CAMP) {
+        return bg_palettes_bramblos;
+    }
+    return bg_palettes;
+}
 
 const palette_color_t spr_palettes[8 * 4] = {
     /* 0: Korndy Head (Peach Human Face + Golden Blonde Hair + Dark Outline) */
@@ -62,6 +91,7 @@ void tiles_load_vram_data(void) {
     set_sprite_data(SPR1_FLUFFY_BASE,    18, fluffy_spr_tiles);
     set_sprite_data(SPR1_PASTERICK_BASE, 18, market_npcs_tiles);
     set_sprite_data(SPR1_DISG_TAXI,      14, disguises_tiles);
+    set_sprite_data(SPR1_ALEXANDER_BASE, 24, camp_npcs_tiles);
     set_bkg_data(0, PORTRAIT_TILE_COUNT, portraits_tiles);
     VBK_REG = VBK_BANK_0;
 }

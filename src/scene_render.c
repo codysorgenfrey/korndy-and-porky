@@ -13,6 +13,30 @@
 #define ACTOR_TOWNIE1    6
 #define ACTOR_TOWNIE2    7
 #define ACTOR_TOWNIE3    8
+#define ACTOR_ALEXANDER  9
+#define ACTOR_BRAD       10
+
+static uint8_t draw_camp_human_b7(uint8_t oam, uint8_t base_tile,
+                                  uint8_t body_pal, int16_t sx, int16_t sy,
+                                  uint8_t frame) {
+    uint8_t r, c;
+    uint8_t base = (uint8_t)(base_tile + frame * 6);
+    if (sx < -16 || sx >= 168 || sy < -24 || sy >= 152) {
+        return oam;
+    }
+    for (r = 0; r < 3; r++) {
+        uint8_t pal = (r == 0) ? OPAL_HEDGEHOG
+                    : (r == 1) ? OPAL_KORNDY_HEAD : body_pal;
+        uint8_t prop = (uint8_t)(OAM_BANK1 | pal);
+        for (c = 0; c < 2; c++) {
+            set_sprite_tile(oam, (uint8_t)(base + r * 2 + c));
+            set_sprite_prop(oam, prop);
+            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(sy + 16 + r * 8));
+            oam++;
+        }
+    }
+    return oam;
+}
 
 typedef struct {
     uint8_t kind;
@@ -140,6 +164,46 @@ void render_scene_banked(SceneRenderState *s) BANKED {
             actors[count].frame  = 2;
         }
         count++;
+    } else if (s->map_id == MAP_BRAMBLOS_CAMP) {
+        actors[count].kind   = ACTOR_PILLOWHEAD;
+        actors[count].sx     = CAMP_PILLOWHEAD_X - cam_x;
+        actors[count].sy     = CAMP_PILLOWHEAD_Y - cam_y;
+        actors[count].foot_y = CAMP_PILLOWHEAD_Y + 15;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (s->npc_ticks & 0x40) ? 1 : 0;
+        count++;
+
+        actors[count].kind   = ACTOR_ALEXANDER;
+        actors[count].sx     = CAMP_ALEXANDER_X - cam_x;
+        actors[count].sy     = CAMP_ALEXANDER_Y - cam_y;
+        actors[count].foot_y = CAMP_ALEXANDER_Y + 23;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
+        count++;
+
+        actors[count].kind   = ACTOR_BRAD;
+        actors[count].sx     = CAMP_BRAD_X - cam_x;
+        actors[count].sy     = CAMP_BRAD_Y - cam_y;
+        actors[count].foot_y = CAMP_BRAD_Y + 23;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (s->npc_ticks & 0x40) ? 1 : 0;
+        count++;
+
+        actors[count].kind   = ACTOR_HEDGEHOG;
+        actors[count].sx     = CAMP_HH1_X - cam_x;
+        actors[count].sy     = CAMP_HH1_Y - cam_y;
+        actors[count].foot_y = CAMP_HH1_Y + 14;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (s->npc_ticks & 0x20) ? 1 : 0;
+        count++;
+
+        actors[count].kind   = ACTOR_HEDGEHOG;
+        actors[count].sx     = CAMP_HH2_X - cam_x;
+        actors[count].sy     = CAMP_HH2_Y - cam_y;
+        actors[count].foot_y = CAMP_HH2_Y + 14;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (s->npc_ticks & 0x10) ? 1 : 0;
+        count++;
     } else {
         actors[count].kind   = ACTOR_PILLOWHEAD;
         actors[count].sx     = PILLOWHEAD_X - cam_x;
@@ -172,9 +236,7 @@ void render_scene_banked(SceneRenderState *s) BANKED {
 
     sort_actors_by_foot_y_desc(actors, count);
 
-    vsync();
-    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
-
+    /* Build shadow OAM BEFORE vsync() so VBlank OAM DMA and move_bkg() lock to the same frame */
     oam = 0;
     if (s->couch_snuggle) {
         oam = draw_ground_prop(oam, SPR1_SNUGGLE_ARM, OPAL_PORKY_SKIN,
@@ -186,6 +248,10 @@ void render_scene_banked(SceneRenderState *s) BANKED {
                                  (s->lead_y - cam_y) - 14 + (s->lead_frame ? 1 : 0));
     }
     for (i = 0; i < count; i++) {
+        if (actors[i].sx < -24 || actors[i].sx >= 168 ||
+            actors[i].sy < -24 || actors[i].sy >= 152) {
+            continue;
+        }
         switch (actors[i].kind) {
             case ACTOR_KORNDY:
                 oam = draw_korndy(oam, actors[i].sx, actors[i].sy,
@@ -213,6 +279,14 @@ void render_scene_banked(SceneRenderState *s) BANKED {
                 break;
             case ACTOR_PASTERICK:
                 oam = draw_pasterick(oam, actors[i].sx, actors[i].sy, actors[i].frame);
+                break;
+            case ACTOR_ALEXANDER:
+                oam = draw_camp_human_b7(oam, SPR1_ALEXANDER_BASE, OPAL_PILLOWHEAD,
+                                         actors[i].sx, actors[i].sy, actors[i].frame);
+                break;
+            case ACTOR_BRAD:
+                oam = draw_camp_human_b7(oam, SPR1_BRAD_BASE, OPAL_PORKY_PANTS,
+                                         actors[i].sx, actors[i].sy, actors[i].frame);
                 break;
         }
     }
@@ -242,6 +316,9 @@ void render_scene_banked(SceneRenderState *s) BANKED {
     }
 
     hide_sprites_from(oam);
+
+    vsync();
+    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
 
     s->out_cam_x = cam_x;
     s->out_cam_y = cam_y;

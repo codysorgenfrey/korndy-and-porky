@@ -85,4 +85,19 @@ extern const DialoguePage dlg_fluffy_boss_ko[3];
 extern const DialoguePage dlg_fluffy_victory[5];
 extern const DialoguePage dlg_fluffy_ko[1];
 
+/* Milestone 4, Scene 1: Bramblos Base Camp */
+extern const DialoguePage dlg_camp_pillowhead_korndy[3];
+extern const DialoguePage dlg_camp_pillowhead_porky[3];
+extern const DialoguePage dlg_camp_empty_crate[1];
+extern const DialoguePage dlg_camp_campfire[7];
+extern const DialoguePage dlg_alexander_repeat[2];
+extern const DialoguePage dlg_brad_repeat[2];
+extern const DialoguePage dlg_camp_hedgehogs[6];
+extern const DialoguePage dlg_camp_notice[1];
+extern const DialoguePage dlg_paste_drum[2];
+extern const DialoguePage dlg_tapped_tree[1];
+extern const DialoguePage dlg_camp_tent[1];
+extern const DialoguePage dlg_camp_fire[1];
+extern const DialoguePage dlg_ravine_block[2];
+
 #endif
