@@ -300,6 +300,22 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
         case INTERACT_RAVINE_BLOCK:
             run_dialogue(dlg_ravine_block, 2);
             break;
+        case INTERACT_RAVINE_SIGN:
+            run_dialogue(dlg_ravine_sign, 1);
+            break;
+        case INTERACT_RAVINE_SWITCH:
+            if (map_is_ravine_bridge_dropped()) {
+                run_dialogue(dlg_ravine_switch_dn, 1);
+            } else {
+                run_dialogue(dlg_ravine_switch_up, 1);
+            }
+            break;
+        case INTERACT_RAVINE_HH:
+            run_dialogue(dlg_ravine_hh, 2);
+            break;
+        case INTERACT_DEPOT_GATE:
+            run_dialogue(dlg_depot_gate, 2);
+            break;
         default:
             break;
     }

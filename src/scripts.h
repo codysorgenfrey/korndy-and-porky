@@ -100,4 +100,15 @@ extern const DialoguePage dlg_camp_tent[1];
 extern const DialoguePage dlg_camp_fire[1];
 extern const DialoguePage dlg_ravine_block[2];
 
+/* Milestone 4, Scene 2: North Trail Ravine & On-Demand Popping */
+extern const DialoguePage dlg_ravine_pace[2];
+extern const DialoguePage dlg_ravine_zippo[2];
+extern const DialoguePage dlg_ravine_unlock[2];
+extern const DialoguePage dlg_ravine_sign[1];
+extern const DialoguePage dlg_ravine_switch_up[1];
+extern const DialoguePage dlg_ravine_switch_dn[1];
+extern const DialoguePage dlg_ravine_hh[2];
+extern const DialoguePage dlg_depot_gate[2];
+extern const DialoguePage dlg_ravine_bridge_drop[1];
+
 #endif

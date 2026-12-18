@@ -8,11 +8,12 @@
 #define MAP_H 32
 
 /* Active map IDs */
-#define MAP_BUNGALOW      0
-#define MAP_BURROWEN      1
-#define MAP_MARKET        2
-#define MAP_BRIDGE        3
-#define MAP_BRAMBLOS_CAMP 4
+#define MAP_BUNGALOW        0
+#define MAP_BURROWEN        1
+#define MAP_MARKET          2
+#define MAP_BRIDGE          3
+#define MAP_BRAMBLOS_CAMP   4
+#define MAP_BRAMBLOS_RAVINE 5
 
 /* Milestone 3 Rift / Bridge progression states */
 #define RIFT_NONE    0  /* Pre-Scene 4: normal PASTE demo booth */
@@ -63,6 +64,10 @@
 #define INTERACT_TENT          39
 #define INTERACT_CAMPFIRE      40
 #define INTERACT_RAVINE_BLOCK  41
+#define INTERACT_RAVINE_SIGN   42
+#define INTERACT_RAVINE_SWITCH 43
+#define INTERACT_RAVINE_HH     44
+#define INTERACT_DEPOT_GATE    45
 
 /* Fixed NPC world coordinates (top-left of sprite) */
 #define PILLOWHEAD_X         172
@@ -113,23 +118,36 @@
 #define CAMP_HH2_X           184
 #define CAMP_HH2_Y           150
 
+/* North Trail Ravine (MAP_BRAMBLOS_RAVINE) Coordinates */
+#define RAVINE_HH_START_X    152
+#define RAVINE_HH_START_Y    136
+#define RAVINE_SWITCH_TX      19
+#define RAVINE_SWITCH_TY       9
+#define RAVINE_BRIDGE_Y_TOP   12
+#define RAVINE_BRIDGE_Y_BOT   15
+
 /* Dynamic state setters for collision & interactables */
 void map_set_gate_state(uint8_t megaphone_heard, uint8_t fluffy_met,
                         uint8_t fluffy_cleared, uint8_t active_disguise);
 void map_set_m3_state(uint8_t rift_state, uint8_t fluffy_boss_done);
+void map_set_ravine_state(uint8_t bridge_dropped, int16_t hh_x, int16_t hh_y);
+void map_drop_ravine_bridge(void);
+uint8_t map_is_ravine_bridge_dropped(void);
 uint8_t map_disguises_unlocked(void);
 
 /* Bank 3 builders & queries */
-void map_build_banked(uint8_t map_id, uint8_t rift_state, uint8_t *buf) BANKED;
+void map_build_banked(uint8_t map_id, uint8_t rift_state, uint8_t bridge_dropped, uint8_t *buf) BANKED;
 void map_fill_attrs_banked(const uint8_t *buf, uint8_t *attr_row, uint8_t y) BANKED;
 uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
                                uint8_t megaphone_heard, uint8_t fluffy_cleared,
                                uint8_t rift_state,
+                               int16_t ravine_hh_x, int16_t ravine_hh_y,
                                int16_t px, int16_t py) BANKED;
 uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
                                   uint8_t megaphone_heard, uint8_t fluffy_met,
                                   uint8_t fluffy_cleared, uint8_t active_disguise,
                                   uint8_t rift_state,
+                                  int16_t ravine_hh_x, int16_t ravine_hh_y,
                                   int16_t px, int16_t py) BANKED;
 
 void map_load(uint8_t map_id);

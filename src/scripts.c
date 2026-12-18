@@ -428,6 +428,51 @@ const DialoguePage dlg_camp_fire[1] = {
 };
 
 const DialoguePage dlg_ravine_block[2] = {
-    { "RAVINE TRAIL", PORTRAIT_NONE, "BRAMBLOS RAVINE AHEAD - BLOCKED BY BRAMBLES." },
-    { "KORNDY", PORTRAIT_KORNDY, "WE'LL TACKLE THAT RAVINE NEXT!" },
+    { "NORTH TRAIL", PORTRAIT_NONE, "NORTH TRAIL RAVINE -> PASTE(TM) BULK DEPOT." },
+    { "KORNDY", PORTRAIT_KORNDY, "HEAD NORTH! LET'S CHECK OUT THAT RAVINE!" },
+};
+
+/* =========================================================================
+ * MILESTONE 4, SCENE 2: NORTH TRAIL RAVINE & ON-DEMAND POPPING
+ * ========================================================================= */
+
+const DialoguePage dlg_ravine_pace[2] = {
+    { "KORNDY", PORTRAIT_KORNDY, "A RAVINE! A LITERAL METAPHORICAL GULF!" },
+    { "KORNDY", PORTRAIT_KORNDY, "WHAT ARE WE GONNA DO, BIG GUY - GROW WINGS?!" },
+};
+
+const DialoguePage dlg_ravine_zippo[2] = {
+    { "KORNDY", PORTRAIT_KORNDY, "WAIT - WHAT'S THE LIGHTER FOR?" },
+    { "KORNDY", PORTRAIT_KORNDY, "O-DAY OU-YAY OKE-SMAY EED-WAY!? ...WAIT A SECOND-" },
+};
+
+const DialoguePage dlg_ravine_unlock[2] = {
+    { "KORNDY", PORTRAIT_KORNDY, "WHOA! MY SINUSES ARE SO CLEAR! DO THAT AGAIN!" },
+    { "", PORTRAIT_NONE, "UNLOCKED: ON-DEMAND POPPING! PRESS B TO POP!" },
+};
+
+const DialoguePage dlg_ravine_sign[1] = {
+    { "NOTICE", PORTRAIT_NONE, "BRIDGE REMOVED FOR PEDESTRIAN OPTIMIZATION." },
+};
+
+const DialoguePage dlg_ravine_switch_up[1] = {
+    { "WOOD SWITCH", PORTRAIT_NONE, "A CHUNKY BRIDGE SWITCH. STEP ON IT!" },
+};
+
+const DialoguePage dlg_ravine_switch_dn[1] = {
+    { "WOOD SWITCH", PORTRAIT_NONE, "CLICKED DOWN! THE LOG BRIDGE IS IN PLACE." },
+};
+
+const DialoguePage dlg_ravine_hh[2] = {
+    { "HEDGEHOG", PORTRAIT_HEDGEHOG, "ZZZ... SNORT..." },
+    { "KORNDY", PORTRAIT_KORNDY, "UNBOTHERED! FACE HIM & PRESS B TO LAUNCH HIM!" },
+};
+
+const DialoguePage dlg_depot_gate[2] = {
+    { "DEPOT TRAIL", PORTRAIT_NONE, "PASTE(TM) BULK DEPOT AHEAD - MILESTONE 5!" },
+    { "KORNDY", PORTRAIT_KORNDY, "WE CROSSED THE RAVINE! ONWARD TO THE DEPOT!" },
+};
+
+const DialoguePage dlg_ravine_bridge_drop[1] = {
+    { "", PORTRAIT_NONE, "CLUNK! A LOG BRIDGE DROPPED ACROSS THE RAVINE!" },
 };

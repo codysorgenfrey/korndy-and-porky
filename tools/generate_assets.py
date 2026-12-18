@@ -2018,6 +2018,83 @@ WORLD_TILES = [
         "00003211",
         "00000333",
     ],
+    # 182: TILE_RAVINE_TOP (BG Pal 6: north rocky cliff wall dropping into forest ravine)
+    [
+        "00000000",
+        "33333333",
+        "12211221",
+        "22322232",
+        "23223222",
+        "32332332",
+        "33233323",
+        "33333333",
+    ],
+    # 183: TILE_RAVINE_VOID (BG Pal 6: deep dark forest chasm floor)
+    [
+        "33333333",
+        "33233333",
+        "33333323",
+        "33333333",
+        "32333333",
+        "33332333",
+        "33333333",
+        "33323333",
+    ],
+    # 184: TILE_RAVINE_BOT (BG Pal 6: south cliff rim overhanging the ravine)
+    [
+        "33333333",
+        "32332332",
+        "22232223",
+        "11221122",
+        "33333333",
+        "00000000",
+        "00000000",
+        "00000000",
+    ],
+    # 185: TILE_SWITCH_UP (BG Pal 3: chunky raised wooden/amber bridge-release switch)
+    [
+        "00333300",
+        "03111130",
+        "31112113",
+        "31211213",
+        "32222223",
+        "33222233",
+        "03333330",
+        "00000000",
+    ],
+    # 186: TILE_SWITCH_DN (BG Pal 2: pressed-down bridge-release switch)
+    [
+        "00000000",
+        "00333300",
+        "03222230",
+        "32211223",
+        "32222223",
+        "03333330",
+        "00000000",
+        "00000000",
+    ],
+    # 187: TILE_LOG_BRIDGE (BG Pal 2: walkable rustic log bridge planks over ravine)
+    [
+        "33333333",
+        "11121112",
+        "22222222",
+        "33333333",
+        "12111121",
+        "22222222",
+        "33333333",
+        "11211112",
+    ],
+    # 188: TILE_RAVINE_POST (BG Pal 2: dismantled bridge stump/post on ravine bank)
+    [
+        "00333300",
+        "03111230",
+        "03121230",
+        "03222230",
+        "03212230",
+        "03222230",
+        "00333300",
+        "00000000",
+    ],
 ]
 
 # =============================================================================
@@ -3199,13 +3276,138 @@ BRAD_1 = [
 ]
 
 
+# =========================================================================
+# Milestone 4 Scene 2: On-Demand Popping Trigger & FX Sprites (8x8 x 10)
+# Loaded in VRAM Bank 1 at SPR1_POP_BASE = 92..101
+# =========================================================================
+# 92: Chrome Zippo lighter with flame (OPAL_EXTRA: 1=white/chrome, 2=orange flame, 3=outline)
+POP_ZIPPO = [
+    "...32...",
+    "..3213..",
+    "...32...",
+    "..33333.",
+    "..31113.",
+    "..31123.",
+    "..31113.",
+    "..33333.",
+]
+
+# 93: Stone-faced Mr. Porky haymaker fist (OPAL_PORKY_SKIN: 1=light pink, 2=shadow, 3=outline)
+POP_FIST = [
+    "..3333..",
+    ".311113.",
+    "31313113",
+    "31111123",
+    "31111223",
+    ".322223.",
+    "..3333..",
+    "........",
+]
+
+# 94: Defibrillator paddle (OPAL_KORNDY_SHOES: 1=white pad, 2=gray handle, 3=outline)
+POP_DEFIB = [
+    "..3333..",
+    ".322223.",
+    "..3333..",
+    ".311113.",
+    "31111113",
+    "31211213",
+    ".333333.",
+    "........",
+]
+
+# 95: Nuclear hot sauce bottle (OPAL_EXTRA: 1=white label, 2=fiery red-orange, 3=outline)
+POP_SAUCE = [
+    "...33...",
+    "..3223..",
+    "..3333..",
+    ".322223.",
+    ".321123.",
+    ".321123.",
+    ".322223.",
+    "..3333..",
+]
+
+# 96: Heavy-metal headphones (OPAL_KORNDY_SHOES: 1=white glint, 2=steel gray, 3=black)
+POP_PHONES = [
+    "..3333..",
+    ".322223.",
+    "323..323",
+    "313..313",
+    "323..323",
+    "333..333",
+    "........",
+    "........",
+]
+
+# 97: Big puffy popcorn smoke cloud (OPAL_KORNDY_SHOES)
+POP_SMOKE_L = [
+    "..3333..",
+    ".311113.",
+    "31111123",
+    "31111223",
+    "31122223",
+    ".322223.",
+    "..3333..",
+    "........",
+]
+
+# 98: Small "pfft" smoke puff (OPAL_KORNDY_SHOES)
+POP_SMOKE_S = [
+    "........",
+    "...33...",
+    "..3113..",
+    ".311123.",
+    "..3223..",
+    "...33...",
+    "........",
+    "........",
+]
+
+# 99: Regrown cob ready sparkle (OPAL_KORNDY_BODY: 1=bright yellow, 2=gold, 3=outline)
+POP_SPARK = [
+    "...3....",
+    "...1....",
+    "..313...",
+    "3112113.",
+    "..313...",
+    "...1....",
+    "...3....",
+    "........",
+]
+
+# 100: Comic starburst blast (OPAL_EXTRA)
+POP_BLAST = [
+    "3..2..3.",
+    ".2.1.2..",
+    "..212...",
+    "2111112.",
+    "..212...",
+    ".2.1.2..",
+    "3..2..3.",
+    "........",
+]
+
+# 101: Electric zap / heavy-metal lightning bolt (OPAL_KORNDY_BODY)
+POP_ZAP = [
+    "....33..",
+    "...313..",
+    "..3113..",
+    ".311113.",
+    "...313..",
+    "..313...",
+    ".313....",
+    "..3.....",
+]
+
+
 def build_bg_tileset():
     tiles = []
     for ch in FONT_CHARS:
         tiles.append(FONT_GLYPHS[ch])
     tiles.extend(UI_TILES)
     tiles.extend(WORLD_TILES)
-    assert len(tiles) == 182, f"Expected 182 BG tiles, got {len(tiles)}"
+    assert len(tiles) == 189, f"Expected 189 BG tiles, got {len(tiles)}"
 
     img = make_indexed_img(128, 96)
     for i, t in enumerate(tiles):
@@ -3317,6 +3519,19 @@ def build_camp_npcs_sheet():
     print(f"Wrote {out} (24 tiles)")
 
 
+def build_pop_fx_sheet():
+    tiles = [
+        POP_ZIPPO, POP_FIST, POP_DEFIB, POP_SAUCE, POP_PHONES,
+        POP_SMOKE_L, POP_SMOKE_S, POP_SPARK, POP_BLAST, POP_ZAP,
+    ]
+    img = make_indexed_img(8, 8 * len(tiles))
+    for i, t in enumerate(tiles):
+        blit_tile(img, 0, i, t)
+    out = os.path.join(ROOT, "assets", "sprites", "pop_fx.png")
+    img.save(out)
+    print(f"Wrote {out} ({len(tiles)} tiles)")
+
+
 if __name__ == "__main__":
     build_bg_tileset()
     build_korndy_sheet()
@@ -3327,3 +3542,4 @@ if __name__ == "__main__":
     build_market_npcs_sheet()
     build_disguises_sheet()
     build_camp_npcs_sheet()
+    build_pop_fx_sheet()

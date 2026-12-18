@@ -60,6 +60,55 @@ static void sort_actors_by_foot_y_desc(ActorDraw *a, uint8_t n) {
     }
 }
 
+static uint8_t draw_pop_fx_sprite(uint8_t oam, uint8_t tile, uint8_t pal,
+                                  int16_t sx, int16_t sy) {
+    if (tile != 0 && oam < 40 && sx >= -8 && sx < 168 && sy >= -8 && sy < 152) {
+        set_sprite_tile(oam, tile);
+        set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | pal));
+        move_sprite(oam, (uint8_t)(sx + 8), (uint8_t)(sy + 16));
+        oam++;
+    }
+    return oam;
+}
+
+static uint8_t draw_korndy_pop_fx(uint8_t oam, uint8_t k_start, int16_t sx, int16_t sy,
+                                  const SceneRenderState *s) {
+    if (s->korndy_hot_red) {
+        uint8_t t_idx;
+        for (t_idx = k_start; t_idx < (uint8_t)(k_start + 4) && t_idx < oam; t_idx++) {
+            set_sprite_prop(t_idx, (uint8_t)((get_sprite_prop(t_idx) & 0xF8U) | OPAL_EXTRA));
+        }
+    }
+    if (s->pop_cooldown > 0 && oam < 40) {
+        uint8_t rise = (uint8_t)((s->npc_ticks >> 2) & 7);
+        set_sprite_tile(oam, SPR1_POP_SMOKE_S);
+        set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | OPAL_KORNDY_SHOES));
+        move_sprite(oam, (uint8_t)(sx + 12 + ((s->npc_ticks & 8) ? 1 : -1)),
+                         (uint8_t)(sy + 4 - rise));
+        oam++;
+    }
+    if (s->pop_pfft_timer > 0 && oam < 40) {
+        uint8_t pf = (uint8_t)(14 - s->pop_pfft_timer);
+        set_sprite_tile(oam, SPR1_POP_SMOKE_S);
+        set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | OPAL_KORNDY_SHOES));
+        move_sprite(oam, (uint8_t)(sx + 4 - (pf >> 1)),
+                         (uint8_t)(sy + 6 - (pf >> 1)));
+        oam++;
+    }
+    if (s->pop_ready_sparkle > 0 && oam + 1 < 40) {
+        uint8_t sp_off = (uint8_t)((18 - s->pop_ready_sparkle) >> 2);
+        set_sprite_tile(oam, SPR1_POP_SPARK);
+        set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | OPAL_KORNDY_BODY));
+        move_sprite(oam, (uint8_t)(sx + 4 - sp_off), (uint8_t)(sy + 6 - sp_off));
+        oam++;
+        set_sprite_tile(oam, SPR1_POP_SPARK);
+        set_sprite_prop(oam, (uint8_t)(OAM_BANK1 | OPAL_KORNDY_BODY));
+        move_sprite(oam, (uint8_t)(sx + 20 + sp_off), (uint8_t)(sy + 10 - sp_off));
+        oam++;
+    }
+    return oam;
+}
+
 void render_scene_banked(SceneRenderState *s) BANKED {
     int16_t cam_x, cam_y;
     uint8_t count = 0, i, oam;
@@ -79,7 +128,7 @@ void render_scene_banked(SceneRenderState *s) BANKED {
 
     actors[count].kind   = (s->lead_char == CHAR_KORNDY) ? ACTOR_KORNDY : ACTOR_PORKY;
     actors[count].sx     = s->lead_x - cam_x;
-    actors[count].sy     = s->lead_y - cam_y;
+    actors[count].sy     = (s->lead_y - s->lead_z) - cam_y;
     actors[count].foot_y = s->lead_y + 15;
     actors[count].dir    = s->lead_dir;
     actors[count].frame  = s->lead_frame;
@@ -204,6 +253,14 @@ void render_scene_banked(SceneRenderState *s) BANKED {
         actors[count].dir    = DIR_DOWN;
         actors[count].frame  = (s->npc_ticks & 0x10) ? 1 : 0;
         count++;
+    } else if (s->map_id == MAP_BRAMBLOS_RAVINE) {
+        actors[count].kind   = ACTOR_HEDGEHOG;
+        actors[count].sx     = s->ravine_hh_x - cam_x;
+        actors[count].sy     = (s->ravine_hh_y - s->ravine_hh_z) - cam_y;
+        actors[count].foot_y = s->ravine_hh_y + 14;
+        actors[count].dir    = DIR_DOWN;
+        actors[count].frame  = (s->ravine_hh_z > 0 || (s->npc_ticks & 0x20)) ? 1 : 0;
+        count++;
     } else {
         actors[count].kind   = ACTOR_PILLOWHEAD;
         actors[count].sx     = PILLOWHEAD_X - cam_x;
@@ -238,6 +295,11 @@ void render_scene_banked(SceneRenderState *s) BANKED {
 
     /* Build shadow OAM BEFORE vsync() so VBlank OAM DMA and move_bkg() lock to the same frame */
     oam = 0;
+    /* High-priority Popping trigger props & blast FX (drawn in front of characters) */
+    oam = draw_pop_fx_sprite(oam, s->pop_fx_tile, s->pop_fx_pal,
+                             s->pop_fx_x - cam_x, s->pop_fx_y - cam_y);
+    oam = draw_pop_fx_sprite(oam, s->pop_fx2_tile, s->pop_fx2_pal,
+                             s->pop_fx2_x - cam_x, s->pop_fx2_y - cam_y);
     if (s->couch_snuggle) {
         oam = draw_ground_prop(oam, SPR1_SNUGGLE_ARM, OPAL_PORKY_SKIN,
                                (s->lead_x - cam_x) - 1, (s->lead_y - cam_y) - 15,
@@ -253,10 +315,14 @@ void render_scene_banked(SceneRenderState *s) BANKED {
             continue;
         }
         switch (actors[i].kind) {
-            case ACTOR_KORNDY:
+            case ACTOR_KORNDY: {
+                uint8_t k_start = oam;
+                uint8_t disg = (s->pop_cooldown > 0) ? DISGUISE_POPPED : s->active_disguise;
                 oam = draw_korndy(oam, actors[i].sx, actors[i].sy,
-                                  actors[i].dir, actors[i].frame, s->active_disguise);
+                                  actors[i].dir, actors[i].frame, disg);
+                oam = draw_korndy_pop_fx(oam, k_start, actors[i].sx, actors[i].sy, s);
                 break;
+            }
             case ACTOR_PORKY:
                 oam = draw_porky(oam, actors[i].sx, actors[i].sy,
                                  actors[i].dir, actors[i].frame);
@@ -318,7 +384,7 @@ void render_scene_banked(SceneRenderState *s) BANKED {
     hide_sprites_from(oam);
 
     vsync();
-    move_bkg((uint8_t)cam_x, (uint8_t)cam_y);
+    move_bkg((uint8_t)(cam_x + s->shake_x), (uint8_t)(cam_y + s->shake_y));
 
     s->out_cam_x = cam_x;
     s->out_cam_y = cam_y;

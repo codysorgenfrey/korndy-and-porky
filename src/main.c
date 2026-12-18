@@ -9,6 +9,7 @@
 #include "sound.h"
 #include "boss_fluffy.h"
 #include "scene_render.h"
+#include "popping.h"
 
 #define TRAIL_LEN  20
 
@@ -29,6 +30,8 @@ static uint8_t carrying_booth    = 0;
 static uint8_t booth_lifted_once = 0;
 static int16_t booth_x           = 160;
 static int16_t booth_y           = 44;
+static PopState pop_state;
+static SceneRenderState g_rs;
 
 static uint8_t can_move_to(int16_t nx, int16_t ny) {
     /* 10x8 foot hitbox inside logical 16x16 character base */
@@ -65,39 +68,57 @@ static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
                          uint8_t megaphone_heard, uint8_t fluffy_cleared,
                          uint8_t active_disguise,
                          int16_t *out_cam_x, int16_t *out_cam_y) {
-    static SceneRenderState rs;
     uint8_t fol_idx = (uint8_t)(trail_head + 1);
     if (fol_idx >= TRAIL_LEN) fol_idx = 0;
 
-    rs.map_id             = map_current();
-    rs.disguises_unlocked = map_disguises_unlocked();
-    rs.lead_x             = lead_x;
-    rs.lead_y             = lead_y;
-    rs.lead_dir           = lead_dir;
-    rs.lead_char          = lead_char;
-    rs.lead_frame         = lead_frame;
-    rs.moved              = moved;
-    rs.fol_x              = trail[fol_idx].x;
-    rs.fol_y              = trail[fol_idx].y;
-    rs.fol_dir            = trail[fol_idx].dir;
-    rs.fol_frame          = trail[fol_idx].frame;
-    rs.npc_ticks          = npc_ticks;
-    rs.porky_joined       = porky_joined;
-    rs.megaphone_heard    = megaphone_heard;
-    rs.fluffy_cleared     = fluffy_cleared;
-    rs.active_disguise    = active_disguise;
-    rs.cur_rift_state     = cur_rift_state;
-    rs.cur_boss_done      = cur_boss_done;
-    rs.bungalow_cam_y     = bungalow_cam_y;
-    rs.couch_snuggle      = couch_snuggle;
-    rs.carrying_booth     = carrying_booth;
-    rs.booth_x            = booth_x;
-    rs.booth_y            = booth_y;
+    g_rs.map_id             = map_current();
+    g_rs.disguises_unlocked = map_disguises_unlocked();
+    g_rs.lead_x             = lead_x;
+    g_rs.lead_y             = lead_y;
+    g_rs.lead_dir           = lead_dir;
+    g_rs.lead_char          = lead_char;
+    g_rs.lead_frame         = lead_frame;
+    g_rs.moved              = pop_state.solo_porky ? 0 : moved;
+    if (pop_state.solo_porky) {
+        g_rs.fol_x          = pop_state.korndy_wait_x;
+        g_rs.fol_y          = pop_state.korndy_wait_y;
+        g_rs.fol_dir        = pop_state.korndy_wait_dir;
+        g_rs.fol_frame      = 0;
+    } else {
+        g_rs.fol_x          = trail[fol_idx].x;
+        g_rs.fol_y          = trail[fol_idx].y;
+        g_rs.fol_dir        = trail[fol_idx].dir;
+        g_rs.fol_frame      = trail[fol_idx].frame;
+    }
+    g_rs.npc_ticks          = npc_ticks;
+    g_rs.porky_joined       = porky_joined;
+    g_rs.megaphone_heard    = megaphone_heard;
+    g_rs.fluffy_cleared     = fluffy_cleared;
+    g_rs.active_disguise    = active_disguise;
+    g_rs.cur_rift_state     = cur_rift_state;
+    g_rs.cur_boss_done      = cur_boss_done;
+    g_rs.bungalow_cam_y     = bungalow_cam_y;
+    g_rs.couch_snuggle      = couch_snuggle;
+    g_rs.carrying_booth     = carrying_booth;
+    g_rs.booth_x            = booth_x;
+    g_rs.booth_y            = booth_y;
+    g_rs.ravine_hh_x        = pop_state.hh_x;
+    g_rs.ravine_hh_y        = pop_state.hh_y;
+    g_rs.ravine_hh_z        = pop_state.hh_z;
+    g_rs.lead_z             = 0;
+    g_rs.shake_x            = 0;
+    g_rs.shake_y            = 0;
+    g_rs.pop_cooldown       = pop_state.cooldown;
+    g_rs.pop_pfft_timer     = pop_state.pfft_timer;
+    g_rs.pop_ready_sparkle  = pop_state.ready_sparkle;
+    g_rs.korndy_hot_red     = 0;
+    g_rs.pop_fx_tile        = 0;
+    g_rs.pop_fx2_tile       = 0;
 
-    render_scene_banked(&rs);
+    render_scene_banked(&g_rs);
 
-    *out_cam_x = rs.out_cam_x;
-    *out_cam_y = rs.out_cam_y;
+    *out_cam_x = g_rs.out_cam_x;
+    *out_cam_y = g_rs.out_cam_y;
 }
 
 static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
@@ -155,6 +176,7 @@ static void run_overworld(uint8_t scene_preset) {
 
     cur_rift_state = RIFT_NONE;
     cur_boss_done  = 0;
+    pop_init_b8(&pop_state);
 
 #if DEV_BUILD
     if (scene_preset == SCENE_PRESET_S2_BURROWEN) {
@@ -186,6 +208,14 @@ static void run_overworld(uint8_t scene_preset) {
         fluffy_met = 1; fluffy_cleared = 1; schedule_read = 1;
         cur_rift_state = RIFT_CLEARED;
         cur_boss_done = 1;
+    } else if (scene_preset == SCENE_PRESET_M4_RAVINE) {
+        start_map = MAP_BRAMBLOS_RAVINE;
+        lead_x = 120; lead_y = 188; lead_dir = DIR_UP;
+        porky_joined = 1; stubbed_toe = 1; had_coffee = 1; megaphone_heard = 1;
+        fluffy_met = 1; fluffy_cleared = 1; schedule_read = 1;
+        cur_rift_state = RIFT_CLEARED;
+        cur_boss_done = 1;
+        camp_met_duo = 1;
     }
 #else
     (void)scene_preset;
@@ -197,6 +227,7 @@ static void run_overworld(uint8_t scene_preset) {
 
     map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
     map_set_m3_state(cur_rift_state, cur_boss_done);
+    map_set_ravine_state(0, pop_state.hh_x, pop_state.hh_y);
     map_load(start_map);
     set_bkg_palette(0, 8, tiles_bg_palettes_for_map(start_map));
     init_trail(lead_x, lead_y);
@@ -228,9 +259,9 @@ static void run_overworld(uint8_t scene_preset) {
 
         keys = joypad();
 
-        /* 1. Duo Swap on SELECT (gated behind porky_joined; disabled while carrying booth) */
+        /* 1. Duo Swap on SELECT (gated behind porky_joined; disabled while carrying booth or solo across ravine) */
         if ((keys & J_SELECT) && !(prev_keys & J_SELECT)) {
-            if (carrying_booth) {
+            if (carrying_booth || pop_state.solo_porky) {
                 sfx_bump();
             } else if (porky_joined) {
                 lead_char = (lead_char == CHAR_KORNDY) ? CHAR_PORKY : CHAR_KORNDY;
@@ -238,6 +269,36 @@ static void run_overworld(uint8_t scene_preset) {
             } else {
                 sfx_bump();
             }
+        }
+
+        /* 1b. On-Demand Popping on B button (reusable core mechanic!) */
+        if ((keys & J_B) && !(prev_keys & J_B) && !carrying_booth && porky_joined && pop_state.unlocked) {
+            uint8_t fol_idx = (uint8_t)(trail_head + 1);
+            int16_t fx, fy;
+            uint8_t fdir, pop_res;
+            if (fol_idx >= TRAIL_LEN) fol_idx = 0;
+            fx = pop_state.solo_porky ? pop_state.korndy_wait_x : trail[fol_idx].x;
+            fy = pop_state.solo_porky ? pop_state.korndy_wait_y : trail[fol_idx].y;
+            fdir = pop_state.solo_porky ? pop_state.korndy_wait_dir : trail[fol_idx].dir;
+
+            pop_res = pop_trigger_b_b8(&pop_state, &g_rs,
+                                       &lead_x, &lead_y, &lead_dir, &lead_char,
+                                       &fx, &fy, &fdir);
+            if (pop_res == 2 && !pop_state.solo_porky) {
+                init_trail(lead_x, lead_y);
+            } else if (pop_res == 1 && map_current() == MAP_BRAMBLOS_RAVINE &&
+                       !map_is_ravine_bridge_dropped() &&
+                       pop_state.hh_x >= 140 && pop_state.hh_x <= 172 &&
+                       pop_state.hh_y >= 56 && pop_state.hh_y <= 88) {
+                /* Launched hedgehog landed right on the far wooden switch! */
+                pop_run_bridge_drop_and_rejoin_b8(&pop_state, &g_rs,
+                                                  &lead_x, &lead_y, &lead_dir, &lead_char,
+                                                  &fx, &fy, &fdir);
+            }
+            cam_x = g_rs.out_cam_x;
+            cam_y = g_rs.out_cam_y;
+            prev_keys = joypad();
+            continue;
         }
 
         /* 2. 4-Way Movement & Directional Facing */
@@ -424,6 +485,64 @@ static void run_overworld(uint8_t scene_preset) {
                            &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
                 prev_keys = joypad();
                 continue;
+            }
+            /* North Trail Exit -> North Trail Ravine (Milestone 4 Scene 2!) */
+            if ((keys & J_UP) && lead_y < 10 && lead_x >= 104 && lead_x <= 144) {
+                switch_map(MAP_BRAMBLOS_RAVINE, 120, 220, DIR_UP, lead_char, npc_ticks,
+                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                prev_keys = joypad();
+                continue;
+            }
+        } else if (map_current() == MAP_BRAMBLOS_RAVINE) {
+            /* South Ravine Exit -> Return cleanly to Bramblos Base Camp (when duo is together) */
+            if (!pop_state.solo_porky && (keys & J_DOWN) && lead_y >= 228 &&
+                lead_x >= 104 && lead_x <= 144) {
+                switch_map(MAP_BRAMBLOS_CAMP, 120, 18, DIR_DOWN, lead_char, npc_ticks,
+                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
+                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                prev_keys = joypad();
+                continue;
+            }
+            /* Scene 2: Organic Popping Unlock Cutscene when approaching the ravine edge! */
+            if (!pop_state.cutscene_done && lead_y <= 148) {
+                int16_t fx = lead_x, fy = lead_y + 16;
+                uint8_t fdir = DIR_UP;
+                pop_run_ravine_cutscene_b8(&pop_state, &g_rs,
+                                           &lead_x, &lead_y, &lead_dir, &lead_char,
+                                           &fx, &fy, &fdir);
+                cam_x = g_rs.out_cam_x;
+                cam_y = g_rs.out_cam_y;
+                prev_keys = joypad();
+                continue;
+            }
+            /* Far-ledge chunky wooden bridge-release switch (x=19..20, y=9 -> px=152..167, py=72..79) */
+            if (!map_is_ravine_bridge_dropped() &&
+                lead_x + 12 >= 152 && lead_x + 3 < 168 &&
+                lead_y + 14 >= 72 && lead_y + 7 < 82) {
+                int16_t fx = pop_state.korndy_wait_x;
+                int16_t fy = pop_state.korndy_wait_y;
+                uint8_t fdir = pop_state.korndy_wait_dir;
+                pop_run_bridge_drop_and_rejoin_b8(&pop_state, &g_rs,
+                                                  &lead_x, &lead_y, &lead_dir, &lead_char,
+                                                  &fx, &fy, &fdir);
+                init_trail(lead_x, lead_y);
+                cam_x = g_rs.out_cam_x;
+                cam_y = g_rs.out_cam_y;
+                prev_keys = joypad();
+                continue;
+            }
+            /* Post-bridge solo rejoin if Mr. Porky walks back up to waiting Korndy */
+            if (pop_state.solo_porky && map_is_ravine_bridge_dropped()) {
+                int16_t rdx = lead_x - pop_state.korndy_wait_x;
+                int16_t rdy = lead_y - pop_state.korndy_wait_y;
+                if (rdx < 0) rdx = -rdx;
+                if (rdy < 0) rdy = -rdy;
+                if (rdx <= 20 && rdy <= 20) {
+                    pop_state.solo_porky = 0;
+                    init_trail(lead_x, lead_y);
+                    sfx_heal();
+                }
             }
         }
 
@@ -737,6 +856,7 @@ static void run_overworld(uint8_t scene_preset) {
 
         prev_keys = keys;
         npc_ticks++;
+        pop_tick_b8(&pop_state);
 
         /* 5. Y-Sorted Render & Hardware Update */
         render_scene(lead_x, lead_y, lead_dir, lead_char, lead_frame, moved,

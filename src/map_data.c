@@ -76,6 +76,7 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_LOG_BENCH ||
         t == TILE_PASTE_JAR ||
         t == TILE_STUMP || t == TILE_MOSS_DIRT ||
+        t == TILE_SWITCH_DN || t == TILE_LOG_BRIDGE || t == TILE_RAVINE_POST ||
         (t >= TILE_BRIDGE_PLANK && t <= TILE_BRIDGE_RAIL_R) ||
         (t >= TILE_STALL_CTR_L && t <= TILE_STALL_CTR_R)) {
         return PAL_WOOD;
@@ -83,12 +84,14 @@ static uint8_t tile_palette_b3(uint8_t t) {
     if ((t >= TILE_ROOF_L && t <= TILE_WALL_R) ||
         t == TILE_MAILBOX || t == TILE_CHIMNEY ||
         t == TILE_INT_WALL || t == TILE_COUNTER || t == TILE_DOORMAT ||
+        t == TILE_SWITCH_UP ||
         (t >= TILE_TENT_TL && t <= TILE_CAMPFIRE) ||
         (t >= TILE_STALL_AWN_L && t <= TILE_STALL_AWN_R)) {
         return PAL_HOUSE;
     }
     if (t == TILE_WINDOW || (t >= TILE_WATER && t <= TILE_LILYPAD) ||
-        t == TILE_CAMP_ROCK || t == TILE_CAMP_HEARTH) {
+        t == TILE_CAMP_ROCK || t == TILE_CAMP_HEARTH ||
+        (t >= TILE_RAVINE_TOP && t <= TILE_RAVINE_BOT)) {
         return PAL_WATER;
     }
     if ((t >= TILE_COUCH_TL && t <= TILE_COUCH_BR) ||
@@ -578,12 +581,10 @@ static void build_bramblos_camp_b3(uint8_t *buf) {
     /* Woodland spur west to Pillowhead's Bramblos couch clearing (x=5..13, y=23..25) */
     fill_r(buf, 5, 23, 9, 3, TILE_MOSS_DIRT);
 
-    /* 4. North Ravine Trail Exit (Scene 2 stub cleanly blocked by brambles) */
+    /* 4. North Ravine Trail Exit (OPEN to Milestone 4 Scene 2: North Trail Ravine!) */
     set_t(buf, 13, 4, TILE_ARCH_L);
     set_t(buf, 18, 4, TILE_ARCH_R);
-    fill_r(buf, 14, 3, 4, 1, TILE_BRAMBLE);
-    fill_r(buf, 14, 1, 4, 2, TILE_BRAMBLE);
-    set_t(buf, 12, 5, TILE_SIGN);   /* Blocked ravine trail sign */
+    set_t(buf, 12, 5, TILE_SIGN);   /* North Trail Ravine sign */
 
     /* 5. South Entrance Archway back to Burrowen Bridge */
     set_t(buf, 13, 29, TILE_ARCH_L);
@@ -665,7 +666,103 @@ static void build_bramblos_camp_b3(uint8_t *buf) {
     set_t(buf, 24, 7, TILE_PASTE_DRUM);
 }
 
-void map_build_banked(uint8_t map_id, uint8_t rift_state, uint8_t *buf) BANKED {
+static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
+    uint8_t x, y;
+
+    /* 1. Deep PNW pine-needle forest floor with lush ferns */
+    for (y = 0; y < MAP_H; y++) {
+        for (x = 0; x < MAP_W; x++) {
+            uint8_t h = (uint8_t)((x * 7 + y * 5) & 15);
+            if (h == 3 || h == 12) {
+                set_t(buf, x, y, TILE_FERN);
+            } else {
+                set_t(buf, x, y, TILE_PINE_FLOOR);
+            }
+        }
+    }
+
+    /* 2. Dense 3-tier evergreen pine forest perimeter */
+    for (x = 0; x < MAP_W; x += 2) {
+        if (x < 12 || x >= 20) {
+            place_pine_b3(buf, x, 0);
+            place_pine_b3(buf, x, 2);
+            place_pine_b3(buf, x, 28);
+            place_pine_b3(buf, x, 30);
+        }
+    }
+    for (y = 4; y < 28; y += 2) {
+        place_pine_b3(buf, 0,  y);
+        place_pine_b3(buf, 2,  y);
+        place_pine_b3(buf, 28, y);
+        place_pine_b3(buf, 30, y);
+    }
+    /* Framing pines & boulders */
+    place_pine_b3(buf, 4,  4);
+    place_pine_b3(buf, 6,  4);
+    place_pine_b3(buf, 24, 4);
+    place_pine_b3(buf, 26, 4);
+    place_pine_b3(buf, 4,  24);
+    place_pine_b3(buf, 26, 24);
+    set_t(buf, 5,  8,  TILE_CAMP_ROCK);
+    set_t(buf, 26, 8,  TILE_CAMP_ROCK);
+    set_t(buf, 6,  19, TILE_STUMP);
+    set_t(buf, 25, 19, TILE_STUMP);
+
+    /* 3. North-South Woodland Trail + Near Bank & Far Ledge clearings */
+    fill_r(buf, 13, 0,  1, 32, TILE_PATH_W);
+    fill_r(buf, 14, 0,  4, 32, TILE_MOSS_DIRT);
+    fill_r(buf, 18, 0,  1, 32, TILE_PATH_E);
+
+    /* Wide near-bank clearing south of ravine (x=8..23, y=16..22) */
+    fill_r(buf, 8, 16, 16, 7, TILE_MOSS_DIRT);
+    /* Wide far-ledge clearing north of ravine (x=8..23, y=6..11) */
+    fill_r(buf, 8, 6,  16, 6, TILE_MOSS_DIRT);
+
+    /* 4. Deep 2-Logical-Tile (4x8 = 32px) Forest Ravine spanning entire clearing (x=4..27, y=12..15) */
+    fill_r(buf, 4, 12, 24, 1, TILE_RAVINE_TOP);
+    fill_r(buf, 4, 13, 24, 2, TILE_RAVINE_VOID);
+    fill_r(buf, 4, 15, 24, 1, TILE_RAVINE_BOT);
+
+    /* Dismantled bridge posts on both near & far banks */
+    set_t(buf, 13, 11, TILE_RAVINE_POST);
+    set_t(buf, 18, 11, TILE_RAVINE_POST);
+    set_t(buf, 13, 16, TILE_RAVINE_POST);
+    set_t(buf, 18, 16, TILE_RAVINE_POST);
+
+    /* 5. Chunky Wooden Bridge-Release Switch on the Far Ledge (x=19..20, y=9) */
+    if (bridge_dropped) {
+        set_t(buf, RAVINE_SWITCH_TX,     RAVINE_SWITCH_TY, TILE_SWITCH_DN);
+        set_t(buf, RAVINE_SWITCH_TX + 1, RAVINE_SWITCH_TY, TILE_SWITCH_DN);
+        fill_r(buf, 14, RAVINE_BRIDGE_Y_TOP, 4, 4, TILE_LOG_BRIDGE);
+    } else {
+        set_t(buf, RAVINE_SWITCH_TX,     RAVINE_SWITCH_TY, TILE_SWITCH_UP);
+        set_t(buf, RAVINE_SWITCH_TX + 1, RAVINE_SWITCH_TY, TILE_SWITCH_UP);
+    }
+
+    /* 6. Near-bank contractor sign + PASTE(TM) encroachment props */
+    set_t(buf, 11, 17, TILE_SIGN);
+    place_tapped_pine_b3(buf, 5, 20);
+    set_t(buf, 7, 21, TILE_SAP_HOSE_WAVE);
+    set_t(buf, 8, 21, TILE_PASTE_DRUM);
+
+    /* Far-ledge PASTE(TM) drum & log bench */
+    set_t(buf, 9,  7,  TILE_PASTE_DRUM);
+    set_t(buf, 10, 7,  TILE_PASTE_JAR);
+    set_t(buf, 22, 8,  TILE_STUMP);
+
+    /* 7. North Bulk Depot Trail Exit Stub (Milestone 5) */
+    set_t(buf, 13, 4, TILE_ARCH_L);
+    set_t(buf, 18, 4, TILE_ARCH_R);
+    fill_r(buf, 14, 3, 4, 1, TILE_BRAMBLE);
+    fill_r(buf, 14, 1, 4, 2, TILE_BRAMBLE);
+    set_t(buf, 12, 5, TILE_SIGN);
+
+    /* 8. South Archway back to Bramblos Base Camp */
+    set_t(buf, 13, 29, TILE_ARCH_L);
+    set_t(buf, 18, 29, TILE_ARCH_R);
+}
+
+void map_build_banked(uint8_t map_id, uint8_t rift_state, uint8_t bridge_dropped, uint8_t *buf) BANKED {
     if (map_id == MAP_BUNGALOW) {
         build_bungalow_b3(buf);
     } else if (map_id == MAP_MARKET) {
@@ -674,6 +771,8 @@ void map_build_banked(uint8_t map_id, uint8_t rift_state, uint8_t *buf) BANKED {
         build_bridge_b3(buf);
     } else if (map_id == MAP_BRAMBLOS_CAMP) {
         build_bramblos_camp_b3(buf);
+    } else if (map_id == MAP_BRAMBLOS_RAVINE) {
+        build_bramblos_ravine_b3(buf, bridge_dropped);
     } else {
         build_burrowen_b3(buf);
     }
@@ -690,6 +789,7 @@ void map_fill_attrs_banked(const uint8_t *buf, uint8_t *attr_row, uint8_t y) BAN
 uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
                                uint8_t megaphone_heard, uint8_t fluffy_cleared,
                                uint8_t rift_state,
+                               int16_t ravine_hh_x, int16_t ravine_hh_y,
                                int16_t px, int16_t py) BANKED {
     uint8_t tx, ty, t;
     if (px < 0 || py < 0 || px >= MAP_W * 8 || py >= MAP_H * 8) return 1;
@@ -736,6 +836,12 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
             py >= CAMP_HH1_Y + 6 && py < CAMP_HH1_Y + 15) return 1;
         if (px >= CAMP_HH2_X + 2 && px < CAMP_HH2_X + 14 &&
             py >= CAMP_HH2_Y + 6 && py < CAMP_HH2_Y + 15) return 1;
+    } else if (map_id == MAP_BRAMBLOS_RAVINE) {
+        /* Launchable napping hedgehog on the ravine bank */
+        if (px >= ravine_hh_x + 2 && px < ravine_hh_x + 14 &&
+            py >= ravine_hh_y + 7 && py < ravine_hh_y + 15) {
+            return 1;
+        }
     }
 
     tx = (uint8_t)(px >> 3);
@@ -746,7 +852,9 @@ uint8_t map_is_solid_px_banked(const uint8_t *buf, uint8_t map_id,
         t == TILE_RUG || t == TILE_DOORMAT ||
         t == TILE_BRIDGE_PLANK || t == TILE_RIFT_PATCH ||
         t == TILE_PINE_FLOOR || t == TILE_FERN ||
-        t == TILE_MOSS_DIRT || t == TILE_CAMP_HEARTH) {
+        t == TILE_MOSS_DIRT || t == TILE_CAMP_HEARTH ||
+        t == TILE_SWITCH_UP || t == TILE_SWITCH_DN ||
+        t == TILE_LOG_BRIDGE) {
         return 0;
     }
     return 1;
@@ -756,6 +864,7 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
                                   uint8_t megaphone_heard, uint8_t fluffy_met,
                                   uint8_t fluffy_cleared, uint8_t active_disguise,
                                   uint8_t rift_state,
+                                  int16_t ravine_hh_x, int16_t ravine_hh_y,
                                   int16_t px, int16_t py) BANKED {
     uint8_t tx, ty, t;
     if (px < 0 || py < 0 || px >= MAP_W * 8 || py >= MAP_H * 8) {
@@ -822,6 +931,22 @@ uint8_t map_check_interact_banked(const uint8_t *buf, uint8_t map_id,
         if (t >= TILE_TAPPED_TL && t <= TILE_TAPPED_BR) return INTERACT_TAPPED_TREE;
         if (t >= TILE_TENT_TL && t <= TILE_TENT_BR) return INTERACT_TENT;
         if (t == TILE_CAMPFIRE || t == TILE_PASTE_JAR) return INTERACT_CAMPFIRE;
+        return INTERACT_NONE;
+    }
+
+    if (map_id == MAP_BRAMBLOS_RAVINE) {
+        if (px >= ravine_hh_x - 6 && px <= ravine_hh_x + 22 &&
+            py >= ravine_hh_y - 4 && py <= ravine_hh_y + 20) {
+            return INTERACT_RAVINE_HH;
+        }
+        if (t == TILE_SWITCH_UP || t == TILE_SWITCH_DN) return INTERACT_RAVINE_SWITCH;
+        if (t == TILE_SIGN) {
+            if (ty < 10) return INTERACT_DEPOT_GATE;
+            return INTERACT_RAVINE_SIGN;
+        }
+        if (t == TILE_BRAMBLE) return INTERACT_DEPOT_GATE;
+        if (t == TILE_PASTE_DRUM || t == TILE_SAP_HOSE || t == TILE_SAP_HOSE_WAVE) return INTERACT_PASTE_DRUM;
+        if (t >= TILE_TAPPED_TL && t <= TILE_TAPPED_BR) return INTERACT_TAPPED_TREE;
         return INTERACT_NONE;
     }
 
