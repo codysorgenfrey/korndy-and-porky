@@ -1270,8 +1270,9 @@ static uint8_t dev_scene_select_run_b6(void) {
     put_bg_str(2, 2, "DEV SCENE SELECT", PAL_TITLE);
     for (i = 0; i < SCENE_PRESET_COUNT; i++) {
         uint8_t row = (uint8_t)(4 + i * 2);
-        put_bg_str(1, row, (i == sel) ? ">" : " ", PAL_TITLE);
-        put_bg_str(2, row, dev_scene_labels[i], (i == sel) ? PAL_TITLE : PAL_UI);
+        uint8_t pal = (i == sel) ? PAL_TITLE : PAL_UI;
+        put_bg_str(1, row, (i == sel) ? ">" : " ", pal);
+        put_bg_str(2, row, dev_scene_labels[i], pal);
     }
     put_bg_str(2, 16, "A:GO    B:TITLE", PAL_UI);
 
@@ -1302,8 +1303,8 @@ static uint8_t dev_scene_select_run_b6(void) {
         }
 
         if (sel != prev_sel) {
-            uint8_t old_row = (uint8_t)(5 + prev_sel * 2);
-            uint8_t new_row = (uint8_t)(5 + sel * 2);
+            uint8_t old_row = (uint8_t)(4 + prev_sel * 2);
+            uint8_t new_row = (uint8_t)(4 + sel * 2);
             put_bg_str(1, old_row, " ", PAL_UI);
             put_bg_str(2, old_row, dev_scene_labels[prev_sel], PAL_UI);
             put_bg_str(1, new_row, ">", PAL_TITLE);
