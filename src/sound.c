@@ -226,6 +226,44 @@ void sfx_strum(void) BANKED {
     }
 }
 
+void sfx_pfft(void) BANKED {
+    /* Tiny soft smoke "pfft" when pressing B during Korndy's cooldown */
+    NR41_REG = 0x10;
+    NR42_REG = 0x61;
+    NR43_REG = 0x22;
+    NR44_REG = 0xC0;
+}
+
+void sfx_sparkle(void) BANKED {
+    /* Quick bright chirp when Korndy's fresh yellow cob regrows */
+    NR10_REG = 0x16;
+    NR11_REG = 0x80;
+    NR12_REG = 0xC1;
+    NR13_REG = 0x90;
+    NR14_REG = 0x87;
+}
+
+void sfx_switch(void) BANKED {
+    /* Chunky wooden switch click + heavy log bridge drop */
+    NR21_REG = 0x80;
+    NR22_REG = 0xE1;
+    NR23_REG = 0x40;
+    NR24_REG = 0x85;
+    NR41_REG = 0x08;
+    NR42_REG = 0xE3;
+    NR43_REG = 0x65;
+    NR44_REG = 0x80;
+}
+
+void sfx_zippo(void) BANKED {
+    /* Crisp metallic Zippo lighter flick */
+    NR10_REG = 0x00;
+    NR11_REG = 0x40;
+    NR12_REG = 0xD1;
+    NR13_REG = 0xD0;
+    NR14_REG = 0x87;
+}
+
 /* Smoothly fade a CGB RGB555 color toward pure black RGB(0,0,0) (steps 0..5) */
 static palette_color_t blend_to_black(palette_color_t c, uint8_t step) {
     uint8_t r = (uint8_t)(c & 0x1F);

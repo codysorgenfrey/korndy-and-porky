@@ -1809,16 +1809,16 @@ WORLD_TILES = [
         "11211211",
         "33333333",
     ],
-    # 163: TILE_PASTE_DRUM (BG Pal 5: PASTE(TM) Bulk Drum stenciled ZONE 2)
+    # 163: TILE_PASTE_DRUM (BG Pal 5: 16x16 PASTE(TM) Bulk Sap Drum top-left)
     [
-        "03333330",
-        "31111113",
-        "33333333",
-        "31111113",
-        "31313113",
-        "32222223",
-        "32122123",
-        "03333330",
+        "00033333",
+        "00311111",
+        "03111111",
+        "03333333",
+        "03112222",
+        "03111222",
+        "03333333",
+        "03112222",
     ],
     # 164: TILE_TENT_TL (BG Pal 3: cozy campground tent top-left)
     [
@@ -2017,6 +2017,182 @@ WORLD_TILES = [
         "00003133",
         "00003211",
         "00000333",
+    ],
+    # 182: TILE_RAVINE_TOP (BG Pal 6: north rocky cliff wall dropping into forest ravine)
+    [
+        "00000000",
+        "33333333",
+        "12211221",
+        "22322232",
+        "23223222",
+        "32332332",
+        "33233323",
+        "33333333",
+    ],
+    # 183: TILE_RAVINE_VOID (BG Pal 6: deep dark forest chasm floor)
+    [
+        "33333333",
+        "33233333",
+        "33333323",
+        "33333333",
+        "32333333",
+        "33332333",
+        "33333333",
+        "33323333",
+    ],
+    # 184: TILE_RAVINE_BOT (BG Pal 6: south cliff rim overhanging the ravine)
+    [
+        "33333333",
+        "32332332",
+        "22232223",
+        "11221122",
+        "33333333",
+        "00000000",
+        "00000000",
+        "00000000",
+    ],
+    # 185: TILE_SWITCH_UP (BG Pal 3: 16x16 raised floor switch top-left)
+    [
+        "03333333",
+        "33222222",
+        "32333333",
+        "32311111",
+        "32311222",
+        "32312222",
+        "32312222",
+        "32312222",
+    ],
+    # 186: TILE_SWITCH_DN (BG Pal 2: 16x16 pressed-down floor switch top-left)
+    [
+        "00000000",
+        "03333333",
+        "33222222",
+        "32333333",
+        "32322222",
+        "32322111",
+        "32322122",
+        "32322222",
+    ],
+    # 187: TILE_LOG_BRIDGE (BG Pal 2: walkable rustic log bridge planks over ravine)
+    [
+        "33333333",
+        "11121112",
+        "22222222",
+        "33333333",
+        "12111121",
+        "22222222",
+        "33333333",
+        "11211112",
+    ],
+    # 188: TILE_RAVINE_POST (BG Pal 2: dismantled bridge stump/post on ravine bank)
+    [
+        "00333300",
+        "03111230",
+        "03121230",
+        "03222230",
+        "03212230",
+        "03222230",
+        "00333300",
+        "00000000",
+    ],
+    # 189: TILE_PASTE_DRUM_TR (BG Pal 5: 16x16 PASTE(TM) Bulk Sap Drum top-right)
+    [
+        "33333000",
+        "11122300",
+        "11222230",
+        "33333330",
+        "22222230",
+        "22211230",
+        "33333330",
+        "22222230",
+    ],
+    # 190: TILE_PASTE_DRUM_BL (BG Pal 5: 16x16 PASTE(TM) Bulk Sap Drum bottom-left)
+    [
+        "03112222",
+        "03133133",
+        "03112222",
+        "03333333",
+        "03112222",
+        "03122222",
+        "00333333",
+        "00000000",
+    ],
+    # 191: TILE_PASTE_DRUM_BR (BG Pal 5: 16x16 PASTE(TM) Bulk Sap Drum bottom-right)
+    [
+        "22222230",
+        "31332230",
+        "22222230",
+        "33333330",
+        "22222230",
+        "22222230",
+        "33333300",
+        "00000000",
+    ],
+    # 192: TILE_SWITCH_UP_TR (BG Pal 3: 16x16 raised floor switch top-right)
+    [
+        "33333330",
+        "22222233",
+        "33333323",
+        "11122323",
+        "22222323",
+        "22222323",
+        "22222323",
+        "22222323",
+    ],
+    # 193: TILE_SWITCH_UP_BL (BG Pal 3: 16x16 raised floor switch bottom-left)
+    [
+        "32312222",
+        "32322222",
+        "32333333",
+        "32233333",
+        "33222222",
+        "33333333",
+        "03333333",
+        "00000000",
+    ],
+    # 194: TILE_SWITCH_UP_BR (BG Pal 3: 16x16 raised floor switch bottom-right)
+    [
+        "22222323",
+        "22222323",
+        "33333323",
+        "33333223",
+        "22222233",
+        "33333333",
+        "33333330",
+        "00000000",
+    ],
+    # 195: TILE_SWITCH_DN_TR (BG Pal 2: 16x16 pressed-down floor switch top-right)
+    [
+        "00000000",
+        "33333330",
+        "22222233",
+        "33333323",
+        "22222323",
+        "11222323",
+        "22222323",
+        "22222323",
+    ],
+    # 196: TILE_SWITCH_DN_BL (BG Pal 2: 16x16 pressed-down floor switch bottom-left)
+    [
+        "32322222",
+        "32322222",
+        "32333333",
+        "32222222",
+        "33333333",
+        "03333333",
+        "00000000",
+        "00000000",
+    ],
+    # 197: TILE_SWITCH_DN_BR (BG Pal 2: 16x16 pressed-down floor switch bottom-right)
+    [
+        "22222323",
+        "22222323",
+        "33333323",
+        "22222223",
+        "33333333",
+        "33333330",
+        "00000000",
+        "00000000",
     ],
 ]
 
@@ -3199,15 +3375,181 @@ BRAD_1 = [
 ]
 
 
+# =========================================================================
+# Milestone 4 Scene 2: On-Demand Popping Trigger & FX Sprites (25 tiles total)
+# Loaded in VRAM Bank 1 at SPR1_POP_BASE = 92..116
+# 5 big 16x16 (2x2 tile) comical gag props + 5 8x8 FX tiles!
+# =========================================================================
+# 92..95: 16x16 Chrome Zippo lighter w/ open flip-lid & roaring flame (OPAL_EXTRA)
+POP_ZIPPO_16 = [
+    "........32......",
+    ".......3213.....",
+    "..333..32123....",
+    ".3113..32113....",
+    ".3113...3223....",
+    ".3113..333333...",
+    ".333333311113...",
+    "....311111113...",
+    "....311111213...",
+    "....311112213...",
+    "....311122113...",
+    "....311221113...",
+    "....311111113...",
+    "....311111123...",
+    "....333333333...",
+    "................",
+]
+
+# 96..99: 16x16 Stone-faced Mr. Porky haymaker fist w/ speed lines (OPAL_PORKY_SKIN)
+POP_FIST_16 = [
+    "................",
+    "......3333333...",
+    ".....311111113..",
+    ".33.31131131113.",
+    "....31131131113.",
+    "333.31111111123.",
+    "....31111111223.",
+    ".33.31111112223.",
+    "....31133312223.",
+    "....3113112223..",
+    ".....32222223...",
+    "......333333....",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+
+# 100..103: 16x16 Twin defibrillator paddles w/ handles & zap arc (OPAL_KORNDY_SHOES)
+POP_DEFIB_16 = [
+    "..3333....3333..",
+    ".322223..322223.",
+    "..3333....3333..",
+    ".311113..311113.",
+    "3111113131111113",
+    "3112113331121113",
+    "3111113131111113",
+    ".333333..333333.",
+    "......313.......",
+    ".....3113.......",
+    "......3113......",
+    ".......313......",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+
+# 104..107: 16x16 Nuclear hot sauce bottle w/ skull label & flame drip (OPAL_EXTRA)
+POP_SAUCE_16 = [
+    "......3333......",
+    "......3113......",
+    "......3333......",
+    "......3223......",
+    ".....322223.....",
+    "....32222223....",
+    "...3222222223...",
+    "...3221111223...",
+    "...3211313123...",
+    "...3211111123...",
+    "...3211333123...",
+    "...3221111223...",
+    "...3222222223...",
+    "...3222222223...",
+    "....33333333....",
+    "................",
+]
+
+# 108..111: 16x16 Heavy-metal spiked over-ear headphones (OPAL_KORNDY_SHOES)
+POP_PHONES_16 = [
+    "....3..33..3....",
+    "....33322333....",
+    "..332222222233..",
+    ".32233333333223.",
+    ".323........323.",
+    "3323........3233",
+    "3123........3213",
+    "3123........3213",
+    "3123........3213",
+    "3123........3213",
+    "3223........3223",
+    "3333........3333",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+
+# 112: Big puffy popcorn smoke cloud (OPAL_KORNDY_SHOES)
+POP_SMOKE_L = [
+    "..3333..",
+    ".311113.",
+    "31111123",
+    "31111223",
+    "31122223",
+    ".322223.",
+    "..3333..",
+    "........",
+]
+
+# 98: Small "pfft" smoke puff (OPAL_KORNDY_SHOES)
+POP_SMOKE_S = [
+    "........",
+    "...33...",
+    "..3113..",
+    ".311123.",
+    "..3223..",
+    "...33...",
+    "........",
+    "........",
+]
+
+# 99: Regrown cob ready sparkle (OPAL_KORNDY_BODY: 1=bright yellow, 2=gold, 3=outline)
+POP_SPARK = [
+    "...3....",
+    "...1....",
+    "..313...",
+    "3112113.",
+    "..313...",
+    "...1....",
+    "...3....",
+    "........",
+]
+
+# 100: Comic starburst blast (OPAL_EXTRA)
+POP_BLAST = [
+    "3..2..3.",
+    ".2.1.2..",
+    "..212...",
+    "2111112.",
+    "..212...",
+    ".2.1.2..",
+    "3..2..3.",
+    "........",
+]
+
+# 101: Electric zap / heavy-metal lightning bolt (OPAL_KORNDY_BODY)
+POP_ZAP = [
+    "....33..",
+    "...313..",
+    "..3113..",
+    ".311113.",
+    "...313..",
+    "..313...",
+    ".313....",
+    "..3.....",
+]
+
+
 def build_bg_tileset():
     tiles = []
     for ch in FONT_CHARS:
         tiles.append(FONT_GLYPHS[ch])
     tiles.extend(UI_TILES)
     tiles.extend(WORLD_TILES)
-    assert len(tiles) == 182, f"Expected 182 BG tiles, got {len(tiles)}"
+    assert len(tiles) == 198, f"Expected 198 BG tiles, got {len(tiles)}"
 
-    img = make_indexed_img(128, 96)
+    img = make_indexed_img(128, 104)
     for i, t in enumerate(tiles):
         blit_tile(img, i % 16, i // 16, t)
     out = os.path.join(ROOT, "assets", "tiles", "bg_tileset.png")
@@ -3317,6 +3659,29 @@ def build_camp_npcs_sheet():
     print(f"Wrote {out} (24 tiles)")
 
 
+def build_pop_fx_sheet():
+    props_16 = [
+        POP_ZIPPO_16, POP_FIST_16, POP_DEFIB_16, POP_SAUCE_16, POP_PHONES_16,
+    ]
+    fx_8 = [
+        POP_SMOKE_L, POP_SMOKE_S, POP_SPARK, POP_BLAST, POP_ZAP,
+    ]
+    tiles = []
+    for p16 in props_16:
+        # Row-major 2x2 tiles: TL, TR, BL, BR
+        tiles.append([row[0:8]  for row in p16[0:8]])
+        tiles.append([row[8:16] for row in p16[0:8]])
+        tiles.append([row[0:8]  for row in p16[8:16]])
+        tiles.append([row[8:16] for row in p16[8:16]])
+    tiles.extend(fx_8)
+    img = make_indexed_img(8, 8 * len(tiles))
+    for i, t in enumerate(tiles):
+        blit_tile(img, 0, i, t)
+    out = os.path.join(ROOT, "assets", "sprites", "pop_fx.png")
+    img.save(out)
+    print(f"Wrote {out} ({len(tiles)} tiles)")
+
+
 if __name__ == "__main__":
     build_bg_tileset()
     build_korndy_sheet()
@@ -3327,3 +3692,4 @@ if __name__ == "__main__":
     build_market_npcs_sheet()
     build_disguises_sheet()
     build_camp_npcs_sheet()
+    build_pop_fx_sheet()

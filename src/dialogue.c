@@ -15,6 +15,7 @@ static uint8_t win_attr[WIN_W * WIN_H];
 
 static void draw_page(const DialoguePage *page) {
     uint8_t x, y, i, line_idx, col, box_pal;
+    uint8_t prev_bank = _current_bank;
     static const uint8_t text_rows[3] = { 2, 3, 4 };
     const char *p;
 
@@ -88,7 +89,7 @@ static void draw_page(const DialoguePage *page) {
         }
     }
 
-    SWITCH_ROM(1);
+    SWITCH_ROM(prev_bank);
 
     VBK_REG = VBK_TILES;
     set_win_tiles(0, 0, WIN_W, WIN_H, win_buf);
@@ -299,6 +300,22 @@ void dialogue_show_interaction(uint8_t interact_id, uint8_t lead_char,
             break;
         case INTERACT_RAVINE_BLOCK:
             run_dialogue(dlg_ravine_block, 2);
+            break;
+        case INTERACT_RAVINE_SIGN:
+            run_dialogue(dlg_ravine_sign, 1);
+            break;
+        case INTERACT_RAVINE_SWITCH:
+            if (map_is_ravine_bridge_dropped()) {
+                run_dialogue(dlg_ravine_switch_dn, 1);
+            } else {
+                run_dialogue(dlg_ravine_switch_up, 1);
+            }
+            break;
+        case INTERACT_RAVINE_HH:
+            run_dialogue(dlg_ravine_hh, 2);
+            break;
+        case INTERACT_DEPOT_GATE:
+            run_dialogue(dlg_depot_gate, 2);
             break;
         default:
             break;

@@ -109,9 +109,10 @@ uint8_t draw_carried_booth(uint8_t oam, int16_t sx, int16_t sy) BANKED {
 uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
                     uint8_t step, uint8_t active_disguise) BANKED {
     uint8_t popped = (active_disguise == DISGUISE_POPPED);
-    uint8_t flip_x = (!popped && dir == DIR_LEFT) ? 1 : 0;
+    uint8_t flip_x = (dir == DIR_LEFT) ? 1 : 0;
     uint8_t fidx = dir_to_frame_index(dir, step);
     uint8_t base = popped ? SPR_KORNDY_POPPED : (uint8_t)(SPR_KORNDY_BASE + fidx * 6);
+    uint8_t pop_bob = (popped && step) ? 1 : 0;
     uint8_t shoe_tile, r, c;
     uint8_t p_shoe;
     int16_t ky = sy - 8;
@@ -157,9 +158,7 @@ uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
         oam++;
     }
 
-    if (popped) {
-        shoe_tile = SPR_KORNDY_SHOES;
-    } else if (dir == DIR_LEFT || dir == DIR_RIGHT) {
+    if (dir == DIR_LEFT || dir == DIR_RIGHT) {
         shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 2));
     } else {
         shoe_tile = (uint8_t)(SPR_KORNDY_SHOES + (step ? 1 : 0));
@@ -179,7 +178,7 @@ uint8_t draw_korndy(uint8_t oam, int16_t sx, int16_t sy, uint8_t dir,
             uint8_t src_c = flip_x ? (uint8_t)(1 - c) : c;
             set_sprite_tile(oam, (uint8_t)(base + r * 2 + src_c));
             set_sprite_prop(oam, prop);
-            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(ky + 16 + r * 8));
+            move_sprite(oam, (uint8_t)(sx + 8 + c * 8), (uint8_t)(ky + 16 + r * 8 - pop_bob));
             oam++;
         }
     }
@@ -1234,6 +1233,7 @@ static const char *const dev_scene_labels[SCENE_PRESET_COUNT] = {
     "4.S5: DEADLIFT",
     "5.S6: BRIDGE BOSS",
     "6.M4: BRAMBLOS",
+    "7.M4: RAVINE POP",
 };
 
 static uint8_t dev_scene_select_run_b6(void) {
@@ -1269,7 +1269,7 @@ static uint8_t dev_scene_select_run_b6(void) {
 
     put_bg_str(2, 2, "DEV SCENE SELECT", PAL_TITLE);
     for (i = 0; i < SCENE_PRESET_COUNT; i++) {
-        uint8_t row = (uint8_t)(4 + i * 2);
+        uint8_t row = (uint8_t)(4 + i);
         uint8_t pal = (i == sel) ? PAL_TITLE : PAL_UI;
         put_bg_str(1, row, (i == sel) ? ">" : " ", pal);
         put_bg_str(2, row, dev_scene_labels[i], pal);
@@ -1303,8 +1303,8 @@ static uint8_t dev_scene_select_run_b6(void) {
         }
 
         if (sel != prev_sel) {
-            uint8_t old_row = (uint8_t)(4 + prev_sel * 2);
-            uint8_t new_row = (uint8_t)(4 + sel * 2);
+            uint8_t old_row = (uint8_t)(4 + prev_sel);
+            uint8_t new_row = (uint8_t)(4 + sel);
             put_bg_str(1, old_row, " ", PAL_UI);
             put_bg_str(2, old_row, dev_scene_labels[prev_sel], PAL_UI);
             put_bg_str(1, new_row, ">", PAL_TITLE);
