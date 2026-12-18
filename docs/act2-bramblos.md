@@ -107,40 +107,30 @@ To reach the **Bramblos PASTE™ Bulk Depot** north of camp, the duo crosses a *
 ## Milestone 6 — Act 2 Finale: Alexander & Brad Duo Boss Fight & Urchmere Trail
 
 ### Scene 5: Duo Boss Fight — Alexander & Brad *(The One-Liners)*
-- **The Setup:** Pasterick zooms off, and **PASTE™-glazed Alexander & Brad** block the amphitheater clearing!
-  - **Brad** hops up onto the **raised wooden camp stage** (too high to walk onto!) and strums lethal, hypnotic **Corporate Hold-Music Riffs** that send rolling beige soundwaves across the ground AND continuously refresh Alexander's slick PASTE™ glaze.
-  - **Alexander** patrols the lower clearing with a giant **PASTE™ Paint Roller**, charging at the duo with deadpan corporate one-liners (*"Time to flatten your curve."* / *"Let's circle back on your face."*).
-- **Shared Duo HP & Stakes:** Same **Duo HP bar** as Fluffy's bridge fight; getting hit by Alexander's roller or Brad's beige chord waves chunks HP, and hitting 0 HP sends you back to **Pillowhead's Bramblos couch**.
-- **The Winning Combo (3-Round Rhythm using Popping + Deadlift):**
-  1. **Dodge & Position:** Weave through Brad's acoustic soundwaves and bait **Alexander** into slamming his PASTE™ roller into one of the clearing's **heavy pine stumps / PASTE™ drums**, briefly rattling him and opening a **stage-side launch window**.
-  2. **POPPING (`B`):** Stand near the high stage ledge and press **`B`** — Mr. Porky cycles through his deadpan trigger animations to **Pop-Launch Mr. Porky** right up onto **Brad's raised stage**!
-  3. **DEADLIFT (`A`):** Brad can't dodge while mid-chord (*"Hold on, I'm stuck on the corporate bridge."*). As Mr. Porky, press **`A`** to **Deadlift** the giant **Water Barrel / Stage Amp** (or literally **Deadlift Brad himself** while he calmly keeps strumming!) and **heave it straight down onto Alexander**, washing off a layer of their beige PASTE™ glaze and shorting out Brad's hold-music loop!
+- **The Setup:** Pasterick peels out, and **PASTE™-crazed Alexander & Brad** slam the Bulk Depot bay door shut — eyes glazed over, completely beyond saving.
+  - **Brad** climbs up onto the **raised loading dock / stacked PASTE™ shipping pallets** (too high to walk onto!) and strums soothing, pleasantly hypnotic **Corporate Hold-Music Riffs** that send rolling beige soundwaves across the warehouse floor — maintaining a serene, cheerful soundtrack over the escalating industrial carnage.
+  - **Alexander** patrols the lower depot floor pushing a **motorized PASTE™ Paint Roller**, charging straight at the duo with deadpan corporate one-liners (*"Let's take this offline — permanently."* / *"Time to circle back through your skull."*).
+- **Shared Duo HP & Stakes:** Same **Duo HP bar** as Fluffy's bridge fight; getting hit by Alexander's motorized roller or Brad's beige chord waves chunks HP, and hitting 0 HP sends you back to **Pillowhead's Bramblos couch**.
+- **The Winning Combo (3-Round Absurd Escalation using Popping + Deadlift):**
+  1. **Bait & Sap-Hose:** Weave through Brad's soothing beige chord waves and bait **Alexander** into smashing a pressurized **sap barrel** — a **firehose of raw tree sap** blasts straight into his open mouth, pinning him in place furiously chugging (*"MMPH—SYNERGY—GULP!"*) and opening a **dock-side launch window**.
+  2. **POPPING (`B`):** Stand near the raised loading dock ledge and press **`B`** — Mr. Porky triggers Korndy's Pop-Blast to **launch Mr. Porky** straight up onto **Brad's raised loading dock**!
+  3. **DEADLIFT (`A`):** Brad can't dodge mid-chord (*"Hold on, I'm stuck on the corporate bridge."*). As Mr. Porky, press **`A`** to **Deadlift Brad himself** (still deadpan, still strumming pleasant hold music, unbroken-line face never flinching!) and **chuck him straight off the loading dock** onto Alexander and his spinning motorized **PASTE™ Roller** below!
 - **Escalation Across 3 Hits:**
-  - **Hit 1:** Brad switches to a faster, jazzier elevator-music riff; Alexander roller-charges twice.
-  - **Hit 2:** Brad cranks it to *"All-Hands Meeting Acoustic Solo"* (wider soundwaves); Alexander throws slippery PASTE™ puddles.
-  - **Hit 3 (KO!):** The final Deadlifted slam splashes them both clean! The beige glaze washes off in a comical shower of suds, Brad's guitar snaps back to a killer gritty campfire riff, and both guys blink back to normal.
+  - **Hit 1 — Rotisserie Roller:** Brad lands on Alexander's motorized PASTE™ Roller and gets **wrapped around it like a rotisserie chicken**, spinning rapidly while *still* strumming a dizzy Doppler-effect elevator chord before both get flung off. Brad climbs back up playing *"Q3 Earnings Bossa Nova"* (faster double waves) while sap-bloated Alexander charges twice.
+  - **Hit 2 — Face-Slapping Roller & Sap Balloon:** Brad lands **face-first on the spinning PASTE™ roller** (*slap-BOING-slap-BOING* at machine-gun speed as PASTE™ frantically tries and fails to fix his unbroken-line face), then flies off and his guitar headstock **clips sap-inflated Alexander**, sending both of them careening across the warehouse like a deflated balloon. Brad scrambles back up for *"All-Hands Meeting Acoustic Solo"* (wider soundwaves) while Alexander hurls leaking sap drums.
+  - **Hit 3 (FATAL KO — Shipped to the Void!):** Mr. Porky Deadlifts Brad one last time and **hurls him full-force into Alexander**, knocking both of them onto the **automated sap-drum conveyor belt**. The canning line slams a lid over them — **sealing Alexander & Brad inside a steel shipping drum** (Brad's pleasant hold music still calmly muffling from inside!), stamps it **"APPROVED"**, and **yeets the drum straight into the Baseline™ Rift**, which immediately sparks, belches smoke, and implodes!
 
-### Scene 6: Aftermath — Deformed & Proud → Urchmere Trail
-- Alexander & Brad wipe the last bits of beige PASTE™ off their cheeks and stare at each other.
-  > **Alexander:** *"Thank god — I'd rather be off-model than on-brand."*
-  > **Brad *(strumming one killer chord)*:** *"Same face, no notes."*
-  > **Mr. Porky:** *"..."* *(Respectful nod.)*
-- **The Next Lead:** Alexander & Brad hand over the **damp freight manifest** Pasterick dropped when he sped away:
-  - **Next Stop: Urchmere** — *Tuxedo Fishing Tournament (Waterfront Freight & TV Holding Pier)*.
-  - The **Baseline™ Rift** siphon hose snapped during the fight, shutting down PASTE™'s sap-blending operation — though Korndy notices a cluster of hedgehogs casually staring into the rift before waddling off toward Urchmere.
+### Scene 6: Aftermath — Shipped to the Void → Urchmere Trail
+- Dead silence in the smoking Bulk Depot — just the faint, fading echo of a muffled elevator-music chord from where the rift sealed shut, and the **damp freight manifest** fluttering down to the floor.
+  > **Korndy:** *"Well, kernel me sideways... I'm gonna tell myself they're fine."*
+  > **Mr. Porky:** *"..."* *(Cold, unbothered stare. Picks up the **damp freight manifest**.)*
+- **The Next Lead:** The manifest Pasterick dropped reveals their next destination:
+  - **Next Stop: Urchmere** — *Formal Fishing Tournament (Waterfront Freight & TV Holding Pier)*.
+  - The overloaded **loading chute** shorts out and collapses the **Baseline™ Rift** for good, shutting down PASTE™'s Bramblos sap-shipping operation — though Korndy notices a cluster of hedgehogs casually staring at the scorched spot where the rift was before waddling off toward Urchmere.
 - **Pillowhead Check-In:** Back at the couch clearing, Pillowhead takes a calm sip of coffee.
-  > **Pillowhead:** *"Missed her by five minutes, huh? Well, at least she's headed somewhere with a waterfront view. I'll pack the couch. See you in **Urchmere**."*
-- **Act 2 Complete!** The north archway out of Bramblos opens onto the **Urchmere Coastal Trail**.
+  > **Pillowhead:** *"Urchmere, huh? Nice. She's always wanted a waterfront view."*
+- **Act 2 Complete!** The east archway out of Bramblos opens onto the **Urchmere Coastal Trail**.
 
 ### Milestone 6 Playable Deliverables
-- Full **Alexander & Brad Duo Boss Fight** set-piece (raised stage + lower arena, Brad's acoustic beige soundwaves, Alexander's PASTE™ roller charges, **Popping (`B`) + Deadlift (`A`)** 3-hit combo, shared Duo HP + Pillowhead couch respawn).
-- Post-boss aftermath cutscene (Alexander & Brad freed, siphon hose snapped, damp Urchmere manifest), Pillowhead's Urchmere send-off, and Act 2 Complete screen / Urchmere trail gate unlock.
-
----
-
-## Open Questions / Tuning Knobs for Us to Dial In
-
-1. **Alexander & Brad's Voice & Inside Jokes:** Since they're based on real people, are there specific catchphrases, quirks, or guitar/outdoor jokes you want woven into their camp & boss dialogue?
-2. **Deadlift Target in the Boss Fight:** Should Mr. Porky Deadlift a **Water Barrel / Stage Amp** off the raised stage, or literally **Deadlift Brad himself** (while he calmly keeps strumming his guitar and never changes his face) and chuck him into Alexander?
-3. **Pasterick's "Batch #04" Slip:** Does escalating from *"discontinued"* (Act 1) to *"Batch #04 / off-inventory"* (Act 2) feel like the right pacing for Korndy's **Spindra Mesa Bio-Lab** mystery?
-4. **Rift Aftermath:** Should the siphon hose just snap during the boss fight, or should something weird pop *out* of the Bramblos Rift right before it seals?
+- Full **Alexander & Brad Duo Boss Fight** set-piece (raised loading dock + lower depot floor, Brad's soothing corporate hold-music soundwaves, Alexander's motorized PASTE™ roller + pressurized sap-firehose stun, **Popping (`B`) + Deadlift (`A`)** 3-hit absurd escalation from rotisserie roller → face-slap/sap-balloon → canned in a steel drum and shipped into the void, shared Duo HP + Pillowhead couch respawn).
+- Post-boss aftermath cutscene (muffled hold music fading as the rift implodes, damp Urchmere manifest), Pillowhead's Urchmere send-off, and Act 2 Complete screen / Urchmere trail gate unlock.

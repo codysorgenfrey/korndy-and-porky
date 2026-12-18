@@ -74,7 +74,7 @@ Teaches every core Act 1 mechanic naturally in ~10 minutes of play:
 3. **The Trail Forward:** When Fluffy keels over, a **PASTE™ Regional Rollout & Supply Schedule** *(handed to him by Pasterick to "secure the bridge")* flutters out of his tactical vest. It doesn't mention Pillowhead's TV at all — it's PASTE™'s actual expansion tour across Quilvane, giving Korndy & Mr. Porky the convoy's route to chase on their own:
    - **Burrowen** *(Farmers Market — ✓ Complete: Grassroots Free-Sample Launch)*
    - **Bramblos** *(Campground Depot — Bulk Drum Drop & Woodland Storage)*
-   - **Urchmere** *(Tuxedo Fishing Tournament — Event Sponsorship & Waterfront Freight)*
+   - **Urchmere** *(Formal Fishing Tournament — Event Sponsorship & Waterfront Freight)*
    - **Snoutia** *(Culinary Distribution — "Attn: Don Al Dente" / Exclusive Supply Contract)*
 
 ---
