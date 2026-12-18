@@ -15,6 +15,7 @@ static uint8_t win_attr[WIN_W * WIN_H];
 
 static void draw_page(const DialoguePage *page) {
     uint8_t x, y, i, line_idx, col, box_pal;
+    uint8_t prev_bank = _current_bank;
     static const uint8_t text_rows[3] = { 2, 3, 4 };
     const char *p;
 
@@ -88,7 +89,7 @@ static void draw_page(const DialoguePage *page) {
         }
     }
 
-    SWITCH_ROM(1);
+    SWITCH_ROM(prev_bank);
 
     VBK_REG = VBK_TILES;
     set_win_tiles(0, 0, WIN_W, WIN_H, win_buf);
