@@ -825,8 +825,29 @@ def build_brad():
         # Khaki shirt & olive cargo pants -> Pal 6
         return 2
 
-    return quantize_multipal(canvas, PAL_BRAD_555, base_pal_idx=4,
-                             ink_luma=95, pal_selector=sel, allow_interior_bg=False)
+    img, attrs = quantize_multipal(canvas, PAL_BRAD_555, base_pal_idx=4,
+                                   ink_luma=95, pal_selector=sel, allow_interior_bg=False)
+    # Restore crisp squinting/smiling eyes & brows lost during 56x56 downscale
+    px = img.load()
+    # Left eyebrow & eye (viewer's left)
+    for x in (24, 25, 26):
+        px[x, 10] = 2
+    px[24, 12] = 2
+    px[25, 12] = 3
+    px[26, 12] = 3
+    px[25, 13] = 3
+    px[26, 13] = 2
+    # Open a tiny peek under the right curly lock for his right eye & brow
+    for x, y in ((30, 11), (31, 11)):
+        px[x, y] = 2
+    for x, y in ((29, 12), (30, 12), (31, 12), (29, 13), (30, 14)):
+        px[x, y] = 1
+    px[30, 13] = 3
+    px[31, 13] = 3
+    # Subtle nose bridge above mustache
+    px[28, 14] = 2
+    px[28, 15] = 2
+    return img, attrs
 
 
 def build_korndy_disguised(base_img, base_attr, kind):

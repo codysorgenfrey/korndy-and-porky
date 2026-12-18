@@ -144,7 +144,11 @@
 #define TILE_MOSS_DIRT      175
 #define TILE_CAMP_ROCK      176
 #define TILE_CAMP_HEARTH    177
-#define BG_TILE_COUNT       178
+#define TILE_SAP_HOSE_WAVE  178
+#define TILE_SAP_HOSE_RD    179
+#define TILE_SAP_HOSE_V     180
+#define TILE_SAP_HOSE_DR    181
+#define BG_TILE_COUNT       182
 
 /* Sprite VRAM Bank 0 Layout (0..115 = 116 tiles) */
 #define SPR_KORNDY_BASE      0   /* 40 tiles: 6 frames x 6 tiles (16x24) + 4 shoe tiles */

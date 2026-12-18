@@ -99,7 +99,8 @@ static uint8_t tile_palette_b3(uint8_t t) {
     if ((t >= TILE_TV_TL && t <= TILE_TV_BR) ||
         t == TILE_MICROWAVE || t == TILE_SCORCH_WALL ||
         t == TILE_PASTE_MAILBOX ||
-        (t >= TILE_TAPPED_TL && t <= TILE_PASTE_DRUM)) {
+        (t >= TILE_TAPPED_TL && t <= TILE_PASTE_DRUM) ||
+        (t >= TILE_SAP_HOSE_WAVE && t <= TILE_SAP_HOSE_DR)) {
         return PAL_TV;
     }
     if (t == TILE_RUG || t == TILE_POSTER_L || t == TILE_POSTER_R || t == TILE_BLACK) {
@@ -632,29 +633,36 @@ static void build_bramblos_camp_b3(uint8_t *buf) {
     set_t(buf, 22, 20, TILE_PASTE_JAR);
     set_t(buf, 23, 18, TILE_PASTE_CRATE);
 
-    /* 11. Corporate Encroachment: Pale/Dry 3-Tier Tapped Pines + Hoses + Bulk Drums */
-    /* West sap extraction stations (spigot right -> hose -> drum) */
+    /* 11. Corporate Encroachment: Pale/Dry 3-Tier Tapped Pines + Varied Snaking Hoses + Bulk Drums */
+    /* West station 1: sagging curved hose straight to drum */
     place_tapped_pine_b3(buf, 4, 13);
-    set_t(buf, 6, 14, TILE_SAP_HOSE);
+    set_t(buf, 6, 14, TILE_SAP_HOSE_WAVE);
     set_t(buf, 7, 14, TILE_PASTE_DRUM);
 
-    place_tapped_pine_b3(buf, 4, 17);
-    set_t(buf, 6, 18, TILE_SAP_HOSE);
-    set_t(buf, 7, 18, TILE_PASTE_DRUM);
+    /* West station 2: staggered east, hose bends down & right into lower drum */
+    place_tapped_pine_b3(buf, 5, 17);
+    set_t(buf, 7, 18, TILE_SAP_HOSE_RD);
+    set_t(buf, 7, 19, TILE_SAP_HOSE_DR);
+    set_t(buf, 8, 19, TILE_PASTE_DRUM);
 
-    /* East sap extraction stations (spigot right -> hose -> drum) */
-    place_tapped_pine_b3(buf, 23, 13);
-    set_t(buf, 25, 14, TILE_SAP_HOSE);
-    set_t(buf, 26, 14, TILE_PASTE_DRUM);
+    /* East station 1: longer S-curve hose dropping down into drum */
+    place_tapped_pine_b3(buf, 23, 12);
+    set_t(buf, 25, 13, TILE_SAP_HOSE_RD);
+    set_t(buf, 25, 14, TILE_SAP_HOSE_V);
+    set_t(buf, 25, 15, TILE_SAP_HOSE_DR);
+    set_t(buf, 26, 15, TILE_PASTE_DRUM);
 
-    place_tapped_pine_b3(buf, 23, 21);
+    /* East station 2: longer sagging 2-tile run to drum */
+    place_tapped_pine_b3(buf, 22, 21);
+    set_t(buf, 24, 22, TILE_SAP_HOSE_WAVE);
     set_t(buf, 25, 22, TILE_SAP_HOSE);
     set_t(buf, 26, 22, TILE_PASTE_DRUM);
 
-    /* NE tapped pine & drum */
+    /* NE station: hose bends down & right into drum */
     place_tapped_pine_b3(buf, 21, 5);
-    set_t(buf, 23, 6, TILE_SAP_HOSE);
-    set_t(buf, 24, 6, TILE_PASTE_DRUM);
+    set_t(buf, 23, 6, TILE_SAP_HOSE_RD);
+    set_t(buf, 23, 7, TILE_SAP_HOSE_DR);
+    set_t(buf, 24, 7, TILE_PASTE_DRUM);
 }
 
 void map_build_banked(uint8_t map_id, uint8_t rift_state, uint8_t *buf) BANKED {
