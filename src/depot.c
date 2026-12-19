@@ -205,10 +205,10 @@ static void build_bramblos_yard_b9(uint8_t *buf) {
     set_t9(buf, 13, 16, TILE_RAVINE_POST);
     set_t9(buf, 18, 16, TILE_RAVINE_POST);
 
-    /* 4. Deep 2-logical-tile (4-row) Ravine spanning x=4..27, y=12..15 */
-    fill_r9(buf, 4, 12, 24, 1, TILE_RAVINE_TOP);
-    fill_r9(buf, 4, 13, 24, 2, TILE_RAVINE_VOID);
-    fill_r9(buf, 4, 15, 24, 1, TILE_RAVINE_BOT);
+    /* 4. Deep 2-logical-tile (4-row) Ravine spanning edge-to-edge (x=0..31, y=12..15) */
+    fill_r9(buf, 0, 12, MAP_W, 1, TILE_RAVINE_TOP);
+    fill_r9(buf, 0, 13, MAP_W, 2, TILE_RAVINE_VOID);
+    fill_r9(buf, 0, 15, MAP_W, 1, TILE_RAVINE_BOT);
 
     /* 5. Far Bank (y=5..11) */
     /* West Switch Island (x=5..11, y=6..11) isolated by boulders at x=12..13 */

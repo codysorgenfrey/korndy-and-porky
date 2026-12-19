@@ -2018,37 +2018,37 @@ WORLD_TILES = [
         "00003211",
         "00000333",
     ],
-    # 182: TILE_RAVINE_TOP (BG Pal 6: north rocky cliff wall dropping into forest ravine)
+    # 182: TILE_RAVINE_TOP (BG Pal 2: earthy north cliff wall dropping into canyon chasm)
     [
-        "00000000",
+        "11121112",
         "33333333",
-        "12211221",
-        "22322232",
-        "23223222",
-        "32332332",
+        "22122212",
+        "23222322",
+        "23212322",
+        "33223323",
+        "33323332",
+        "33333333",
+    ],
+    # 183: TILE_RAVINE_VOID (BG Pal 2: deep pitch-dark canyon chasm abyss)
+    [
+        "33333333",
+        "33333333",
+        "33333333",
+        "33333333",
+        "33333333",
+        "33333333",
+        "33333333",
+        "33333333",
+    ],
+    # 184: TILE_RAVINE_BOT (BG Pal 2: south cliff rim overhanging the canyon chasm)
+    [
+        "33333333",
+        "33333333",
         "33233323",
+        "32232223",
         "33333333",
-    ],
-    # 183: TILE_RAVINE_VOID (BG Pal 6: deep dark forest chasm floor)
-    [
-        "33333333",
-        "33233333",
-        "33333323",
-        "33333333",
-        "32333333",
-        "33332333",
-        "33333333",
-        "33323333",
-    ],
-    # 184: TILE_RAVINE_BOT (BG Pal 6: south cliff rim overhanging the ravine)
-    [
-        "33333333",
-        "32332332",
-        "22232223",
-        "11221122",
-        "33333333",
-        "00000000",
-        "00000000",
+        "11211121",
+        "20022002",
         "00000000",
     ],
     # 185: TILE_SWITCH_UP (BG Pal 3: 16x16 raised floor switch top-left)

@@ -84,6 +84,7 @@ static uint8_t tile_palette_b3(uint8_t t) {
         t == TILE_PASTE_JAR ||
         t == TILE_STUMP || t == TILE_MOSS_DIRT ||
         t == TILE_SWITCH_DN || t == TILE_LOG_BRIDGE || t == TILE_RAVINE_POST ||
+        (t >= TILE_RAVINE_TOP && t <= TILE_RAVINE_BOT) ||
         (t >= TILE_SWITCH_DN_TR && t <= TILE_SWITCH_DN_BR) ||
         (t >= TILE_BRIDGE_PLANK && t <= TILE_BRIDGE_RAIL_R) ||
         (t >= TILE_STALL_CTR_L && t <= TILE_STALL_CTR_R) ||
@@ -102,7 +103,6 @@ static uint8_t tile_palette_b3(uint8_t t) {
     }
     if (t == TILE_WINDOW || (t >= TILE_WATER && t <= TILE_LILYPAD) ||
         t == TILE_CAMP_ROCK || t == TILE_CAMP_HEARTH ||
-        (t >= TILE_RAVINE_TOP && t <= TILE_RAVINE_BOT) ||
         (t >= TILE_CHUTE_L && t <= TILE_CHUTE_R) ||
         (t >= TILE_CART_L && t <= TILE_DEPOT_WALL)) {
         return PAL_WATER;
@@ -733,10 +733,10 @@ static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
     /* Wide far-ledge clearing north of ravine (x=8..23, y=6..11) */
     fill_r(buf, 8, 6,  16, 6, TILE_MOSS_DIRT);
 
-    /* 4. Deep 2-Logical-Tile (4x8 = 32px) Forest Ravine spanning entire clearing (x=4..27, y=12..15) */
-    fill_r(buf, 4, 12, 24, 1, TILE_RAVINE_TOP);
-    fill_r(buf, 4, 13, 24, 2, TILE_RAVINE_VOID);
-    fill_r(buf, 4, 15, 24, 1, TILE_RAVINE_BOT);
+    /* 4. Deep 2-Logical-Tile (4x8 = 32px) Forest Ravine spanning edge-to-edge (x=0..31, y=12..15) */
+    fill_r(buf, 0, 12, MAP_W, 1, TILE_RAVINE_TOP);
+    fill_r(buf, 0, 13, MAP_W, 2, TILE_RAVINE_VOID);
+    fill_r(buf, 0, 15, MAP_W, 1, TILE_RAVINE_BOT);
 
     /* Dismantled bridge posts on both near & far banks */
     set_t(buf, 13, 11, TILE_RAVINE_POST);
