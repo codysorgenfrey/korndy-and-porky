@@ -28,6 +28,11 @@ typedef struct {
 void pop_init_b8(PopState *ps) BANKED;
 void pop_tick_b8(PopState *ps) BANKED;
 
+void pop_play_trigger_b8(PopState *ps, SceneRenderState *rs,
+                         int16_t lead_x, int16_t lead_y,
+                         uint8_t lead_dir, uint8_t lead_char,
+                         int16_t fol_x, int16_t fol_y) BANKED;
+
 void pop_run_ravine_cutscene_b8(PopState *ps, SceneRenderState *rs,
                                 int16_t *lead_x, int16_t *lead_y,
                                 uint8_t *lead_dir, uint8_t *lead_char,

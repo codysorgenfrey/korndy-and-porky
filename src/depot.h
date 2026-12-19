@@ -99,6 +99,7 @@ uint8_t depot_handle_a_b9(uint8_t map_id,
  * Returns 1 if a Milestone 5 special puzzle/dock pop was handled, 0 to delegate
  * to the standard pop_trigger_b_b8() launch on open ground. */
 uint8_t depot_handle_b_pop_b9(uint8_t map_id,
+                              SceneRenderState *rs,
                               uint8_t *lead_char,
                               int16_t *lead_x, int16_t *lead_y, uint8_t lead_dir,
                               int16_t *fol_x, int16_t *fol_y, uint8_t *fol_dir,

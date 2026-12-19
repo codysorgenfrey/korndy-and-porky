@@ -286,7 +286,7 @@ static void ow_handle_pop_b(void) {
 
     if (map_current() >= MAP_BRAMBLOS_YARD) {
         uint8_t wf = (walk_ticks >> 3) & 1;
-        if (depot_handle_b_pop_b9(map_current(), &lead_char,
+        if (depot_handle_b_pop_b9(map_current(), &g_rs, &lead_char,
                                   &lead_x, &lead_y, lead_dir,
                                   &fx, &fy, &fdir, active_disguise,
                                   &npc_ticks, &wf, &pop_state)) {

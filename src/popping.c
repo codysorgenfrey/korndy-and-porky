@@ -212,6 +212,19 @@ static void play_trigger_anim_b8(PopState *ps, SceneRenderState *rs,
     clear_pop_fx_b8(rs);
 }
 
+void pop_play_trigger_b8(PopState *ps, SceneRenderState *rs,
+                         int16_t lead_x, int16_t lead_y,
+                         uint8_t lead_dir, uint8_t lead_char,
+                         int16_t fol_x, int16_t fol_y) BANKED {
+    int16_t kx = (lead_char == CHAR_KORNDY) ? lead_x : fol_x;
+    int16_t ky = (lead_char == CHAR_KORNDY) ? lead_y : fol_y;
+    int16_t px = (lead_char == CHAR_KORNDY) ? fol_x  : lead_x;
+    int16_t py = (lead_char == CHAR_KORNDY) ? fol_y  : lead_y;
+    uint8_t trig = ps->trigger_idx;
+    ps->trigger_idx = (uint8_t)((ps->trigger_idx + 1) % POP_TRIGGER_COUNT);
+    play_trigger_anim_b8(ps, rs, trig, kx, ky, lead_dir, px, py, lead_char);
+}
+
 /* Compute landing spot along `dir` (44..68px across a gap, or safe fallback on flat ground) */
 static void find_launch_target_b8(int16_t sx, int16_t sy, uint8_t dir,
                                   int16_t *out_x, int16_t *out_y) {
