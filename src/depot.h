@@ -12,8 +12,8 @@
 #define YARD_HH_START_Y      160
 #define YARD_WSWITCH_X        56
 #define YARD_WSWITCH_Y        64
-#define YARD_DRUM_START_X    184
-#define YARD_DRUM_START_Y     56
+#define YARD_DRUM_START_X    188
+#define YARD_DRUM_START_Y     50
 #define YARD_ESWITCH_TX       23
 #define YARD_ESWITCH_TY        7
 #define YARD_WSWITCH_TX        7

@@ -482,22 +482,22 @@ const DialoguePage dlg_ravine_bridge_drop[1] = {
  * ========================================================================= */
 
 const DialoguePage dlg_yard_sign[2] = {
-    { "DEPOT SAFETY", PORTRAIT_NONE, "BOTH WING SWITCHES OPEN THE DEPOT BRIDGE!" },
-    { "DEPOT SAFETY", PORTRAIT_NONE, "WEST: SLICK PASTE SPILL! EAST: HEAVY DRUM." },
+    { "DEPOT SAFETY", PORTRAIT_NONE, "TWO LOCKS HOLD THE DEPOT BRIDGE." },
+    { "DEPOT SAFETY", PORTRAIT_NONE, "BOTH WING SWITCHES MUST BE PRESSED!" },
 };
 
 const DialoguePage dlg_yard_heavy_korndy[2] = {
-    { "KORNDY", PORTRAIT_KORNDY, "TOO HEAVY FOR A CORN COB!" },
+    { "KORNDY", PORTRAIT_KORNDY, "WAY TOO HEAVY FOR A CORN COB!" },
     { "", PORTRAIT_NONE, "PRESS SELECT FOR MR. PORKY & A TO DEADLIFT!" },
 };
 
 const DialoguePage dlg_yard_crate_blocking[1] = {
-    { "KORNDY", PORTRAIT_KORNDY, "THAT CRATE IS IN THE WAY! DEADLIFT IT WITH A!" },
+    { "KORNDY", PORTRAIT_KORNDY, "THAT HEAVY CRATE IS BLOCKING THE WAY." },
 };
 
 const DialoguePage dlg_yard_porky_slip[2] = {
     { "", PORTRAIT_NONE, "WHOOOP! MR. PORKY SLIPPED RIGHT BACK OVER!" },
-    { "KORNDY", PORTRAIT_KORNDY, "TOO SLICK! WE NEED SOMETHING PASTE-IMMUNE!" },
+    { "KORNDY", PORTRAIT_KORNDY, "TOO SLICK! NOTHING STICKS TO THAT PASTE!" },
 };
 
 const DialoguePage dlg_yard_nuke_gag[2] = {
@@ -507,12 +507,12 @@ const DialoguePage dlg_yard_nuke_gag[2] = {
 
 const DialoguePage dlg_yard_hh_landed[2] = {
     { "HEDGEHOG", PORTRAIT_HEDGEHOG, "*BLINK* ... *BLINK*" },
-    { "KORNDY", PORTRAIT_KORNDY, "STUCK RIGHT ON THE PASTE! WEST LOCK ENGAGED!" },
+    { "KORNDY", PORTRAIT_KORNDY, "WEST LOCK ENGAGED! ONE MORE TO GO!" },
 };
 
 const DialoguePage dlg_yard_east_first[2] = {
     { "", PORTRAIT_NONE, "CLANK! EAST LOCK SET! RETURN PLANK DROPPED!" },
-    { "KORNDY", PORTRAIT_KORNDY, "NOW LET'S WEIGH DOWN THAT SLICK WEST SWITCH!" },
+    { "KORNDY", PORTRAIT_KORNDY, "EAST LOCK SET! NOW FOR THE OTHER WING!" },
 };
 
 const DialoguePage dlg_yard_both_locks[1] = {
@@ -529,7 +529,7 @@ const DialoguePage dlg_yard_eswitch_drum[1] = {
 
 const DialoguePage dlg_yard_hh_hint[2] = {
     { "HEDGEHOG", PORTRAIT_HEDGEHOG, "SNORT... *BLINK*" },
-    { "KORNDY", PORTRAIT_KORNDY, "PASTE-IMMUNE! CLEAR THE CRATE & POP (B) HIM!" },
+    { "KORNDY", PORTRAIT_KORNDY, "ZERO THOUGHTS. JUST VIBES AND QUILLS." },
 };
 
 /* =========================================================================
