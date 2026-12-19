@@ -242,9 +242,12 @@ static void build_bramblos_yard_b9(uint8_t *buf) {
 
     /* Center Gate + East Ledge (x=14..26, y=5..11) */
     fill_r9(buf, 14, 5, 13, 7, TILE_MOSS_DIRT);
-    set_t9(buf, 13, 4, TILE_ARCH_L);
-    set_t9(buf, 18, 4, TILE_ARCH_R);
-    fill_r9(buf, 14, 0, 4, 5, TILE_MOSS_DIRT);
+    /* Exterior facade of the PASTE(TM) Bulk Depot warehouse building (x=10..21, y=0..4) */
+    fill_r9(buf, 10, 0, 12, 1, TILE_INT_WALL_TOP);
+    fill_r9(buf, 10, 1, 12, 3, TILE_DEPOT_WALL);
+    fill_r9(buf, 13, 4, 6,  1, TILE_DEPOT_STRIPE);
+    set_t9(buf, 13, 3, TILE_ARCH_L);
+    set_t9(buf, 18, 3, TILE_ARCH_R);
 
     /* East Weight Switch at (23..24, 7..8) */
     if (depot_state.east_switch_dn) {
@@ -259,12 +262,14 @@ static void build_bramblos_yard_b9(uint8_t *buf) {
         set_t9(buf, 24, 8, TILE_SWITCH_UP_BR);
     }
 
-    /* 6. Bridges & Depot Gate state */
+    /* 6. Bridges & Depot Bay Door state */
     if (depot_state.main_bridge_dropped) {
         fill_r9(buf, 14, 12, 4, 4, TILE_LOG_BRIDGE);
+        /* Open warehouse bay doorway leading inside MAP_BRAMBLOS_DEPOT */
+        fill_r9(buf, 14, 2, 4, 2, TILE_DEPOT_FLOOR);
     } else {
-        /* Closed Depot Gate barrier until BOTH locks are set */
-        fill_r9(buf, 14, 4, 4, 1, TILE_DEPOT_WALL);
+        /* Closed corrugated steel bay door until BOTH locks are set */
+        fill_r9(buf, 14, 2, 4, 2, TILE_DEPOT_WALL);
     }
     if (depot_state.east_return_dropped) {
         fill_r9(buf, 22, 12, 2, 4, TILE_LOG_BRIDGE);
@@ -275,44 +280,29 @@ static void build_bramblos_yard_b9(uint8_t *buf) {
  * MAP 7: MAP_BRAMBLOS_DEPOT (Scene 4 — Bramblos Bulk Depot & M6 Boss Arena)
  * ========================================================================= */
 static void build_bramblos_depot_b9(uint8_t *buf) {
-    uint8_t x, y;
+    uint8_t y;
 
-    /* 1. Evergreen PNW forest outer shell (south entry + east Urchmere gate) */
-    fill_r9(buf, 0, 0, MAP_W, MAP_H, TILE_PINE_FLOOR);
-    for (x = 0; x < MAP_W; x += 2) {
-        place_pine9(buf, x, 0);
-        place_pine9(buf, x, 2);
-        if (x < 14 || x >= 18) {
-            place_pine9(buf, x, 28);
-            place_pine9(buf, x, 30);
-        }
-    }
-    for (y = 4; y < 28; y += 2) {
-        place_pine9(buf, 0,  y);
-        place_pine9(buf, 2,  y);
-        if (y < 14 || y >= 18) {
-            place_pine9(buf, 28, y);
-            place_pine9(buf, 30, y);
-        }
-    }
+    /* 1. Indoor warehouse black void surround (classic RPG interior) */
+    fill_r9(buf, 0, 0, MAP_W, MAP_H, TILE_BLACK);
 
-    /* 2. Sterile Corporate Beige Concrete Bulk Depot Floor (x=4..27, y=4..27) */
-    fill_r9(buf, 4, 4, 24, 24, TILE_DEPOT_FLOOR);
+    /* 2. Enclosed PASTE(TM) Bulk Depot Warehouse Shell (x=2..29, y=2..28) */
+    fill_r9(buf, 2, 2, 28, 27, TILE_INT_WALL_TOP);
+    /* Corrugated steel interior walls (2-tile-tall north wall, 1-tile side & south walls) */
+    fill_r9(buf, 3, 3, 26, 25, TILE_DEPOT_WALL);
 
-    /* Corrugated steel bay walls flanking the south entrance & east Urchmere bay door */
-    fill_r9(buf, 4,  4, 24, 1, TILE_DEPOT_WALL);
-    fill_r9(buf, 4,  27, 9, 1, TILE_DEPOT_WALL);
-    fill_r9(buf, 19, 27, 9, 1, TILE_DEPOT_WALL);
+    /* Sterile Corporate Beige Concrete Interior Floor (x=4..27, y=5..26) */
+    fill_r9(buf, 4, 5, 24, 22, TILE_DEPOT_FLOOR);
 
-    /* South entrance trail from MAP_BRAMBLOS_YARD */
-    fill_r9(buf, 14, 27, 4, 5, TILE_MOSS_DIRT);
+    /* South Entrance Bay Doorway back to MAP_BRAMBLOS_YARD (x=14..17, y=27..28) */
+    fill_r9(buf, 14, 27, 4, 2, TILE_DEPOT_FLOOR);
+    fill_r9(buf, 14, 27, 4, 1, TILE_DEPOT_STRIPE);
     set_t9(buf, 13, 27, TILE_ARCH_L);
     set_t9(buf, 18, 27, TILE_ARCH_R);
 
-    /* East Urchmere Waterfront Trail Bay Door (x=27..31, y=14..17) */
-    fill_r9(buf, 27, 14, 5, 4, TILE_MOSS_DIRT);
-    set_t9(buf, 27, 13, TILE_ARCH_L);
-    set_t9(buf, 27, 18, TILE_ARCH_R);
+    /* East Urchmere Waterfront Loading Bay Door (x=28..29, y=14..17) */
+    fill_r9(buf, 28, 14, 2, 4, TILE_DEPOT_STRIPE);
+    set_t9(buf, 28, 13, TILE_ARCH_L);
+    set_t9(buf, 28, 18, TILE_ARCH_R);
 
     /* Industrial caution stripes across lower depot apron */
     fill_r9(buf, 5, 25, 22, 1, TILE_DEPOT_STRIPE);
@@ -470,9 +460,11 @@ static void drop_main_depot_bridge_b9(void) {
             map_set_tile_live(x, y, TILE_LOG_BRIDGE, PAL_WOOD);
         }
     }
-    /* Open the Depot Gate at y=4 */
-    for (x = 14; x <= 17; x++) {
-        map_set_tile_live(x, 4, TILE_MOSS_DIRT, PAL_WOOD);
+    /* Open the PASTE(TM) Bulk Depot warehouse bay door at y=2..3 */
+    for (y = 2; y <= 3; y++) {
+        for (x = 14; x <= 17; x++) {
+            map_set_tile_live(x, y, TILE_DEPOT_FLOOR, PAL_UI);
+        }
     }
 }
 

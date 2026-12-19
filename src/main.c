@@ -521,17 +521,17 @@ static uint8_t ow_handle_transitions(void) {
                 prev_keys = joypad();
                 return 1;
             }
-            /* North Yard Exit -> Scene 4: Bramblos Bulk Depot (once Main Depot Log Bridge dropped!) */
+            /* North Yard Warehouse Bay Door -> Scene 4: Indoor Bramblos Bulk Depot */
             if (!pop_state.solo_porky && depot_state.main_bridge_dropped &&
-                (keys & J_UP) && lead_y <= 10 && lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRAMBLOS_DEPOT, 120, 220, DIR_UP);
+                (keys & J_UP) && lead_y <= 26 && lead_x >= 104 && lead_x <= 144) {
+                switch_map(MAP_BRAMBLOS_DEPOT, 120, 206, DIR_UP);
                 prev_keys = joypad();
                 return 1;
             }
         } else if (map_current() == MAP_BRAMBLOS_DEPOT) {
-            /* South Depot Exit -> Return to Ravine Puzzle Yard */
-            if ((keys & J_DOWN) && lead_y >= 228 && lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRAMBLOS_YARD, 120, 18, DIR_DOWN);
+            /* South Depot Bay Door -> Exit outside to Ravine Puzzle Yard */
+            if ((keys & J_DOWN) && lead_y >= 212 && lead_x >= 104 && lead_x <= 144) {
+                switch_map(MAP_BRAMBLOS_YARD, 120, 36, DIR_DOWN);
                 prev_keys = joypad();
                 return 1;
             }
