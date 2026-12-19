@@ -78,6 +78,7 @@ const palette_color_t spr_palettes[8 * 4] = {
 };
 
 void tiles_load_vram_data(void) {
+    uint8_t prev_bank = _current_bank;
     SWITCH_ROM(1);
 
     /* VRAM Bank 0: BG/Font/UI tiles + Core Character & NPC Sprites (ROM Bank 1) */
@@ -98,6 +99,7 @@ void tiles_load_vram_data(void) {
     set_sprite_data(SPR1_POP_BASE,       25, pop_fx_tiles);
     set_bkg_data(0, PORTRAIT_TILE_COUNT, portraits_tiles);
     VBK_REG = VBK_BANK_0;
+    SWITCH_ROM(prev_bank);
 }
 
 void tiles_load_all_vram(void) {

@@ -119,6 +119,7 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
                    uint8_t active_disguise, uint8_t rumble_page,
                    const DialoguePage *pages, uint8_t count,
                    int16_t saved_cam_x, int16_t saved_cam_y) {
+    uint8_t prev_bank = _current_bank;
     palette_color_t conv_pals[8 * 4];
     uint8_t i, idx, prev_keys, keys, blink = 0, arrow_tile;
     static const int8_t bounce_y[6] = { -4, -2, -1, 0, 1, 0 };
@@ -268,4 +269,5 @@ void conv_view_run(uint8_t lead_char, uint8_t npc_id,
 
     /* Smooth fade back into overworld from black */
     screen_fade_in_black(tiles_bg_palettes_for_map(map_current()), 8, spr_palettes, 8);
+    SWITCH_ROM(prev_bank);
 }
