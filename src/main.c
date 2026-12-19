@@ -82,12 +82,15 @@ static void push_trail(int16_t x, int16_t y, uint8_t dir, uint8_t frame) {
     trail[trail_head].frame = frame;
 }
 
-static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
-                         uint8_t lead_char, uint8_t lead_frame,
-                         uint8_t moved, uint8_t npc_ticks, uint8_t porky_joined,
-                         uint8_t megaphone_heard, uint8_t fluffy_cleared,
-                         uint8_t active_disguise,
-                         int16_t *out_cam_x, int16_t *out_cam_y) {
+/* Overworld state (file-scope static keeps SM83 code compact & compiles fast) */
+static int16_t lead_x, lead_y;
+static int16_t cam_x, cam_y;
+static uint8_t lead_dir, lead_char;
+static uint8_t porky_joined, stubbed_toe, had_coffee, megaphone_heard;
+static uint8_t fluffy_met, fluffy_cleared, active_disguise, schedule_read;
+static uint8_t camp_met_duo, walk_ticks, npc_ticks, keys, prev_keys;
+
+static void render_scene_d(uint8_t lead_frame, uint8_t moved, uint8_t disguise) {
     uint8_t fol_idx = (uint8_t)(trail_head + 1);
     if (fol_idx >= TRAIL_LEN) fol_idx = 0;
 
@@ -114,7 +117,7 @@ static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
     g_rs.porky_joined       = porky_joined;
     g_rs.megaphone_heard    = megaphone_heard;
     g_rs.fluffy_cleared     = fluffy_cleared;
-    g_rs.active_disguise    = active_disguise;
+    g_rs.active_disguise    = disguise;
     g_rs.cur_rift_state     = cur_rift_state;
     g_rs.cur_boss_done      = cur_boss_done;
     g_rs.bungalow_cam_y     = bungalow_cam_y;
@@ -137,16 +140,15 @@ static void render_scene(int16_t lead_x, int16_t lead_y, uint8_t lead_dir,
 
     render_scene_banked(&g_rs);
 
-    *out_cam_x = g_rs.out_cam_x;
-    *out_cam_y = g_rs.out_cam_y;
+    cam_x = g_rs.out_cam_x;
+    cam_y = g_rs.out_cam_y;
 }
 
-static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
-                       uint8_t spawn_dir, uint8_t lead_char, uint8_t npc_ticks,
-                       uint8_t porky_joined, uint8_t megaphone_heard,
-                       uint8_t fluffy_cleared, uint8_t active_disguise,
-                       int16_t *lead_x, int16_t *lead_y,
-                       uint8_t *lead_dir, int16_t *cam_x, int16_t *cam_y) {
+static void render_scene(uint8_t lead_frame, uint8_t moved) {
+    render_scene_d(lead_frame, moved, active_disguise);
+}
+
+static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y, uint8_t spawn_dir) {
     sfx_door();
     screen_fade_out_black(tiles_bg_palettes_for_map(map_current()), 8, spr_palettes, 8);
 
@@ -159,40 +161,37 @@ static void switch_map(uint8_t next_map, int16_t spawn_x, int16_t spawn_y,
     HIDE_WIN;
     hide_sprites_from(0);
     map_load(next_map);
-    *lead_x = spawn_x;
-    *lead_y = spawn_y;
-    *lead_dir = spawn_dir;
+    lead_x = spawn_x;
+    lead_y = spawn_y;
+    lead_dir = spawn_dir;
     init_trail(spawn_x, spawn_y);
-    render_scene(*lead_x, *lead_y, *lead_dir, lead_char, 0, 0,
-                 npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                 active_disguise, cam_x, cam_y);
+    render_scene(0, 0);
     SHOW_BKG;
     SHOW_SPRITES;
 
     screen_fade_in_black(tiles_bg_palettes_for_map(next_map), 8, spr_palettes, 8);
 }
 
-static void run_overworld(uint8_t scene_preset) {
-    /* Default Scene 1: Start solo as Korndy inside his loudly decorated bungalow */
+static void ow_init(uint8_t scene_preset) {
     uint8_t start_map = MAP_BUNGALOW;
-    int16_t lead_x = 48;
-    int16_t lead_y = 64;
-    int16_t cam_x = 0, cam_y = 0;
-    uint8_t lead_dir = DIR_DOWN;
-    uint8_t lead_char = CHAR_KORNDY;
-    uint8_t porky_joined = 0;
-    uint8_t stubbed_toe = 0;
-    uint8_t had_coffee = 0;
-    uint8_t megaphone_heard = 0;
-    uint8_t fluffy_met = 0;
-    uint8_t fluffy_cleared = 0;
-    uint8_t active_disguise = DISGUISE_NONE;
-    uint8_t schedule_read = 0;
-    uint8_t camp_met_duo = 0;
-    uint8_t walk_ticks = 0;
-    uint8_t npc_ticks = 0;
-    uint8_t keys, prev_keys = 0;
     uint8_t i;
+
+    lead_x = 48; lead_y = 64;
+    cam_x = 0; cam_y = 0;
+    lead_dir = DIR_DOWN;
+    lead_char = CHAR_KORNDY;
+    porky_joined = 0;
+    stubbed_toe = 0;
+    had_coffee = 0;
+    megaphone_heard = 0;
+    fluffy_met = 0;
+    fluffy_cleared = 0;
+    active_disguise = DISGUISE_NONE;
+    schedule_read = 0;
+    camp_met_duo = 0;
+    walk_ticks = 0;
+    npc_ticks = 0;
+    prev_keys = 0;
 
     cur_rift_state = RIFT_NONE;
     cur_boss_done  = 0;
@@ -271,104 +270,55 @@ static void run_overworld(uint8_t scene_preset) {
     if (scene_preset == SCENE_PRESET_S1_BUNGALOW) {
         for (i = 0; i < 12; i++) {
             npc_ticks++;
-            render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                         npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                         active_disguise, &cam_x, &cam_y);
+            render_scene(0, 0);
         }
         dialogue_show_pages(dlg_wakeup, 2);
     } else {
-        render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                     active_disguise, &cam_x, &cam_y);
+        render_scene(0, 0);
     }
     prev_keys = joypad();
+}
 
-    while (1) {
-        int16_t dx = 0, dy = 0;
-        uint8_t moved = 0;
-        uint8_t lead_frame;
+static void ow_handle_pop_b(void) {
+    int16_t fx, fy;
+    uint8_t fdir, pop_res;
+    get_follower_pos(&fx, &fy, &fdir);
 
-        keys = joypad();
-
-        /* 1. Duo Swap on SELECT (gated behind porky_joined; disabled while carrying booth/prop or solo across ravine) */
-        if ((keys & J_SELECT) && !(prev_keys & J_SELECT)) {
-            if (carrying_booth || pop_state.solo_porky ||
-                depot_state.crate_state == PROP_CARRIED ||
-                depot_state.drum_state == PROP_CARRIED) {
-                sfx_bump();
-            } else if (porky_joined) {
-                lead_char = (lead_char == CHAR_KORNDY) ? CHAR_PORKY : CHAR_KORNDY;
-                sfx_swap(lead_char == CHAR_PORKY);
-            } else {
-                sfx_bump();
-            }
-        }
-
-        /* 1b. On-Demand Popping on B button (reusable core mechanic!) */
-        if ((keys & J_B) && !(prev_keys & J_B) && !carrying_booth && porky_joined && pop_state.unlocked) {
-            int16_t fx, fy;
-            uint8_t fdir, pop_res;
-            get_follower_pos(&fx, &fy, &fdir);
-
-            if (map_current() >= MAP_BRAMBLOS_YARD) {
-                uint8_t wf = (walk_ticks >> 3) & 1;
-                if (depot_handle_b_pop_b9(map_current(), &lead_char,
-                                          &lead_x, &lead_y, lead_dir,
-                                          &fx, &fy, &fdir, active_disguise,
-                                          &npc_ticks, &wf, &pop_state)) {
-                    if (!pop_state.solo_porky) {
-                        init_trail_from(lead_x, lead_y, fx, fy, lead_dir);
-                    }
-                    prev_keys = joypad();
-                    continue;
-                }
-            }
-
-            pop_res = pop_trigger_b_b8(&pop_state, &g_rs,
-                                       &lead_x, &lead_y, &lead_dir, &lead_char,
-                                       &fx, &fy, &fdir);
-            if (pop_res == 2 && !pop_state.solo_porky) {
+    if (map_current() >= MAP_BRAMBLOS_YARD) {
+        uint8_t wf = (walk_ticks >> 3) & 1;
+        if (depot_handle_b_pop_b9(map_current(), &lead_char,
+                                  &lead_x, &lead_y, lead_dir,
+                                  &fx, &fy, &fdir, active_disguise,
+                                  &npc_ticks, &wf, &pop_state)) {
+            if (!pop_state.solo_porky) {
                 init_trail_from(lead_x, lead_y, fx, fy, lead_dir);
-            } else if (pop_res == 1 && map_current() == MAP_BRAMBLOS_RAVINE &&
-                       !map_is_ravine_bridge_dropped() &&
-                       pop_state.hh_x >= 140 && pop_state.hh_x <= 172 &&
-                       pop_state.hh_y >= 52 && pop_state.hh_y <= 88) {
-                /* Launched hedgehog landed right on the far wooden switch! */
-                pop_run_bridge_drop_and_rejoin_b8(&pop_state, &g_rs,
-                                                  &lead_x, &lead_y, &lead_dir, &lead_char,
-                                                  &fx, &fy, &fdir);
             }
-            cam_x = g_rs.out_cam_x;
-            cam_y = g_rs.out_cam_y;
             prev_keys = joypad();
-            continue;
+            return;
         }
+    }
 
-        /* 2. 4-Way Movement & Directional Facing */
-        if (keys & J_LEFT)       { dx = -1; lead_dir = DIR_LEFT; }
-        else if (keys & J_RIGHT) { dx =  1; lead_dir = DIR_RIGHT; }
+    pop_res = pop_trigger_b_b8(&pop_state, &g_rs,
+                               &lead_x, &lead_y, &lead_dir, &lead_char,
+                               &fx, &fy, &fdir);
+    if (pop_res == 2 && !pop_state.solo_porky) {
+        init_trail_from(lead_x, lead_y, fx, fy, lead_dir);
+    } else if (pop_res == 1 && map_current() == MAP_BRAMBLOS_RAVINE &&
+               !map_is_ravine_bridge_dropped() &&
+               pop_state.hh_x >= 140 && pop_state.hh_x <= 172 &&
+               pop_state.hh_y >= 52 && pop_state.hh_y <= 88) {
+        /* Launched hedgehog landed right on the far wooden switch! */
+        pop_run_bridge_drop_and_rejoin_b8(&pop_state, &g_rs,
+                                          &lead_x, &lead_y, &lead_dir, &lead_char,
+                                          &fx, &fy, &fdir);
+    }
+    cam_x = g_rs.out_cam_x;
+    cam_y = g_rs.out_cam_y;
+    prev_keys = joypad();
+}
 
-        if (keys & J_UP)         { dy = -1; if (dx == 0) lead_dir = DIR_UP; }
-        else if (keys & J_DOWN)  { dy =  1; if (dx == 0) lead_dir = DIR_DOWN; }
-
-        if (dx != 0 && can_move_to(lead_x + dx, lead_y)) {
-            lead_x += dx;
-            moved = 1;
-        }
-        if (dy != 0 && can_move_to(lead_x, lead_y + dy)) {
-            lead_y += dy;
-            moved = 1;
-        }
-
-        if (moved) {
-            walk_ticks++;
-            lead_frame = (walk_ticks >> 3) & 1;
-            push_trail(lead_x, lead_y, lead_dir, lead_frame);
-        } else {
-            lead_frame = 0;
-        }
-
-        /* 3. Door Transitions & Map Triggers */
+static uint8_t ow_handle_transitions(void) {
+    uint8_t i;
         if (map_current() == MAP_BUNGALOW) {
             /* Stepping onto front exit doormat -> Toe-stub gag inside doorway, then exit */
             if (lead_y >= 106 && lead_x >= 66 && lead_x <= 82) {
@@ -376,9 +326,7 @@ static void run_overworld(uint8_t scene_preset) {
                     /* BONK! Nudge Korndy back from the doorframe & POP into popcorn! */
                     lead_y -= 4;
                     lead_dir = DIR_DOWN;
-                    render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                                 npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                 DISGUISE_POPPED, &cam_x, &cam_y);
+                    render_scene_d(0, 0, DISGUISE_POPPED);
                     /* 0.5s black-and-red heavy-metal rage flash + screen shake */
                     sfx_rage();
                     fx_flash_shake_banked(1, 28, cam_x, cam_y);
@@ -386,42 +334,32 @@ static void run_overworld(uint8_t scene_preset) {
                     for (i = 0; i < 22; i++) {
                         bungalow_cam_y = (uint8_t)((i + 1) * 2);
                         npc_ticks++;
-                        render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                     DISGUISE_POPPED, &cam_x, &cam_y);
+                        render_scene_d(0, 0, DISGUISE_POPPED);
                     }
                     dialogue_show_pages(dlg_toestub, 2);
                     /* Hold popped briefly, snap back to normal Korndy, then pan back up */
                     for (i = 0; i < 12; i++) {
                         npc_ticks++;
-                        render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                     DISGUISE_POPPED, &cam_x, &cam_y);
+                        render_scene_d(0, 0, DISGUISE_POPPED);
                     }
                     for (i = 0; i < 12; i++) {
                         npc_ticks++;
-                        render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                     active_disguise, &cam_x, &cam_y);
+                        render_scene(0, 0);
                     }
                     dialogue_show_pages(dlg_toestub_snap, 1);
                     bungalow_cam_y = 0;
                     stubbed_toe = 1;
                 }
-                switch_map(MAP_BURROWEN, 52, 72, DIR_DOWN, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BURROWEN, 52, 72, DIR_DOWN);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
         } else if (map_current() == MAP_BURROWEN) {
             /* Re-enter Korndy's Bungalow by walking up into the front door */
             if ((keys & J_UP) && lead_y <= 68 && lead_x >= 46 && lead_x <= 60) {
-                switch_map(MAP_BUNGALOW, 72, 92, DIR_UP, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BUNGALOW, 72, 92, DIR_UP);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
 
             /* North Farmers Market Gate Transition */
@@ -434,11 +372,9 @@ static void run_overworld(uint8_t scene_preset) {
                     keys = joypad();
                 } else if (fluffy_cleared) {
                     /* Smooth fade-to-black into Scene 3: Burrowen Farmers Market! */
-                    switch_map(MAP_MARKET, 120, 212, DIR_UP, lead_char, npc_ticks,
-                               porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                               &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                    switch_map(MAP_MARKET, 120, 212, DIR_UP);
                     prev_keys = joypad();
-                    continue;
+                    return 1;
                 }
             }
         } else if (map_current() == MAP_MARKET) {
@@ -449,13 +385,11 @@ static void run_overworld(uint8_t scene_preset) {
                     dialogue_show_pages(dlg_check_pillowhead, 1);
                     lead_y = 220;
                     prev_keys = joypad();
-                    continue;
+                    return 1;
                 }
-                switch_map(MAP_BURROWEN, 120, 18, DIR_DOWN, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BURROWEN, 120, 18, DIR_DOWN);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
             /* North Market Exit -> Burrowen Bridge (locked until Deadlift cleared AND Pillowhead schedule/tip!) */
             if ((keys & J_UP) && lead_y < 10 && lead_x >= 104 && lead_x <= 144 &&
@@ -465,22 +399,18 @@ static void run_overworld(uint8_t scene_preset) {
                     dialogue_show_pages(dlg_check_pillowhead, 1);
                     lead_y = 18;
                     prev_keys = joypad();
-                    continue;
+                    return 1;
                 }
-                switch_map(MAP_BRIDGE, 120, 212, DIR_UP, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BRIDGE, 120, 212, DIR_UP);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
         } else if (map_current() == MAP_BRIDGE) {
             /* South Bridge Exit -> Return cleanly to Market */
             if ((keys & J_DOWN) && lead_y >= 228 && lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_MARKET, 120, 18, DIR_DOWN, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_MARKET, 120, 18, DIR_DOWN);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
             /* Scene 6: Trigger Fluffy's Bridge Charge Mini-Boss! */
             if (!cur_boss_done && lead_y <= 164) {
@@ -497,55 +427,43 @@ static void run_overworld(uint8_t scene_preset) {
                     map_load(MAP_BRIDGE);
                     lead_x = 116; lead_y = 116; lead_dir = DIR_UP;
                     init_trail(lead_x, lead_y);
-                    render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                                 npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                 active_disguise, &cam_x, &cam_y);
+                    render_scene(0, 0);
                     SHOW_BKG; SHOW_SPRITES;
                     screen_fade_in_black(bg_palettes, 8, spr_palettes, 8);
                 } else {
                     dialogue_show_pages(dlg_fluffy_boss_ko, 3);
-                    switch_map(MAP_MARKET, 56, 172, DIR_DOWN, lead_char, npc_ticks,
-                               porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                               &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                    switch_map(MAP_MARKET, 56, 172, DIR_DOWN);
                     sfx_heal();
                 }
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
             /* North Bramblos Archway -> Enter Bramblos Base Camp (Milestone 4 Scene 1) */
             if (cur_boss_done && (keys & J_UP) && lead_y <= 12) {
-                switch_map(MAP_BRAMBLOS_CAMP, 120, 220, DIR_UP, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BRAMBLOS_CAMP, 120, 220, DIR_UP);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
         } else if (map_current() == MAP_BRAMBLOS_CAMP) {
             /* South Camp Exit -> Return cleanly to Burrowen Bridge */
             if ((keys & J_DOWN) && lead_y >= 228 && lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRIDGE, 120, 18, DIR_DOWN, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BRIDGE, 120, 18, DIR_DOWN);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
             /* North Trail Exit -> North Trail Ravine (Milestone 4 Scene 2!) */
             if ((keys & J_UP) && lead_y < 10 && lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRAMBLOS_RAVINE, 120, 220, DIR_UP, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BRAMBLOS_RAVINE, 120, 220, DIR_UP);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
         } else if (map_current() == MAP_BRAMBLOS_RAVINE) {
             /* South Ravine Exit -> Return cleanly to Bramblos Base Camp (when duo is together) */
             if (!pop_state.solo_porky && (keys & J_DOWN) && lead_y >= 228 &&
                 lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRAMBLOS_CAMP, 120, 18, DIR_DOWN, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BRAMBLOS_CAMP, 120, 18, DIR_DOWN);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
             /* Scene 2: Organic Popping Unlock Cutscene when approaching the ravine edge! */
             if (!pop_state.cutscene_done && lead_y <= 148) {
@@ -557,7 +475,7 @@ static void run_overworld(uint8_t scene_preset) {
                 cam_x = g_rs.out_cam_x;
                 cam_y = g_rs.out_cam_y;
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
             /* Far-ledge chunky 16x16 bridge-release floor switch (x=19..20, y=8..9 -> px=152..167, py=64..79) */
             if (!map_is_ravine_bridge_dropped() &&
@@ -573,7 +491,7 @@ static void run_overworld(uint8_t scene_preset) {
                 cam_x = g_rs.out_cam_x;
                 cam_y = g_rs.out_cam_y;
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
             /* Post-bridge solo rejoin if Mr. Porky walks back up to waiting Korndy */
             if (pop_state.solo_porky && map_is_ravine_bridge_dropped()) {
@@ -591,49 +509,42 @@ static void run_overworld(uint8_t scene_preset) {
             /* North Ravine Exit -> Scene 3: Ravine Puzzle Yard (Milestone 5!) */
             if (!pop_state.solo_porky && (keys & J_UP) && lead_y <= 10 &&
                 lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRAMBLOS_YARD, 120, 220, DIR_UP, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BRAMBLOS_YARD, 120, 220, DIR_UP);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
         } else if (map_current() == MAP_BRAMBLOS_YARD) {
             /* South Yard Exit -> Return to North Trail Ravine */
             if (!pop_state.solo_porky && (keys & J_DOWN) && lead_y >= 228 &&
                 lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRAMBLOS_RAVINE, 120, 18, DIR_DOWN, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BRAMBLOS_RAVINE, 120, 18, DIR_DOWN);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
             /* North Yard Exit -> Scene 4: Bramblos Bulk Depot (once Main Depot Log Bridge dropped!) */
             if (!pop_state.solo_porky && depot_state.main_bridge_dropped &&
                 (keys & J_UP) && lead_y <= 10 && lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRAMBLOS_DEPOT, 120, 220, DIR_UP, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BRAMBLOS_DEPOT, 120, 220, DIR_UP);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
         } else if (map_current() == MAP_BRAMBLOS_DEPOT) {
             /* South Depot Exit -> Return to Ravine Puzzle Yard */
             if ((keys & J_DOWN) && lead_y >= 228 && lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRAMBLOS_YARD, 120, 18, DIR_DOWN, lead_char, npc_ticks,
-                           porky_joined, megaphone_heard, fluffy_cleared, active_disguise,
-                           &lead_x, &lead_y, &lead_dir, &cam_x, &cam_y);
+                switch_map(MAP_BRAMBLOS_YARD, 120, 18, DIR_DOWN);
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
         }
+    return 0;
+}
 
-        /* 4. Interact with A button */
-        if ((keys & J_A) && !(prev_keys & J_A)) {
+static uint8_t ow_handle_interact_a(uint8_t lead_frame) {
             int16_t near_x = lead_x + 8;
             int16_t near_y = lead_y + 10;
             int16_t far_x  = lead_x + 8;
             int16_t far_y  = lead_y + 10;
-            uint8_t target;
+            uint8_t target, i;
 
             if (map_current() >= MAP_BRAMBLOS_YARD) {
                 int16_t fx, fy;
@@ -644,7 +555,7 @@ static void run_overworld(uint8_t scene_preset) {
                                       &fx, &fy, &fdir, active_disguise,
                                       &npc_ticks, &wf, &pop_state)) {
                     prev_keys = joypad();
-                    continue;
+                    return 1;
                 }
             }
 
@@ -667,21 +578,17 @@ static void run_overworld(uint8_t scene_preset) {
                     end_y = 160;
                 }
                 carrying_booth = 2;
-                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             active_disguise, &cam_x, &cam_y);
+                render_scene(0, 0);
                 deadlift_toss_banked(cam_x, cam_y, lead_x - 4, lead_y - 14, end_x, end_y);
                 booth_x = end_x;
                 booth_y = end_y;
                 carrying_booth = 0;
-                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             active_disguise, &cam_x, &cam_y);
+                render_scene(0, 0);
                 if (hit_couch) {
                     dialogue_show_pages(dlg_booth_couch, 1);
                 }
                 prev_keys = joypad();
-                continue;
+                return 1;
             }
 
             if (lead_dir == DIR_UP)         { near_y -= 6;  far_y -= 12; }
@@ -706,9 +613,7 @@ static void run_overworld(uint8_t scene_preset) {
                 /* Scorched Microwave 2004 Sepia Flashback POP! Gag */
                 dialogue_show_pages(dlg_microwave_pre, 2);
                 fx_microwave_flashback_banked(cam_x, cam_y, lead_x, lead_y);
-                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             active_disguise, &cam_x, &cam_y);
+                render_scene(0, 0);
                 dialogue_show_pages(dlg_microwave_post, 1);
                 keys = joypad();
             } else if (target == INTERACT_FLUFFY && map_current() == MAP_BRIDGE) {
@@ -758,9 +663,7 @@ static void run_overworld(uint8_t scene_preset) {
                 }
                 map_set_gate_state(megaphone_heard, fluffy_met, fluffy_cleared, active_disguise);
                 sfx_equip();
-                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             active_disguise, &cam_x, &cam_y);
+                render_scene(0, 0);
                 dialogue_show_pages(ep, 1);
                 keys = joypad();
             } else if (target == INTERACT_PASTERICK) {
@@ -777,9 +680,7 @@ static void run_overworld(uint8_t scene_preset) {
                 lead_x = 120;
                 lead_y = 86;
                 lead_dir = DIR_UP;
-                render_scene(lead_x, lead_y, DIR_UP, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             active_disguise, &cam_x, &cam_y);
+                render_scene(0, 0);
                 scene4_rift_fx_banked(cam_x, cam_y);
                 dialogue_show_pages(dlg_rift_tear, 2);
 
@@ -800,9 +701,7 @@ static void run_overworld(uint8_t scene_preset) {
                 init_trail(lead_x, lead_y);
                 conv_view_run(CHAR_KORNDY, CONV_NPC_PORKY, DISGUISE_NONE, CONV_NO_RUMBLE,
                               dlg_porky_joins, 5, cam_x, cam_y);
-                render_scene(lead_x, lead_y, DIR_UP, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             active_disguise, &cam_x, &cam_y);
+                render_scene(0, 0);
                 sfx_heal();
                 dialogue_show_pages(dlg_porky_banner, 1);
 
@@ -816,9 +715,7 @@ static void run_overworld(uint8_t scene_preset) {
                 cur_rift_state = RIFT_BLOCKED;
                 map_set_m3_state(cur_rift_state, cur_boss_done);
                 map_load(MAP_MARKET);
-                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             active_disguise, &cam_x, &cam_y);
+                render_scene(0, 0);
                 keys = joypad();
             } else if (target == INTERACT_WRECK_BOOTH) {
                 /* Scene 5: Freeform Link's Awakening Deadlift (Carry & Toss!) */
@@ -832,16 +729,12 @@ static void run_overworld(uint8_t scene_preset) {
                         map_set_m3_state(cur_rift_state, cur_boss_done);
                         map_load(MAP_MARKET);
                     }
-                    render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                                 npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                 active_disguise, &cam_x, &cam_y);
+                    render_scene(0, 0);
                     deadlift_hoist_banked(cam_x, cam_y,
                                           (uint8_t)(lead_x - cam_x),
                                           (uint8_t)(lead_y - cam_y));
                     carrying_booth = 1;
-                    render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                                 npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                 active_disguise, &cam_x, &cam_y);
+                    render_scene(0, 0);
                     if (!booth_lifted_once) {
                         booth_lifted_once = 1;
                         dialogue_show_pages(dlg_booth_first_lift, 3);
@@ -867,7 +760,7 @@ static void run_overworld(uint8_t scene_preset) {
                     dialogue_show_pages(dlg_pillowhead_select_tip, 2);
                     schedule_read = 1;
                     prev_keys = joypad();
-                    continue;
+                    return 1;
                 } else if (in_market && cur_rift_state == RIFT_BLOCKED) {
                     /* Repeat SELECT swap reminder while booth is still blocking */
                     conv_view_run(lead_char, CONV_NPC_PILLOWHEAD, active_disguise, CONV_NO_RUMBLE,
@@ -889,15 +782,11 @@ static void run_overworld(uint8_t scene_preset) {
                 lead_x = in_camp ? 60 : (in_market ? 60 : 180);
                 lead_y = in_camp ? 174 : (in_market ? 158 : 70);
                 lead_dir = DIR_DOWN;
-                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             active_disguise, &cam_x, &cam_y);
+                render_scene(0, 0);
                 sfx_heal();
                 for (i = 0; i < 32; i++) {
                     npc_ticks++;
-                    render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                                 npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                                 active_disguise, &cam_x, &cam_y);
+                    render_scene(0, 0);
                 }
 
                 if (in_camp) {
@@ -913,9 +802,7 @@ static void run_overworld(uint8_t scene_preset) {
                 lead_x = in_camp ? 56 : (in_market ? 56 : 176);
                 lead_y = in_camp ? 188 : (in_market ? 172 : 84);
                 lead_dir = DIR_UP;
-                render_scene(lead_x, lead_y, lead_dir, lead_char, 0, 0,
-                             npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                             active_disguise, &cam_x, &cam_y);
+                render_scene(0, 0);
 
                 if (!had_coffee && !in_market && !in_camp) {
                     had_coffee = 1;
@@ -955,6 +842,69 @@ static void run_overworld(uint8_t scene_preset) {
                                           active_disguise, cam_x, cam_y);
                 keys = joypad();
             }
+    return 0;
+}
+
+static void run_overworld(uint8_t scene_preset) {
+    ow_init(scene_preset);
+
+    while (1) {
+        int16_t dx = 0, dy = 0;
+        uint8_t moved = 0;
+        uint8_t lead_frame;
+
+        keys = joypad();
+
+        /* 1. Duo Swap on SELECT */
+        if ((keys & J_SELECT) && !(prev_keys & J_SELECT)) {
+            if (carrying_booth || pop_state.solo_porky ||
+                depot_state.crate_state == PROP_CARRIED ||
+                depot_state.drum_state == PROP_CARRIED) {
+                sfx_bump();
+            } else if (porky_joined) {
+                lead_char = (lead_char == CHAR_KORNDY) ? CHAR_PORKY : CHAR_KORNDY;
+                sfx_swap(lead_char == CHAR_PORKY);
+            } else {
+                sfx_bump();
+            }
+        }
+
+        /* 1b. On-Demand Popping on B button */
+        if ((keys & J_B) && !(prev_keys & J_B) && !carrying_booth && porky_joined && pop_state.unlocked) {
+            ow_handle_pop_b();
+            continue;
+        }
+
+        /* 2. 4-Way Movement & Directional Facing */
+        if (keys & J_LEFT)       { dx = -1; lead_dir = DIR_LEFT; }
+        else if (keys & J_RIGHT) { dx =  1; lead_dir = DIR_RIGHT; }
+
+        if (keys & J_UP)         { dy = -1; if (dx == 0) lead_dir = DIR_UP; }
+        else if (keys & J_DOWN)  { dy =  1; if (dx == 0) lead_dir = DIR_DOWN; }
+
+        if (dx != 0 && can_move_to(lead_x + dx, lead_y)) {
+            lead_x += dx;
+            moved = 1;
+        }
+        if (dy != 0 && can_move_to(lead_x, lead_y + dy)) {
+            lead_y += dy;
+            moved = 1;
+        }
+
+        if (moved) {
+            walk_ticks++;
+            lead_frame = (walk_ticks >> 3) & 1;
+            push_trail(lead_x, lead_y, lead_dir, lead_frame);
+        } else {
+            lead_frame = 0;
+        }
+
+        /* 3. Door Transitions & Map Triggers */
+        if (ow_handle_transitions()) continue;
+
+        /* 4. Interact with A button */
+        if ((keys & J_A) && !(prev_keys & J_A)) {
+            if (ow_handle_interact_a(lead_frame)) continue;
         }
 
         prev_keys = keys;
@@ -976,9 +926,7 @@ static void run_overworld(uint8_t scene_preset) {
         }
 
         /* 5. Y-Sorted Render & Hardware Update */
-        render_scene(lead_x, lead_y, lead_dir, lead_char, lead_frame, moved,
-                     npc_ticks, porky_joined, megaphone_heard, fluffy_cleared,
-                     active_disguise, &cam_x, &cam_y);
+        render_scene(lead_frame, moved);
     }
 }
 
