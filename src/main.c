@@ -238,7 +238,7 @@ static void ow_init(uint8_t scene_preset) {
         camp_met_duo = 1;
     } else if (scene_preset == SCENE_PRESET_M5_DEPOT) {
         start_map = MAP_BRAMBLOS_YARD;
-        lead_x = 120; lead_y = 212; lead_dir = DIR_UP;
+        lead_x = 24; lead_y = 156; lead_dir = DIR_RIGHT;
         porky_joined = 1; stubbed_toe = 1; had_coffee = 1; megaphone_heard = 1;
         fluffy_met = 1; fluffy_cleared = 1; schedule_read = 1;
         cur_rift_state = RIFT_CLEARED;
@@ -506,18 +506,18 @@ static uint8_t ow_handle_transitions(void) {
                     sfx_heal();
                 }
             }
-            /* North Ravine Exit -> Scene 3: Ravine Puzzle Yard (Milestone 5!) */
-            if (!pop_state.solo_porky && (keys & J_UP) && lead_y <= 10 &&
-                lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRAMBLOS_YARD, 120, 220, DIR_UP);
+            /* East Ravine Exit -> Scene 3: Ravine Puzzle Yard (Milestone 5!) */
+            if (!pop_state.solo_porky && (keys & J_RIGHT) && lead_x >= 228 &&
+                lead_y >= 48 && lead_y <= 92) {
+                switch_map(MAP_BRAMBLOS_YARD, 18, 152, DIR_RIGHT);
                 prev_keys = joypad();
                 return 1;
             }
         } else if (map_current() == MAP_BRAMBLOS_YARD) {
-            /* South Yard Exit -> Return to North Trail Ravine */
-            if (!pop_state.solo_porky && (keys & J_DOWN) && lead_y >= 228 &&
-                lead_x >= 104 && lead_x <= 144) {
-                switch_map(MAP_BRAMBLOS_RAVINE, 120, 18, DIR_DOWN);
+            /* West Yard Exit -> Return to North Trail Ravine */
+            if (!pop_state.solo_porky && (keys & J_LEFT) && lead_x <= 10 &&
+                lead_y >= 136 && lead_y <= 180) {
+                switch_map(MAP_BRAMBLOS_RAVINE, 220, 64, DIR_LEFT);
                 prev_keys = joypad();
                 return 1;
             }

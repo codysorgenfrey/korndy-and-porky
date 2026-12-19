@@ -177,29 +177,33 @@ static void build_bramblos_yard_b9(uint8_t *buf) {
     /* 1. Base PNW evergreen pine floor */
     fill_r9(buf, 0, 0, MAP_W, MAP_H, TILE_PINE_FLOOR);
 
-    /* 2. Dense pine tree perimeter */
+    /* 2. Dense pine tree perimeter (north depot exit + west entrance trail) */
     for (x = 0; x < MAP_W; x += 2) {
         if (x < 14 || x >= 18) {
             place_pine9(buf, x, 0);
             place_pine9(buf, x, 2);
-            place_pine9(buf, x, 28);
-            place_pine9(buf, x, 30);
         }
+        place_pine9(buf, x, 28);
+        place_pine9(buf, x, 30);
     }
     for (y = 4; y < 28; y += 2) {
-        place_pine9(buf, 0,  y);
-        place_pine9(buf, 2,  y);
+        if (y < 18 || y >= 22) {
+            place_pine9(buf, 0, y);
+            place_pine9(buf, 2, y);
+        }
         place_pine9(buf, 28, y);
         place_pine9(buf, 30, y);
     }
 
-    /* 3. South entrance trail + Central staging bank + West & East near wings */
-    fill_r9(buf, 14, 24, 4, 8, TILE_MOSS_DIRT);
-    fill_r9(buf, 5,  16, 22, 9, TILE_MOSS_DIRT);
+    /* 3. West entrance trail + Central staging bank + West & East near wings */
+    fill_r9(buf, 0, 18, 5, 4, TILE_MOSS_DIRT);
+    set_t9(buf, 4, 17, TILE_ARCH_L);
+    set_t9(buf, 4, 22, TILE_ARCH_R);
+    fill_r9(buf, 5, 16, 22, 9, TILE_MOSS_DIRT);
     /* Decorative ferns & stumps on near bank */
     set_t9(buf, 4,  23, TILE_FERN);
     set_t9(buf, 27, 23, TILE_FERN);
-    set_t9(buf, 4,  18, TILE_STUMP);
+    set_t9(buf, 4,  16, TILE_STUMP);
     set_t9(buf, 27, 18, TILE_STUMP);
     set_t9(buf, 12, 22, TILE_SIGN);
     set_t9(buf, 13, 16, TILE_RAVINE_POST);
@@ -273,12 +277,12 @@ static void build_bramblos_yard_b9(uint8_t *buf) {
 static void build_bramblos_depot_b9(uint8_t *buf) {
     uint8_t x, y;
 
-    /* 1. Evergreen PNW forest outer shell */
+    /* 1. Evergreen PNW forest outer shell (south entry + east Urchmere gate) */
     fill_r9(buf, 0, 0, MAP_W, MAP_H, TILE_PINE_FLOOR);
     for (x = 0; x < MAP_W; x += 2) {
+        place_pine9(buf, x, 0);
+        place_pine9(buf, x, 2);
         if (x < 14 || x >= 18) {
-            place_pine9(buf, x, 0);
-            place_pine9(buf, x, 2);
             place_pine9(buf, x, 28);
             place_pine9(buf, x, 30);
         }
@@ -286,16 +290,17 @@ static void build_bramblos_depot_b9(uint8_t *buf) {
     for (y = 4; y < 28; y += 2) {
         place_pine9(buf, 0,  y);
         place_pine9(buf, 2,  y);
-        place_pine9(buf, 28, y);
-        place_pine9(buf, 30, y);
+        if (y < 14 || y >= 18) {
+            place_pine9(buf, 28, y);
+            place_pine9(buf, 30, y);
+        }
     }
 
     /* 2. Sterile Corporate Beige Concrete Bulk Depot Floor (x=4..27, y=4..27) */
     fill_r9(buf, 4, 4, 24, 24, TILE_DEPOT_FLOOR);
 
-    /* Corrugated steel bay walls flanking the north & south depot doors */
-    fill_r9(buf, 4,  4, 9, 1, TILE_DEPOT_WALL);
-    fill_r9(buf, 19, 4, 9, 1, TILE_DEPOT_WALL);
+    /* Corrugated steel bay walls flanking the south entrance & east Urchmere bay door */
+    fill_r9(buf, 4,  4, 24, 1, TILE_DEPOT_WALL);
     fill_r9(buf, 4,  27, 9, 1, TILE_DEPOT_WALL);
     fill_r9(buf, 19, 27, 9, 1, TILE_DEPOT_WALL);
 
@@ -304,10 +309,10 @@ static void build_bramblos_depot_b9(uint8_t *buf) {
     set_t9(buf, 13, 27, TILE_ARCH_L);
     set_t9(buf, 18, 27, TILE_ARCH_R);
 
-    /* North Urchmere Trail Gate */
-    fill_r9(buf, 14, 0, 4, 4, TILE_MOSS_DIRT);
-    set_t9(buf, 13, 4, TILE_ARCH_L);
-    set_t9(buf, 18, 4, TILE_ARCH_R);
+    /* East Urchmere Waterfront Trail Bay Door (x=27..31, y=14..17) */
+    fill_r9(buf, 27, 14, 5, 4, TILE_MOSS_DIRT);
+    set_t9(buf, 27, 13, TILE_ARCH_L);
+    set_t9(buf, 27, 18, TILE_ARCH_R);
 
     /* Industrial caution stripes across lower depot apron */
     fill_r9(buf, 5, 25, 22, 1, TILE_DEPOT_STRIPE);
@@ -1046,22 +1051,22 @@ void depot_run_scene4_cutscene_b9(uint8_t *lead_char,
     conv_view_run(*lead_char, CONV_NPC_PASTERICK, active_disguise, CONV_NO_RUMBLE,
                   dlg_depot_scooter_exit, 4, last_cam_x_b9, last_cam_y_b9);
 
-    /* 4. PASTE(TM) Scooter peels out north through the Urchmere Trail Gate! */
+    /* 4. PASTE(TM) Scooter peels out EAST through the Urchmere Bay Door! */
     sfx_toss();
-    for (f = 0; f < 34; f++) {
-        if (depot_state.scooter_x > 116) {
-            depot_state.scooter_x -= 2;
-            depot_state.pasterick_x -= 2;
+    for (f = 0; f < 46; f++) {
+        if (depot_state.scooter_y < 114) {
+            depot_state.scooter_y += 3;
+            depot_state.pasterick_y += 3;
         } else {
-            depot_state.scooter_y -= 3;
-            depot_state.pasterick_y -= 3;
+            depot_state.scooter_x += 4;
+            depot_state.pasterick_x += 4;
         }
         (*anim_tick)++;
         render_depot_frame_b9(MAP_BRAMBLOS_DEPOT, *lead_char, *lead_x, *lead_y, DIR_UP, 0,
                               *fol_x, *fol_y, DIR_UP, active_disguise, 0, 0,
                               *anim_tick, (f < 10) ? ((f & 1) ? 1 : -1) : 0, 0, ps,
                               SPR1_POP_SMOKE_L, OPAL_KORNDY_SHOES,
-                              depot_state.scooter_x + 4, depot_state.scooter_y + 14);
+                              depot_state.scooter_x - 8, depot_state.scooter_y + 8);
     }
     depot_state.pasterick_vis = 0;
     depot_state.scooter_vis   = 0;

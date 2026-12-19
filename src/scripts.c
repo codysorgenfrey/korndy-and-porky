@@ -469,7 +469,7 @@ const DialoguePage dlg_ravine_hh[2] = {
 };
 
 const DialoguePage dlg_depot_gate[2] = {
-    { "DEPOT TRAIL", PORTRAIT_NONE, "NORTH: RAVINE PUZZLE YARD -> BULK DEPOT." },
+    { "DEPOT TRAIL", PORTRAIT_NONE, "EAST: RAVINE PUZZLE YARD -> BULK DEPOT." },
     { "KORNDY", PORTRAIT_KORNDY, "HEAD NORTH! LET'S FIND PILLOWHEAD'S TV!" },
 };
 

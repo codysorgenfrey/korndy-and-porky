@@ -698,9 +698,9 @@ static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
 
     /* 2. Dense 3-tier evergreen pine forest perimeter */
     for (x = 0; x < MAP_W; x += 2) {
+        place_pine_b3(buf, x, 0);
+        place_pine_b3(buf, x, 2);
         if (x < 12 || x >= 20) {
-            place_pine_b3(buf, x, 0);
-            place_pine_b3(buf, x, 2);
             place_pine_b3(buf, x, 28);
             place_pine_b3(buf, x, 30);
         }
@@ -708,8 +708,10 @@ static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
     for (y = 4; y < 28; y += 2) {
         place_pine_b3(buf, 0,  y);
         place_pine_b3(buf, 2,  y);
-        place_pine_b3(buf, 28, y);
-        place_pine_b3(buf, 30, y);
+        if (y < 6 || y >= 11) {
+            place_pine_b3(buf, 28, y);
+            place_pine_b3(buf, 30, y);
+        }
     }
     /* Framing pines & boulders */
     place_pine_b3(buf, 4,  4);
@@ -719,19 +721,20 @@ static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
     place_pine_b3(buf, 4,  24);
     place_pine_b3(buf, 26, 24);
     set_t(buf, 5,  10, TILE_CAMP_ROCK);
-    set_t(buf, 26, 8,  TILE_CAMP_ROCK);
     set_t(buf, 5,  22, TILE_STUMP);
     set_t(buf, 25, 19, TILE_STUMP);
 
-    /* 3. North-South Woodland Trail + Near Bank & Far Ledge clearings */
-    fill_r(buf, 13, 0,  1, 32, TILE_PATH_W);
-    fill_r(buf, 14, 0,  4, 32, TILE_MOSS_DIRT);
-    fill_r(buf, 18, 0,  1, 32, TILE_PATH_E);
+    /* 3. South Entrance Trail + Near Bank & Far Ledge clearings + East Exit Trail */
+    fill_r(buf, 13, 12, 1, 20, TILE_PATH_W);
+    fill_r(buf, 14, 12, 4, 20, TILE_MOSS_DIRT);
+    fill_r(buf, 18, 12, 1, 20, TILE_PATH_E);
 
     /* Wide near-bank clearing south of ravine (x=8..23, y=16..22) */
     fill_r(buf, 8, 16, 16, 7, TILE_MOSS_DIRT);
     /* Wide far-ledge clearing north of ravine (x=8..23, y=6..11) */
     fill_r(buf, 8, 6,  16, 6, TILE_MOSS_DIRT);
+    /* East Exit Trail off the far ledge -> MAP_BRAMBLOS_YARD (x=24..31, y=7..10) */
+    fill_r(buf, 24, 7, 8, 4, TILE_MOSS_DIRT);
 
     /* 4. Deep 2-Logical-Tile (4x8 = 32px) Forest Ravine spanning edge-to-edge (x=0..31, y=12..15) */
     fill_r(buf, 0, 12, MAP_W, 1, TILE_RAVINE_TOP);
@@ -769,13 +772,11 @@ static void build_bramblos_ravine_b3(uint8_t *buf, uint8_t bridge_dropped) {
     set_t(buf, 6, 7, TILE_SAP_HOSE_RD);
     place_drum_b3(buf, 6, 8);
     set_t(buf, 9, 7, TILE_PASTE_JAR);
-    set_t(buf, 22, 8,  TILE_STUMP);
 
-    /* 7. North Bulk Depot Trail Exit -> MAP_BRAMBLOS_YARD (Milestone 5) */
-    set_t(buf, 13, 4, TILE_ARCH_L);
-    set_t(buf, 18, 4, TILE_ARCH_R);
-    fill_r(buf, 14, 0, 4, 4, TILE_MOSS_DIRT);
-    set_t(buf, 12, 5, TILE_SIGN);
+    /* 7. East Bulk Depot Trail Exit -> MAP_BRAMBLOS_YARD (Milestone 5) */
+    set_t(buf, 27, 6,  TILE_ARCH_L);
+    set_t(buf, 27, 11, TILE_ARCH_R);
+    set_t(buf, 24, 6,  TILE_SIGN);
 
     /* 8. South Archway back to Bramblos Base Camp */
     set_t(buf, 13, 29, TILE_ARCH_L);
