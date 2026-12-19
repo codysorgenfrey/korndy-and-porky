@@ -95,14 +95,16 @@ uint8_t depot_handle_a_b9(uint8_t map_id,
                           uint8_t *anim_tick, uint8_t *walk_frame,
                           PopState *ps) BANKED;
 
-/* Handles B (On-Demand Popping) inside MAP_BRAMBLOS_YARD and MAP_BRAMBLOS_DEPOT */
-void depot_handle_b_pop_b9(uint8_t map_id,
-                           uint8_t *lead_char,
-                           int16_t *lead_x, int16_t *lead_y, uint8_t lead_dir,
-                           int16_t *fol_x, int16_t *fol_y, uint8_t *fol_dir,
-                           uint8_t active_disguise,
-                           uint8_t *anim_tick, uint8_t *walk_frame,
-                           PopState *ps) BANKED;
+/* Handles B (On-Demand Popping) inside MAP_BRAMBLOS_YARD and MAP_BRAMBLOS_DEPOT.
+ * Returns 1 if a Milestone 5 special puzzle/dock pop was handled, 0 to delegate
+ * to the standard pop_trigger_b_b8() launch on open ground. */
+uint8_t depot_handle_b_pop_b9(uint8_t map_id,
+                              uint8_t *lead_char,
+                              int16_t *lead_x, int16_t *lead_y, uint8_t lead_dir,
+                              int16_t *fol_x, int16_t *fol_y, uint8_t *fol_dir,
+                              uint8_t active_disguise,
+                              uint8_t *anim_tick, uint8_t *walk_frame,
+                              PopState *ps) BANKED;
 
 /* Per-frame update for switches, animated sap-drum chute, and Scene 4 cutscene trigger */
 void depot_tick_b9(uint8_t map_id,

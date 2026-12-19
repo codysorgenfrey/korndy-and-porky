@@ -710,33 +710,38 @@ uint8_t depot_handle_a_b9(uint8_t map_id,
 
 /* =========================================================================
  * B-BUTTON: Korndy On-Demand Popping in Puzzle Yard & Bulk Depot
+ * Returns 1 if handled by a Milestone 5 puzzle/dock target, 0 to fall back
+ * to standard pop_trigger_b_b8() on open ground.
  * ========================================================================= */
-void depot_handle_b_pop_b9(uint8_t map_id,
-                           uint8_t *lead_char,
-                           int16_t *lead_x, int16_t *lead_y, uint8_t lead_dir,
-                           int16_t *fol_x, int16_t *fol_y, uint8_t *fol_dir,
-                           uint8_t active_disguise,
-                           uint8_t *anim_tick, uint8_t *walk_frame,
-                           PopState *ps) BANKED {
+uint8_t depot_handle_b_pop_b9(uint8_t map_id,
+                              uint8_t *lead_char,
+                              int16_t *lead_x, int16_t *lead_y, uint8_t lead_dir,
+                              int16_t *fol_x, int16_t *fol_y, uint8_t *fol_dir,
+                              uint8_t active_disguise,
+                              uint8_t *anim_tick, uint8_t *walk_frame,
+                              PopState *ps) BANKED {
     uint8_t f;
 
-    if (!ps->unlocked) return;
+    if (!ps->unlocked) return 1;
 
-    /* Solo Mr. Porky cannot pop without Korndy! */
-    if (ps->solo_porky) {
+    /* Solo Mr. Porky or Porky carrying a heavy prop cannot pop! */
+    if (ps->solo_porky ||
+        depot_state.crate_state == PROP_CARRIED ||
+        depot_state.drum_state == PROP_CARRIED) {
         sfx_bump();
-        return;
+        return 1;
     }
 
     if (ps->cooldown > 0) {
         ps->pfft_timer = 14;
         sfx_pfft();
-        return;
+        return 1;
     }
 
-    /* MAP_BRAMBLOS_DEPOT: Preview Pop-Launch up onto Raised Loading Dock! */
+    /* MAP_BRAMBLOS_DEPOT: Preview Pop-Launch up onto / off Raised Loading Dock! */
     if (map_id == MAP_BRAMBLOS_DEPOT) {
-        if (*lead_x >= 36 && *lead_x <= 100 && *lead_y >= 84 && *lead_y <= 116 && lead_dir == DIR_UP) {
+        /* South edge -> hop UP onto raised loading dock */
+        if (lead_dir == DIR_UP && *lead_x >= 36 && *lead_x <= 108 && *lead_y >= 78 && *lead_y <= 120) {
             int16_t sy = *lead_y;
             sfx_pop();
             sfx_toss();
@@ -752,10 +757,10 @@ void depot_handle_b_pop_b9(uint8_t map_id,
             *fol_y = *lead_y;
             if (*fol_x < 42) *fol_x = 42;
             ps->cooldown = POP_COOLDOWN_FRAMES;
-            return;
+            return 1;
         }
-        /* Hop back down off raised loading dock */
-        if (*lead_x >= 36 && *lead_x <= 104 && *lead_y >= 44 && *lead_y <= 82 && lead_dir == DIR_DOWN) {
+        /* South edge -> hop DOWN off raised loading dock */
+        if (lead_dir == DIR_DOWN && *lead_x >= 36 && *lead_x <= 108 && *lead_y >= 44 && *lead_y <= 84) {
             int16_t sy = *lead_y;
             sfx_toss();
             for (f = 0; f < 16; f++) {
@@ -769,11 +774,45 @@ void depot_handle_b_pop_b9(uint8_t map_id,
             *fol_x = *lead_x - 16;
             *fol_y = *lead_y;
             ps->cooldown = POP_COOLDOWN_FRAMES;
-            return;
+            return 1;
         }
-        sfx_pop();
-        ps->cooldown = POP_COOLDOWN_FRAMES;
-        return;
+        /* East edge -> hop UP onto raised loading dock */
+        if (lead_dir == DIR_LEFT && *lead_x >= 104 && *lead_x <= 136 && *lead_y >= 44 && *lead_y <= 88) {
+            int16_t sx = *lead_x;
+            sfx_pop();
+            sfx_toss();
+            for (f = 0; f < 16; f++) {
+                *lead_x = sx + ((84 - sx) * (int16_t)f) / 15;
+                (*anim_tick)++;
+                render_depot_frame_b9(MAP_BRAMBLOS_DEPOT, *lead_char, *lead_x, *lead_y, DIR_LEFT,
+                                      arc_z_b9[f], *fol_x, *fol_y, *fol_dir,
+                                      active_disguise, *walk_frame, 0, *anim_tick, 0, 0, ps,
+                                      0, 0, 0, 0);
+            }
+            *fol_x = *lead_x - 16;
+            *fol_y = *lead_y;
+            if (*fol_x < 42) *fol_x = 42;
+            ps->cooldown = POP_COOLDOWN_FRAMES;
+            return 1;
+        }
+        /* East edge -> hop OFF raised loading dock */
+        if (lead_dir == DIR_RIGHT && *lead_x >= 40 && *lead_x <= 104 && *lead_y >= 44 && *lead_y <= 88) {
+            int16_t sx = *lead_x;
+            sfx_toss();
+            for (f = 0; f < 16; f++) {
+                *lead_x = sx + ((116 - sx) * (int16_t)f) / 15;
+                (*anim_tick)++;
+                render_depot_frame_b9(MAP_BRAMBLOS_DEPOT, *lead_char, *lead_x, *lead_y, DIR_RIGHT,
+                                      arc_z_b9[f], *fol_x, *fol_y, *fol_dir,
+                                      active_disguise, *walk_frame, 0, *anim_tick, 0, 0, ps,
+                                      0, 0, 0, 0);
+            }
+            *fol_x = *lead_x + 16;
+            *fol_y = *lead_y;
+            ps->cooldown = POP_COOLDOWN_FRAMES;
+            return 1;
+        }
+        return 0;
     }
 
     /* MAP_BRAMBLOS_YARD: Scene 3 Two-Wing Ravine Puzzle Popping! */
@@ -783,8 +822,10 @@ void depot_handle_b_pop_b9(uint8_t map_id,
 
         /* 1. WEST WING: Hedgehog Pop-Shot across West Ravine onto slick West Switch! */
         if (!depot_state.hh_on_switch && lead_dir == DIR_UP &&
-            *lead_x >= depot_state.hh_x - 18 && *lead_x <= depot_state.hh_x + 20 &&
-            *lead_y >= depot_state.hh_y - 10 && *lead_y <= depot_state.hh_y + 24) {
+            ((*lead_x >= depot_state.hh_x - 20 && *lead_x <= depot_state.hh_x + 22 &&
+              *lead_y >= depot_state.hh_y - 12 && *lead_y <= depot_state.hh_y + 34) ||
+             (kx >= depot_state.hh_x - 20 && kx <= depot_state.hh_x + 22 &&
+              ky >= depot_state.hh_y - 12 && ky <= depot_state.hh_y + 34))) {
 
             /* Is the heavy PASTE(TM) crate still blocking the hedgehog from the ravine edge? */
             if (depot_state.crate_state == PROP_GROUND &&
@@ -796,7 +837,7 @@ void depot_handle_b_pop_b9(uint8_t map_id,
                 sfx_bump();
                 ps->cooldown = POP_COOLDOWN_FRAMES;
                 dialogue_show_pages(dlg_yard_crate_blocking, 1);
-                return;
+                return 1;
             }
 
             /* Clear shot! Launch the PASTE(TM)-immune hedgehog onto the slick West Switch! */
@@ -831,13 +872,13 @@ void depot_handle_b_pop_b9(uint8_t map_id,
                 drop_main_depot_bridge_b9();
                 dialogue_show_pages(dlg_yard_both_locks, 1);
             }
-            return;
+            return 1;
         }
 
         /* 2. WEST WING GAG: Pop-Launching Mr. Porky onto the slick PASTE(TM) West Switch!
          *    He lands, skids on the slick PASTE puddle, and immediately slips right back across! */
-        if (lead_dir == DIR_UP && *lead_x >= 36 && *lead_x <= 96 &&
-            *lead_y >= 116 && *lead_y <= 156) {
+        if (lead_dir == DIR_UP && *lead_x >= 36 && *lead_x <= 104 &&
+            *lead_y >= 110 && *lead_y <= 164) {
             int16_t porky_sx = (*lead_char == 1) ? *lead_x : *fol_x;
             int16_t porky_sy = (*lead_char == 1) ? *lead_y : *fol_y;
             int16_t tx = YARD_WSWITCH_X - 4;
@@ -888,17 +929,17 @@ void depot_handle_b_pop_b9(uint8_t map_id,
             sfx_bump();
             ps->cooldown = POP_COOLDOWN_FRAMES;
             dialogue_show_pages(dlg_yard_porky_slip, 2);
-            return;
+            return 1;
         }
 
-        /* 3. EAST WING: Pop-Launch Mr. Porky across East Ravine onto isolated East Ledge! */
-        if (lead_dir == DIR_UP && *lead_x >= 144 && *lead_x <= 216 &&
-            *lead_y >= 116 && *lead_y <= 164) {
+        /* 3. EAST / CENTER WING: Pop-Launch Mr. Porky across Ravine onto East Ledge! */
+        if (lead_dir == DIR_UP && *lead_x >= 105 && *lead_x <= 216 &&
+            *lead_y >= 110 && *lead_y <= 168) {
             int16_t porky_sx = (*lead_char == 1) ? *lead_x : *fol_x;
             int16_t porky_sy = (*lead_char == 1) ? *lead_y : *fol_y;
             int16_t korndy_x = (*lead_char == 0) ? *lead_x : *fol_x;
             int16_t korndy_y = (*lead_char == 0) ? *lead_y : *fol_y;
-            int16_t tx = 172;
+            int16_t tx = (*lead_x < 120) ? 120 : ((*lead_x > 196) ? 196 : *lead_x);
             int16_t ty = 64;
 
             /* Switch control to Mr. Porky as he launches onto the East Ledge! */
@@ -931,13 +972,11 @@ void depot_handle_b_pop_b9(uint8_t map_id,
                 ps->korndy_wait_dir = DIR_UP;
             }
             ps->cooldown = POP_COOLDOWN_FRAMES;
-            return;
+            return 1;
         }
-
-        /* Fallback comedic pop */
-        sfx_pop();
-        ps->cooldown = POP_COOLDOWN_FRAMES;
     }
+
+    return 0;
 }
 
 /* =========================================================================

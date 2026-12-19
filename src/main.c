@@ -312,15 +312,16 @@ static void run_overworld(uint8_t scene_preset) {
 
             if (map_current() >= MAP_BRAMBLOS_YARD) {
                 uint8_t wf = (walk_ticks >> 3) & 1;
-                depot_handle_b_pop_b9(map_current(), &lead_char,
-                                      &lead_x, &lead_y, lead_dir,
-                                      &fx, &fy, &fdir, active_disguise,
-                                      &npc_ticks, &wf, &pop_state);
-                if (!pop_state.solo_porky) {
-                    init_trail_from(lead_x, lead_y, fx, fy, lead_dir);
+                if (depot_handle_b_pop_b9(map_current(), &lead_char,
+                                          &lead_x, &lead_y, lead_dir,
+                                          &fx, &fy, &fdir, active_disguise,
+                                          &npc_ticks, &wf, &pop_state)) {
+                    if (!pop_state.solo_porky) {
+                        init_trail_from(lead_x, lead_y, fx, fy, lead_dir);
+                    }
+                    prev_keys = joypad();
+                    continue;
                 }
-                prev_keys = joypad();
-                continue;
             }
 
             pop_res = pop_trigger_b_b8(&pop_state, &g_rs,
